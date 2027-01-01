@@ -1,0 +1,77 @@
+{
+ "items": [
+  {
+   "animation_media_type": null,
+   "animation_url": null,
+   "external_app_url": null,
+   "id": "115791755829896064686676506583324542074449744779627506989591132193153111780908",
+   "image_media_type": null,
+   "image_url": null,
+   "is_unique": null,
+   "media_type": null,
+   "media_url": null,
+   "metadata": null,
+   "owner": null,
+   "thumbnails": null,
+   "token": {
+    "address_hash": "0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85",
+    "circulating_market_cap": null,
+    "circulating_supply": null,
+    "decimals": null,
+    "exchange_rate": null,
+    "holders_count": "2353",
+    "icon_url": "https://assets.coingecko.com/nft_contracts/images/373/small/ens-ethereum-name-service.png?1705042056",
+    "name": null,
+    "new_ui_multiplier": null,
+    "reputation": "ok",
+    "symbol": null,
+    "total_supply": null,
+    "type": "ERC-721",
+    "ui_multiplier": null,
+    "ui_multiplier_effective_at": null,
+    "volume_24h": null
+   },
+   "token_type": "ERC-721",
+   "value": "1"
+  },
+  {
+   "animation_media_type": null,
+   "animation_url": null,
+   "external_app_url": null,
+   "id": "115790987381123834120391415086959718144426634268926523932412999838094564057730",
+   "image_media_type": null,
+   "image_url": null,
+   "is_unique": null,
+   "media_type": null,
+   "media_url": null,
+   "metadata": null,
+   "owner": null,
+   "thumbnails": null,
+   "token": {
+    "address_hash": "0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85",
+    "circulating_market_cap": null,
+    "circulating_supply": null,
+    "decimals": null,
+    "exchange_rate": null,
+    "holders_count": "2353",
+    "icon_url": "https://assets.coingecko.com/nft_contracts/images/373/small/ens-ethereum-name-service.png?1705042056",
+    "name": null,
+    "new_ui_multiplier": null,
+    "reputation": "ok",
+    "symbol": null,
+    "total_supply": null,
+    "type": "ERC-721",
+    "ui_multiplier": null,
+    "ui_multiplier_effective_at": null,
+    "volume_24h": null
+   },
+   "token_type": "ERC-721",
+   "value": "1"
+  }
+ ],
+ "next_page_params": {
+  "token_contract_address_hash": "0x57f1887a8bf19b14fc0df6fd9b2acc9af147ea85",
+  "token_id": "115710523860771221368574895173538025997233762324649066793862736272169756824908",
+  "token_type": "ERC-721"
+ }
+}

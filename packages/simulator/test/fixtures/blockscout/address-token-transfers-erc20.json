@@ -1,0 +1,144 @@
+{
+ "items": [
+  {
+   "block_hash": "0x1a01c302dfa523b79c7eae6d7aefbfeac1a0d607f761d78ce3183a76070f6bc2",
+   "block_number": 12161118,
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0xD844ba11F64d23a7481E24474D2f184e350B9B3d",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "log_index": 80,
+   "method": "0xa9059cbb",
+   "timestamp": "2026-11-18T11:18:36.000000Z",
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "implementations": [
+     {
+      "address_hash": "0xDa317C1d3E835dD5F1BE459006471aCAA1289068",
+      "name": "FiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": null,
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "token": {
+    "address_hash": "0x3a3fe695F684Bf9b9e43CF43C2b895Ea5e392bB3",
+    "circulating_market_cap": null,
+    "circulating_supply": null,
+    "decimals": "8",
+    "exchange_rate": null,
+    "holders_count": "5062",
+    "icon_url": null,
+    "name": "Circle Wrapped Bitcoin",
+    "new_ui_multiplier": null,
+    "reputation": "ok",
+    "symbol": "cirBTC",
+    "total_supply": "327816151258",
+    "type": "ERC-20",
+    "ui_multiplier": null,
+    "ui_multiplier_effective_at": null,
+    "volume_24h": null
+   },
+   "token_type": "ERC-20",
+   "total": {
+    "decimals": "8",
+    "ui_multiplier": null,
+    "value": "10000"
+   },
+   "transaction_hash": "0x96dab541437892c6151632233a1fae0a8aea2020cefcb8a017af896df9426fa3",
+   "type": "token_transfer"
+  },
+  {
+   "block_hash": "0xe9378e6f979d97b5882b7563085a721f2d6337f9ec3c96b8847ab3a1e257ee6f",
+   "block_number": 12154566,
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x70E3Fb28e1794bb91D5bCEB7d66b731d0C61Af8e",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "log_index": 35,
+   "method": "0xa9059cbb",
+   "timestamp": "2026-11-17T13:02:12.000000Z",
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "implementations": [
+     {
+      "address_hash": "0xDa317C1d3E835dD5F1BE459006471aCAA1289068",
+      "name": "FiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": null,
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "token": {
+    "address_hash": "0x08210F9170F89Ab7658F0B5E3fF39b0E03C594D4",
+    "circulating_market_cap": null,
+    "circulating_supply": null,
+    "decimals": "6",
+    "exchange_rate": null,
+    "holders_count": "150294",
+    "icon_url": null,
+    "name": "EURC",
+    "new_ui_multiplier": null,
+    "reputation": "ok",
+    "symbol": "EURC",
+    "total_supply": "69847129598641552",
+    "type": "ERC-20",
+    "ui_multiplier": null,
+    "ui_multiplier_effective_at": null,
+    "volume_24h": null
+   },
+   "token_type": "ERC-20",
+   "total": {
+    "decimals": "6",
+    "ui_multiplier": null,
+    "value": "20000000"
+   },
+   "transaction_hash": "0xbd033a3d073438b58facdbd130156be774aa1582b7138b48bedefe66b51207fb",
+   "type": "token_transfer"
+  }
+ ],
+ "next_page_params": {
+  "block_number": 11229108,
+  "index": 592
+ }
+}

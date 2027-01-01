@@ -1,0 +1,263 @@
+{
+ "items": [
+  {
+   "block_hash": "0x6387f293cba7c75afbbcb16dd6e2f319321ad67a87f6fb4b63d1f55cd6c9608e",
+   "block_number": 12194744,
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x0000000000000000000000000000000000000000",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": true,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "scam",
+    "watchlist_names": []
+   },
+   "log_index": 33,
+   "method": "0x322b1e61",
+   "timestamp": "2026-11-23T09:14:00.000000Z",
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x9cC374f64906a16C21a04Be0271D29DF1dd1dc96",
+    "implementations": [
+     {
+      "address_hash": "0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B",
+      "name": null
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": "eip7702",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "token": {
+    "address_hash": "0x3D751c4BAb63e8184EdfC4530B4e9BcFd42ff5d1",
+    "circulating_market_cap": null,
+    "circulating_supply": null,
+    "decimals": null,
+    "exchange_rate": null,
+    "holders_count": "214199",
+    "icon_url": null,
+    "name": "ACI Mission Badges",
+    "new_ui_multiplier": null,
+    "reputation": "ok",
+    "symbol": "ACIBADGE",
+    "total_supply": null,
+    "type": "ERC-1155",
+    "ui_multiplier": null,
+    "ui_multiplier_effective_at": null,
+    "volume_24h": null
+   },
+   "token_type": "ERC-1155",
+   "total": {
+    "decimals": null,
+    "token_id": "10",
+    "token_instance": {
+     "animation_media_type": null,
+     "animation_url": null,
+     "external_app_url": null,
+     "id": "10",
+     "image_media_type": "image",
+     "image_url": "https://dweb.link/ipfs/bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+     "is_unique": null,
+     "media_type": null,
+     "media_url": "ipfs://bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+     "metadata": {
+      "attributes": [
+       {
+        "trait_type": "Project",
+        "value": "ACI"
+       },
+       {
+        "trait_type": "Network",
+        "value": "Ethereum Sepolia"
+       },
+       {
+        "trait_type": "Mission",
+        "value": "OG Ecosystem"
+       },
+       {
+        "trait_type": "Badge Type",
+        "value": "Final Reward"
+       },
+       {
+        "trait_type": "Requirement",
+        "value": "All main missions completed"
+       },
+       {
+        "trait_type": "Rarity",
+        "value": "Legendary"
+       }
+      ],
+      "description": "Official badge awarded to OG members who completed all main missions of the ACI ecosystem.",
+      "image": "ipfs://bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+      "name": "ACI OG Ecosystem Badge"
+     },
+     "owner": null,
+     "thumbnails": null,
+     "token": {
+      "address_hash": "0x3D751c4BAb63e8184EdfC4530B4e9BcFd42ff5d1",
+      "circulating_market_cap": null,
+      "circulating_supply": null,
+      "decimals": null,
+      "exchange_rate": null,
+      "holders_count": "214199",
+      "icon_url": null,
+      "name": "ACI Mission Badges",
+      "new_ui_multiplier": null,
+      "reputation": "ok",
+      "symbol": "ACIBADGE",
+      "total_supply": null,
+      "type": "ERC-1155",
+      "ui_multiplier": null,
+      "ui_multiplier_effective_at": null,
+      "volume_24h": null
+     }
+    },
+    "value": "1"
+   },
+   "transaction_hash": "0x8935ef72b17a23eaa1082fe046cf066fbc8906712dbd00b93b6b5a51624954ed",
+   "type": "token_minting"
+  },
+  {
+   "block_hash": "0xcb2538907fa8105e32c8dc1fc12a78bd0850c3443424d1c9f1e9c69ec39d8b5a",
+   "block_number": 12187996,
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x0000000000000000000000000000000000000000",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": true,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "scam",
+    "watchlist_names": []
+   },
+   "log_index": 156,
+   "method": "0x322b1e61",
+   "timestamp": "2026-11-22T09:51:24.000000Z",
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0x3946bc29197BF793CB796243109b39b019c3fC00",
+    "implementations": [],
+    "is_contract": false,
+    "is_scam": false,
+    "is_verified": false,
+    "metadata": null,
+    "name": null,
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "token": {
+    "address_hash": "0x3D751c4BAb63e8184EdfC4530B4e9BcFd42ff5d1",
+    "circulating_market_cap": null,
+    "circulating_supply": null,
+    "decimals": null,
+    "exchange_rate": null,
+    "holders_count": "214199",
+    "icon_url": null,
+    "name": "ACI Mission Badges",
+    "new_ui_multiplier": null,
+    "reputation": "ok",
+    "symbol": "ACIBADGE",
+    "total_supply": null,
+    "type": "ERC-1155",
+    "ui_multiplier": null,
+    "ui_multiplier_effective_at": null,
+    "volume_24h": null
+   },
+   "token_type": "ERC-1155",
+   "total": {
+    "decimals": null,
+    "token_id": "10",
+    "token_instance": {
+     "animation_media_type": null,
+     "animation_url": null,
+     "external_app_url": null,
+     "id": "10",
+     "image_media_type": "image",
+     "image_url": "https://dweb.link/ipfs/bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+     "is_unique": null,
+     "media_type": null,
+     "media_url": "ipfs://bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+     "metadata": {
+      "attributes": [
+       {
+        "trait_type": "Project",
+        "value": "ACI"
+       },
+       {
+        "trait_type": "Network",
+        "value": "Ethereum Sepolia"
+       },
+       {
+        "trait_type": "Mission",
+        "value": "OG Ecosystem"
+       },
+       {
+        "trait_type": "Badge Type",
+        "value": "Final Reward"
+       },
+       {
+        "trait_type": "Requirement",
+        "value": "All main missions completed"
+       },
+       {
+        "trait_type": "Rarity",
+        "value": "Legendary"
+       }
+      ],
+      "description": "Official badge awarded to OG members who completed all main missions of the ACI ecosystem.",
+      "image": "ipfs://bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+      "name": "ACI OG Ecosystem Badge"
+     },
+     "owner": null,
+     "thumbnails": null,
+     "token": {
+      "address_hash": "0x3D751c4BAb63e8184EdfC4530B4e9BcFd42ff5d1",
+      "circulating_market_cap": null,
+      "circulating_supply": null,
+      "decimals": null,
+      "exchange_rate": null,
+      "holders_count": "214199",
+      "icon_url": null,
+      "name": "ACI Mission Badges",
+      "new_ui_multiplier": null,
+      "reputation": "ok",
+      "symbol": "ACIBADGE",
+      "total_supply": null,
+      "type": "ERC-1155",
+      "ui_multiplier": null,
+      "ui_multiplier_effective_at": null,
+      "volume_24h": null
+     }
+    },
+    "value": "1"
+   },
+   "transaction_hash": "0x8ed74672895b0b129ea92c9e7263bd2641a716e5576ca2890ef6787679f22f72",
+   "type": "token_minting"
+  }
+ ],
+ "next_page_params": {
+  "block_number": 12154970,
+  "index": 135
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "animation_media_type": null,
+ "animation_url": null,
+ "external_app_url": null,
+ "id": "10",
+ "image_media_type": "image",
+ "image_url": "https://dweb.link/ipfs/bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+ "is_unique": false,
+ "media_type": null,
+ "media_url": "ipfs://bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+ "metadata": {
+  "attributes": [
+   {
+    "trait_type": "Project",
+    "value": "ACI"
+   },
+   {
+    "trait_type": "Network",
+    "value": "Ethereum Sepolia"
+   },
+   {
+    "trait_type": "Mission",
+    "value": "OG Ecosystem"
+   },
+   {
+    "trait_type": "Badge Type",
+    "value": "Final Reward"
+   },
+   {
+    "trait_type": "Requirement",
+    "value": "All main missions completed"
+   },
+   {
+    "trait_type": "Rarity",
+    "value": "Legendary"
+   }
+  ],
+  "description": "Official badge awarded to OG members who completed all main missions of the ACI ecosystem.",
+  "image": "ipfs://bafybeifu3ifackhpjgnn76uq3pfq6poemrekk5ebaksbmuwzcm24ipbafu/aci-og-ecosystem-badge.jpeg",
+  "name": "ACI OG Ecosystem Badge"
+ },
+ "owner": null,
+ "thumbnails": null
+}

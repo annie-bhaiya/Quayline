@@ -1,0 +1,106 @@
+{
+ "items": [
+  {
+   "block_number": 12198813,
+   "created_contract": null,
+   "error": null,
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "implementations": [
+     {
+      "address_hash": "0xDa317C1d3E835dD5F1BE459006471aCAA1289068",
+      "name": "FiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": null,
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "gas_limit": "31009",
+   "index": 1,
+   "success": true,
+   "timestamp": "2026-11-23T23:20:00.000000Z",
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0xDa317C1d3E835dD5F1BE459006471aCAA1289068",
+    "implementations": [],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": null,
+    "name": "FiatTokenV2_2",
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "transaction_hash": "0x037e08f8270d37a23c278ae7770c62f8f44a312d7cfb0a53a7b211bad836f967",
+   "transaction_index": 109,
+   "type": "delegatecall",
+   "value": "0"
+  },
+  {
+   "block_number": 12198813,
+   "created_contract": null,
+   "error": null,
+   "from": {
+    "ens_domain_name": null,
+    "hash": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+    "implementations": [
+     {
+      "address_hash": "0xDa317C1d3E835dD5F1BE459006471aCAA1289068",
+      "name": "FiatTokenV2_2"
+     }
+    ],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": null,
+    "name": "FiatTokenProxy",
+    "private_tags": [],
+    "proxy_type": "eip1967_oz",
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "gas_limit": "30788",
+   "index": 1,
+   "success": true,
+   "timestamp": "2026-11-23T23:20:00.000000Z",
+   "to": {
+    "ens_domain_name": null,
+    "hash": "0xDa317C1d3E835dD5F1BE459006471aCAA1289068",
+    "implementations": [],
+    "is_contract": true,
+    "is_scam": false,
+    "is_verified": true,
+    "metadata": null,
+    "name": "FiatTokenV2_2",
+    "private_tags": [],
+    "proxy_type": null,
+    "public_tags": [],
+    "reputation": "ok",
+    "watchlist_names": []
+   },
+   "transaction_hash": "0x20bf01e77865e87f617d12912eb7b5b10db1842df6a02d09508ad92b16fbb2e0",
+   "transaction_index": 101,
+   "type": "delegatecall",
+   "value": "0"
+  }
+ ],
+ "next_page_params": {
+  "block_number": 12198811,
+  "include_zero_value": true,
+  "index": 41,
+  "transaction_index": 83
+ }
+}
