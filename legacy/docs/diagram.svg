@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="100%" height="100%" style="background:#090d16; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="50%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="bgQuayline" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#090d16" />
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="walletGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="untrustedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#450a0a" />
+      <stop offset="100%" stop-color="#1c1917" />
+    </linearGradient>
+    <linearGradient id="chainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+
+    <!-- Filters & Shadows -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <!-- Markers -->
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c084fc" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#f87171" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+
+  <!-- Title Banner -->
+  <rect x="30" y="20" width="1140" height="60" rx="12" fill="#111827" stroke="#1f2937" stroke-width="1.5" />
+  <text x="50" y="56" fill="url(#headerGrad)" font-size="22" font-weight="700" letter-spacing="0.5">QUAYLINE FOR AI &amp; ETHEREUM WALLETS — ARCHITECTURE &amp; SIGNING CONTROLS</text>
+  <rect x="990" y="36" width="160" height="28" rx="6" fill="#065f46" />
+  <text x="1005" y="55" fill="#a7f3d0" font-size="12" font-weight="700">INVARIANT I1 VERIFIED</text>
+
+  <!-- ================= TRUST BOUNDARY 1: LOCAL QUAYLINE (ZERO KEYS) ================= -->
+  <rect x="30" y="100" width="750" height="580" rx="14" fill="url(#bgQuayline)" stroke="#059669" stroke-width="2" stroke-dasharray="6,4" />
+  <rect x="45" y="112" width="460" height="26" rx="6" fill="#064e3b" />
+  <text x="55" y="130" fill="#6ee7b7" font-size="12" font-weight="700">TRUST BOUNDARY 1: USER DEVICE &amp; QUAYLINE (STRICTLY KEYLESS)</text>
+
+  <!-- User Input / Interface Box -->
+  <rect x="50" y="150" width="330" height="90" rx="10" fill="url(#cardGrad)" stroke="#3b82f6" stroke-width="1.5" />
+  <text x="65" y="176" fill="#93c5fd" font-size="14" font-weight="700">1. User Interface (CLI / Web UI)</text>
+  <text x="65" y="198" fill="#cbd5e1" font-size="12">• Natural Language Prompts</text>
+  <text x="65" y="216" fill="#cbd5e1" font-size="12">• Clarification Prompts &amp; Policy Tokens</text>
+  <text x="65" y="232" fill="#94a3b8" font-size="10">Built Component · Trusted Local Memory</text>
+
+  <!-- Module a: Privacy Filter & Secret Scanner -->
+  <rect x="420" y="150" width="340" height="90" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.5" />
+  <text x="435" y="176" fill="#6ee7b7" font-size="14" font-weight="700">Module a: Privacy Filter &amp; Gateway</text>
+  <text x="435" y="198" fill="#cbd5e1" font-size="12">• BIP-39 (12-24 words) &amp; 64-hex key scanner</text>
+  <text x="435" y="216" fill="#cbd5e1" font-size="12">• Contact Name Masking ([CONTACT_n])</text>
+  <text x="435" y="232" fill="#34d399" font-size="10">Zero secrets passed to model, logs, or RPC</text>
+
+  <!-- Middle Row: Modules b, c, d, g -->
+  <!-- Module b & c: Validator & Clarifier -->
+  <rect x="50" y="260" width="330" height="110" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.5" />
+  <text x="65" y="284" fill="#6ee7b7" font-size="14" font-weight="700">Module b &amp; c: Validator &amp; Clarifier</text>
+  <text x="65" y="304" fill="#cbd5e1" font-size="11">• Strict Pydantic parsing (no fuzzy numbers)</text>
+  <text x="65" y="322" fill="#cbd5e1" font-size="11">• Address book lookup; flags external contacts</text>
+  <text x="65" y="340" fill="#cbd5e1" font-size="11">• Independent digit &amp; word number parsing</text>
+  <text x="65" y="358" fill="#facc15" font-size="10">Emits single clarification question on ambiguity</text>
+
+  <!-- Module d & g: Policy Engine & Taint Tracker -->
+  <rect x="420" y="260" width="340" height="110" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.5" />
+  <text x="435" y="284" fill="#6ee7b7" font-size="14" font-weight="700">Module d &amp; g: Policy &amp; Taint Tracker</text>
+  <text x="435" y="304" fill="#cbd5e1" font-size="11">• Per-Tx (0.1 ETH) &amp; Daily Cumulative (0.2 ETH)</text>
+  <text x="435" y="322" fill="#cbd5e1" font-size="11">• Blocks Mainnet (1), eth_sign, setApprovalForAll</text>
+  <text x="435" y="340" fill="#cbd5e1" font-size="11">• Lookalike detection (address poisoning / Cyrillic)</text>
+  <text x="435" y="358" fill="#f87171" font-size="10">Code-only defense: Prompts have ZERO security role</text>
+
+  <!-- Module e: Tx Builder & Simulator -->
+  <rect x="50" y="390" width="330" height="110" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.5" />
+  <text x="65" y="414" fill="#6ee7b7" font-size="14" font-weight="700">Module e: Tx Builder &amp; Simulator</text>
+  <text x="65" y="434" fill="#cbd5e1" font-size="11">• Builds UnsignedTx (enforces calldata=0x for ETH)</text>
+  <text x="65" y="452" fill="#cbd5e1" font-size="11">• Local RPC simulation: pre/post balance delta</text>
+  <text x="65" y="470" fill="#cbd5e1" font-size="11">• Generates Decoded Preview from tx bytes</text>
+  <text x="65" y="488" fill="#94a3b8" font-size="10">Never trusts model proposal for preview</text>
+
+  <!-- Module f: Approval Binder (CRITICAL SIGNING CONTROL) -->
+  <rect x="420" y="390" width="340" height="110" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-width="2" />
+  <text x="435" y="414" fill="#38bdf8" font-size="14" font-weight="700">Module f: Approval Binder (CRITICAL CONTROL)</text>
+  <text x="435" y="434" fill="#cbd5e1" font-size="11">• Computes Keccak-256(canonical_payload)</text>
+  <text x="435" y="452" fill="#cbd5e1" font-size="11">• Single-use authorization token (replay blocked)</text>
+  <text x="435" y="470" fill="#cbd5e1" font-size="11">• 300s TTL expiry window</text>
+  <text x="435" y="488" fill="#60a5fa" font-size="10">Approval bound to exact payload bytes</text>
+
+  <!-- Decoded Preview & User Consent Box -->
+  <rect x="50" y="520" width="710" height="70" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="65" y="546" fill="#38bdf8" font-size="13" font-weight="700">Decoded Confirmation Dialog (Independent Presentation)</text>
+  <text x="65" y="566" fill="#cbd5e1" font-size="12">Plain Language: "Send 0.05 ETH to Alice (0x7099...79C8). Network: Anvil 31337. Max Fee: 2 Gwei."</text>
+  <text x="65" y="582" fill="#a7f3d0" font-size="10">User grants explicit approval bound to hash 0x7c49... [y/n]</text>
+
+  <!-- Module h: Audit Trail Engine -->
+  <rect x="50" y="605" width="710" height="60" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+  <text x="65" y="628" fill="#94a3b8" font-size="12" font-weight="700">Module h: Audit Trail (Four-Part Trace Logging)</text>
+  <text x="65" y="648" fill="#64748b" font-size="11">1. Model Proposed → 2. User Authorized → 3. Wallet Signed → 4. Public On-Chain Trace</text>
+
+  <!-- ================= TRUST BOUNDARY 2: WALLET / SIGNER (SOLE KEY HOLDER) ================= -->
+  <rect x="810" y="100" width="360" height="320" rx="14" fill="url(#walletGrad)" stroke="#a855f7" stroke-width="2.5" />
+  <rect x="825" y="112" width="330" height="26" rx="6" fill="#581c87" />
+  <text x="835" y="130" fill="#e9d5ff" font-size="12" font-weight="700">TRUST BOUNDARY 2: WALLET / SIGNER</text>
+
+  <rect x="825" y="150" width="330" height="250" rx="10" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.5" />
+  <text x="840" y="176" fill="#d8b4fe" font-size="14" font-weight="700">Isolated Key Custody &amp; Adapter</text>
+  <text x="840" y="198" fill="#cbd5e1" font-size="12">• Local Keystore / EIP-1193 Signer</text>
+  <text x="840" y="218" fill="#f43f5e" font-size="12" font-weight="700">★ SOLE HOLDER OF PRIVATE KEYS ★</text>
+
+  <rect x="835" y="235" width="310" height="85" rx="8" fill="#2e1065" stroke="#a855f7" stroke-width="1" />
+  <text x="845" y="255" fill="#f0abfc" font-size="12" font-weight="700">Independent Approval Verifier:</text>
+  <text x="845" y="275" fill="#cbd5e1" font-size="11">1. Computes Keccak-256 of UnsignedTx</text>
+  <text x="845" y="293" fill="#cbd5e1" font-size="11">2. Asserts hash == approval.hash</text>
+  <text x="845" y="311" fill="#cbd5e1" font-size="11">3. Marks approval USED (Anti-Replay)</text>
+
+  <text x="840" y="345" fill="#e9d5ff" font-size="11">• Signs raw tx with local keystore</text>
+  <text x="840" y="365" fill="#e9d5ff" font-size="11">• Broadcasts raw tx to chain RPC</text>
+  <text x="840" y="385" fill="#34d399" font-size="10">Aborts immediately if payload was tampered</text>
+
+  <!-- ================= TRUST BOUNDARY 3: UNTRUSTED EXTERNAL & MODEL ================= -->
+  <rect x="810" y="440" width="360" height="240" rx="14" fill="url(#untrustedGrad)" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4" />
+  <rect x="825" y="452" width="330" height="26" rx="6" fill="#7f1d1d" />
+  <text x="835" y="470" fill="#fca5a5" font-size="12" font-weight="700">TRUST BOUNDARY 3: UNTRUSTED COMPONENTS</text>
+
+  <rect x="825" y="490" width="330" height="85" rx="8" fill="#292524" stroke="#f87171" stroke-width="1" />
+  <text x="840" y="512" fill="#fca5a5" font-size="13" font-weight="700">Local Open-Weight Model (Qwen2.5:3b)</text>
+  <text x="840" y="530" fill="#cbd5e1" font-size="11">• Pinned SHA256 Loopback (127.0.0.1:11434)</text>
+  <text x="840" y="548" fill="#cbd5e1" font-size="11">• Strictly ADVISORY. Zero signing authority.</text>
+  <text x="840" y="566" fill="#f87171" font-size="10">Treated as completely untrusted by code pipeline</text>
+
+  <rect x="825" y="585" width="330" height="85" rx="8" fill="#292524" stroke="#f87171" stroke-width="1" />
+  <text x="840" y="607" fill="#fca5a5" font-size="13" font-weight="700">External Content (Invoices, PDFs, Web)</text>
+  <text x="840" y="625" fill="#cbd5e1" font-size="11">• Invoices, HTML, web pages, price feeds</text>
+  <text x="840" y="643" fill="#cbd5e1" font-size="11">• Quarantined as inert data; never instructions</text>
+  <text x="840" y="661" fill="#f87171" font-size="10">Addresses tagged unverified; injections neutralized</text>
+
+  <!-- ================= TRUST BOUNDARY 4: BLOCKCHAIN RPC ================= -->
+  <rect x="30" y="700" width="1140" height="130" rx="14" fill="url(#chainGrad)" stroke="#3b82f6" stroke-width="1.5" />
+  <rect x="45" y="712" width="380" height="26" rx="6" fill="#1e3a8a" />
+  <text x="55" y="730" fill="#93c5fd" font-size="12" font-weight="700">TRUST BOUNDARY 4: ETHEREUM BLOCKCHAIN INFRASTRUCTURE</text>
+
+  <rect x="50" y="748" width="520" height="68" rx="8" fill="#0f172a" stroke="#2563eb" stroke-width="1" />
+  <text x="65" y="770" fill="#60a5fa" font-size="13" font-weight="700">Local Anvil RPC (Chain ID 31337)</text>
+  <text x="65" y="790" fill="#cbd5e1" font-size="11">Default offline test chain. Instant deterministic mining. Zero external dependencies.</text>
+  <text x="65" y="806" fill="#94a3b8" font-size="10">Works 100% offline with zero team servers</text>
+
+  <rect x="620" y="748" width="530" height="68" rx="8" fill="#0f172a" stroke="#2563eb" stroke-width="1" />
+  <text x="635" y="770" fill="#60a5fa" font-size="13" font-weight="700">Sepolia Testnet RPC (Chain ID 11155111)</text>
+  <text x="635" y="790" fill="#cbd5e1" font-size="11">Public testnet demo endpoint. Synthetic faucet test funds only.</text>
+  <text x="635" y="806" fill="#f87171" font-size="10">MAINNET (Chain ID 1) STRICTLY FORBIDDEN &amp; BLOCKED</text>
+
+  <!-- Information Flow Connectors & Arrows -->
+  <!-- 1. UI to Gateway -->
+  <path d="M 380 195 L 420 195" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+  <!-- 2. Gateway to Model -->
+  <path d="M 760 195 C 790 195 780 520 825 520" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-green)" />
+
+  <!-- 3. Model to Validator -->
+  <path d="M 825 540 C 760 540 400 450 380 320" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#arrow-red)" />
+
+  <!-- 4. Approval Binder to Wallet Signer -->
+  <path d="M 760 445 L 810 270" fill="none" stroke="#c084fc" stroke-width="2.5" marker-end="url(#arrow-purple)" />
+
+  <!-- 5. Signer to Blockchain -->
+  <path d="M 990 400 L 990 748" fill="none" stroke="#a855f7" stroke-width="2.5" marker-end="url(#arrow-purple)" />
+
+  <!-- 6. Builder to Decoded Preview -->
+  <path d="M 215 500 L 215 520" fill="none" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+</svg>

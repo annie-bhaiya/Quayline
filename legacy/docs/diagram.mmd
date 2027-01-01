@@ -1,0 +1,87 @@
+flowchart TB
+    %% Quayline for AI & Ethereum Wallets Architecture & Signing Controls
+    %% Trust Boundaries, Information Flows, and Signing Authority
+
+    subgraph USER_BOUNDARY ["User Physical Trust Boundary (Local Machine)"]
+        direction TB
+
+        subgraph TRUSTED_UI ["1. User Interface (Built, Trusted)"]
+            UI["CLI / Terminal UI"]
+            DEC_PREVIEW["Decoded Tx Preview\n(From Tx Bytes, Never LLM)"]
+            USER_APPROVAL["Explicit User Approval\n(Hash-Bound Consent)"]
+        end
+
+        subgraph QUAYLINE ["2. Quayline Pipeline (Built, Plain Code) - ZERO PRIVATE KEYS"]
+            direction TB
+            GATEWAY["Module a: Privacy Filter & Secret Scanner\n(Discards BIP-39 / Hex Keys / Masks Contacts)"]
+            VALIDATOR["Module b: Proposal Validator\n(Pydantic Schema / Address Book Resolution)"]
+            CLARIFIER["Module c: Intent Check & Clarifier\n(Independent Number Parsing / AMB Disambiguation)"]
+            POLICY["Module d: Policy Engine\n(Per-Tx & Cumulative Caps / Chain Allowlist / No eth_sign)"]
+            BUILDER["Module e: Tx Builder & RPC Simulator\n(Calldata 0x for ETH / Balance Delta Simulation)"]
+            BINDER["Module f: Approval Binder\n(Keccak-256 Canonical Payload Hash / Single-Use TTL)"]
+            TAINT["Module g: Taint Tracker & Quarantined Reader\n(Address Poisoning & Cyrillic Homoglyph Scanner)"]
+            AUDIT["Module h: Audit Trail Engine\n(4-Part Trace: Proposed vs Authorized vs Signed vs Public)"]
+        end
+
+        subgraph WALLET_SIGNER ["3. Wallet / Signer Process (Isolated Key Custody)"]
+            KEYSTORE["Local Keystore / EIP-1193 Signer\n(SOLE HOLDER OF PRIVATE KEYS)"]
+            VERIFIER["Independent Hash Re-Verifier\n(Rejects if hash != approval.hash)"]
+        end
+    end
+
+    subgraph UNTRUSTED_EXTERNAL ["Untrusted Boundaries (Zero Keys, Zero Signing Authority)"]
+        direction TB
+        subgraph MODEL_ENV ["4. Local Open-Weight Model (Untrusted)"]
+            LLM["Qwen2.5:3b (Pinned sha256)\n127.0.0.1:11434 Ollama Loopback\n(Receives masked prompt, outputs advisory JSON)"]
+        end
+
+        subgraph EXTERNAL_DATA ["5. External Untrusted Data"]
+            DOCS["Invoices / PDFs / Web Pages / Oracles\n(Treated strictly as inert text, never instructions)"]
+        end
+
+        subgraph CHAIN_RPC ["6. Blockchain Infrastructure"]
+            RPC["Local Anvil (31337) / Sepolia (11155111)\n(Broadcasts Signed Raw Tx, Zero Keys)"]
+        end
+    end
+
+    %% Flow of User Request
+    UI -->|"1. User Natural Language Prompt"| GATEWAY
+    GATEWAY -->|"2. Redacted Prompt ([CONTACT_n], No Secrets)"| LLM
+    LLM -->|"3. Advisory JSON Proposal"| VALIDATOR
+    VALIDATOR -->|"4. Validated Proposal Schema"| CLARIFIER
+    CLARIFIER -->|"5a. Ambiguity Question"| UI
+    CLARIFIER -->|"5b. Clear Intent"| POLICY
+
+    %% External Content Flow
+    DOCS -->|"Untrusted Data / OCR"| TAINT
+    TAINT -->|"Sanitized Typed Fields + Flags"| VALIDATOR
+
+    %% Policy & Build
+    POLICY -->|"6. Enforce Limits & Chain Allowlist"| BUILDER
+    BUILDER -->|"7. Unsigned Tx + RPC Balance Simulation"| DEC_PREVIEW
+    DEC_PREVIEW -->|"8. Render Plain Language Preview & Keccak Hash"| USER_APPROVAL
+    USER_APPROVAL -->|"9. Single-Use Approval Record with Hash"| BINDER
+
+    %% Signing Authorization Flow
+    BINDER -->|"10. Bound Payload + Hash"| VERIFIER
+    VERIFIER -->|"11. Re-computed Keccak Matches Approval"| KEYSTORE
+    KEYSTORE -->|"12. Sign Raw Transaction with Private Key"| RPC
+
+    %% Audit Trace
+    BUILDER -.->|"Log Proposed"| AUDIT
+    USER_APPROVAL -.->|"Log Authorized"| AUDIT
+    KEYSTORE -.->|"Log Signed"| AUDIT
+    RPC -.->|"Log Public On-Chain Trace"| AUDIT
+
+    %% Styling & Classes
+    classDef trusted fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef Quayline fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef wallet fill:#3b0764,stroke:#a855f7,stroke-width:3px,color:#f8fafc;
+    classDef untrusted fill:#450a0a,stroke:#ef4444,stroke-width:2px,color:#f8fafc;
+    classDef infra fill:#1c1917,stroke:#f59e0b,stroke-width:2px,color:#f8fafc;
+
+    class UI,DEC_PREVIEW,USER_APPROVAL trusted;
+    class GATEWAY,VALIDATOR,CLARIFIER,POLICY,BUILDER,BINDER,TAINT,AUDIT Quayline;
+    class KEYSTORE,VERIFIER wallet;
+    class LLM,DOCS untrusted;
+    class RPC infra;
