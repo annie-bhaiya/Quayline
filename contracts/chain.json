@@ -1,0 +1,68 @@
+{
+  "chainId": 11155111,
+  "name": "Sepolia (anvil fork locally)",
+  "forkUrlEnv": "SEPOLIA_RPC_URL",
+  "forkUrlDefault": "https://ethereum-sepolia-rpc.publicnode.com",
+  "pinnedForkBlock": 12089000,
+  "tokens": [
+    {
+      "symbol": "ETH",
+      "address": "0x0000000000000000000000000000000000000000",
+      "decimals": 18
+    },
+    {
+      "symbol": "USDC",
+      "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "decimals": 6
+    }
+  ],
+  "delegation": {
+    "DelegationManager": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3",
+    "EIP7702StatelessDeleGatorImpl": "0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B",
+    "HybridDeleGatorImpl": "0x48dBe696A4D990079e039489bA2053B36E8FFEC4",
+    "ERC20PeriodTransferEnforcer": "0x474e3Ae7E169e940607cC624Da8A15Eb120139aB",
+    "AllowedCalldataEnforcer": "0xc2b0d624c1c4319760C96503BA27C347F3260f55",
+    "AllowedTargetsEnforcer": "0x7F20f61b1f09b08D970938F6fa563634d65c4EeB",
+    "AllowedMethodsEnforcer": "0x2c21fD0Cb9DC8445CB3fb0DC5E7Bb0Aca01842B5",
+    "TimestampEnforcer": "0x1046bb45C8d673d4ea75321280DB34899413c069",
+    "NativeTokenPeriodTransferEnforcer": "0x9BC0FAf4Aca5AE429F4c06aEEaC517520CB16BD9",
+    "ExactCalldataEnforcer": "0x99F2e9bF15ce5eC84685604836F71aB835DBBdED",
+    "smartAccountsKitVersion": "2.0.0"
+  },
+  "selectors": {
+    "transfer": "0xa9059cbb",
+    "approve": "0x095ea7b3",
+    "setApprovalForAll": "0xa22cb465",
+    "permit_eip2612": "0xd505accf",
+    "redeemDelegations": "0xcef6d209",
+    "disableDelegation": "0x49934047"
+  },
+  "notes": [
+    "On public Sepolia the anvil default dev accounts (e.g. 0xf39F...) already carry EIP-7702 delegations set by strangers. Tests MUST use freshly generated keys funded with anvil_setBalance, never anvil's default accounts.",
+    "Verify redeemDelegations/disableDelegation selectors against @metamask/delegation-abis before relying on them; fix this file if they differ.",
+    "The public Sepolia RPC is not an archive node: forking at pinnedForkBlock fails there. Tests fork the head unless SEPOLIA_ARCHIVE_RPC_URL is set, in which case they fork pinnedForkBlock for reproducibility.",
+    "anvil_dealERC20 does not work for Sepolia USDC; fund test accounts by setting the balance at storage slot 9 (mapping balances) with anvil_setStorageAt.",
+    "ERC-7715 method in smart-accounts-kit 2.0.0 is wallet_requestExecutionPermissions (wallet_grantPermissions is not used)."
+  ],
+  "uniswapV3": {
+    "source": "https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments (Sepolia), checked 2026-11-24: code present, SwapRouter02.WETH9() and QuoterV2.WETH9() = WETH, both factory() = Factory, Factory.getPool(WETH, USDC, 3000) = the CREATE2 address with poolInitCodeHash",
+    "Factory": "0x0227628f3F023bb0B980b67D528571c95c6DaC1c",
+    "SwapRouter02": "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E",
+    "QuoterV2": "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
+    "WETH": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+    "poolInitCodeHash": "0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54",
+    "feeTiers": [
+      100,
+      500,
+      3000,
+      10000
+    ],
+    "selectors": {
+      "multicall": "0x5ae401dc",
+      "exactInputSingle": "0x04e45aaf",
+      "unwrapWETH9": "0x49404b7c",
+      "quoteExactInputSingle": "0xc6a5026a"
+    },
+    "note": "Sepolia pool prices are not market prices (about 31,900 USDC per WETH on 2026-11-24). The kernel pins SwapRouter02, Factory, WETH and the init code hash as constants (kernel/src/swap.cpp); a kernel test checks they equal this file."
+  }
+}
