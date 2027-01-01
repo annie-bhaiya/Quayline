@@ -167,7 +167,7 @@ describe("masked turns restore the collection and token id on this device; the f
 describe.skipIf(!existsSync(BIN))("NFT send and import through the pipeline (real kernel)", () => {
   let proc: ChildProcess; let dir = ""; let kernel: KernelClient;
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), "al-nft-")); const sock = join(dir, "k.sock");
+    dir = mkdtempSync(join(tmpdir(), "quayline-nft-")); const sock = join(dir, "k.sock");
     proc = spawn(BIN, ["--socket", sock], { stdio: "ignore" });
     for (let i = 0; i < 100 && !existsSync(sock); i++) await new Promise((r) => setTimeout(r, 50));
     kernel = new KernelClient(sock);

@@ -1,6 +1,6 @@
 // ChainReader: verified-where-possible reads, ENS forward+reverse verification, broadcast (optional Tor).
 //
-// Provider selection (first that works): explicit rpcUrl / $AL_RPC_URL  ->  Helios (127.0.0.1:8547)
+// Provider selection (first that works): explicit rpcUrl / $QUAYLINE_RPC_URL  ->  Helios (127.0.0.1:8547)
 //   ->  local anvil fork  ->  PUBLIC RPC (documented leak: that provider sees every address we read).
 import { createPublicClient, http, erc20Abi, type PublicClient, type Hex } from "viem";
 import { sepolia } from "viem/chains";
@@ -14,19 +14,19 @@ import { parseProxy, postJsonViaSocks } from "./socks.ts";
 export type ReadSource = "explicit" | "helios" | "local-fork" | "public-rpc-LEAK";
 
 export interface ChainReaderOptions {
-  /** Force a specific read RPC (also $AL_RPC_URL). */
+  /** Force a specific read RPC (also $QUAYLINE_RPC_URL). */
   rpcUrl?: string;
   heliosUrl?: string;     // default http://127.0.0.1:8547
   forkUrl?: string;       // local anvil fork URL, if one is running
   publicUrl?: string;     // last resort, default $SEPOLIA_RPC_URL or chain.json default
-  /** Where broadcast goes. Default: $AL_BROADCAST_RPC, else the public RPC for real chains / the read RPC if local. */
+  /** Where broadcast goes. Default: $QUAYLINE_BROADCAST_RPC, else the public RPC for real chains / the read RPC if local. */
   broadcastUrl?: string;
-  /** socks5://127.0.0.1:9050; default $AL_TOR_PROXY. */
+  /** socks5://127.0.0.1:9050; default $QUAYLINE_TOR_PROXY. */
   torProxy?: string;
   /** PEM CA for the proxied TLS connection (tests only). */
   torCa?: string;
   /** Live Sepolia (scripts/dev-stack.ts --live): reads are the real chain's. Pass no `forkUrl` with it, so the selection above is
-   *  explicit / $AL_RPC_URL -> Helios -> public ($SEPOLIA_RPC_URL or chain.json default). Adds: the selected RPC must serve `chainId`
+   *  explicit / $QUAYLINE_RPC_URL -> Helios -> public ($SEPOLIA_RPC_URL or chain.json default). Adds: the selected RPC must serve `chainId`
    *  and must not be an anvil node (checked once; a failed check is not cached, the next read retries); fees get EIP-1559
    *  headroom for the time an approval is open; the post-signature lookup (`txReceipt`, `getTransaction`) waits for the
    *  transaction to be MINED instead of answering at once. */
@@ -56,7 +56,7 @@ export class ChainReader implements ChainReaderApi {
   private provider() {
     if (this.resolved) return this.resolved;
     const p = (async () => {
-      const explicit = this.opts.rpcUrl ?? process.env.AL_RPC_URL;
+      const explicit = this.opts.rpcUrl ?? process.env.QUAYLINE_RPC_URL;
       const helios = this.opts.heliosUrl ?? `http://127.0.0.1:${DEFAULT_HELIOS_PORT}`;
       let url: string, source: ReadSource;
       if (explicit) { url = explicit; source = "explicit"; }
@@ -116,8 +116,8 @@ export class ChainReader implements ChainReaderApi {
 
   async broadcast(signedTx: Hex): Promise<Hex> {
     const { url: readUrl } = await this.provider();
-    const url = this.opts.broadcastUrl ?? process.env.AL_BROADCAST_RPC ?? readUrl;
-    const proxy = this.opts.torProxy ?? process.env.AL_TOR_PROXY;
+    const url = this.opts.broadcastUrl ?? process.env.QUAYLINE_BROADCAST_RPC ?? readUrl;
+    const proxy = this.opts.torProxy ?? process.env.QUAYLINE_TOR_PROXY;
     if (proxy && !isLocalUrl(url)) {
       const j = (await postJsonViaSocks(parseProxy(proxy), url, { jsonrpc: "2.0", id: 1, method: "eth_sendRawTransaction", params: [signedTx] }, { ca: this.opts.torCa })) as { result?: Hex; error?: { message: string } };
       if (j.error) throw new Error(`eth_sendRawTransaction: ${j.error.message}`);

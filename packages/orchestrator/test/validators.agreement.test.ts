@@ -35,7 +35,7 @@ function newPipeline() {
   vault.addContact({ label: "Bob", address: ALICE });
   const kernel = new FakeKernel();
   return new Pipeline({
-    kernel, simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-agree-")), () => new Date(TS * 1000)),
+    kernel, simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-agree-")), () => new Date(TS * 1000)),
     account: () => ME, chainId: 11155111, now: () => TS, sessionDaemon: new FakeSessionDaemon(kernel, () => TS),
     planner: { async plan() { throw new Error("no planner"); } }, reader: { async read() { return []; } },
   });

@@ -1,13 +1,13 @@
 // Drives one chat -> pending approval -> approve -> signed round trip through the REAL stack on ALTERNATE UI ports,
 // using node fetch with the same Origin headers the browsers send (no browser needed). Also checks that both Vite apps serve.
-// Each window's token (DECISIONS V-014) is read from AL_HOME, as the stack launcher does (TEST-ONLY stand-in for the human).
-//   npx tsx scripts/ui-roundtrip.ts        env: AL_CHAT_PORT (5183), AL_APPROVAL_PORT (5184)
+// Each window's token (DECISIONS V-014) is read from QUAYLINE_HOME, as the stack launcher does (TEST-ONLY stand-in for the human).
+//   npx tsx scripts/ui-roundtrip.ts        env: QUAYLINE_CHAT_PORT (5183), QUAYLINE_APPROVAL_PORT (5184)
 import { createPublicClient, createWalletClient, defineChain, getAddress, http, toHex, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { startStack } from "./dev-stack.ts";
 import { TOKEN_HEADER, readWindowTokens } from "../packages/orchestrator/src/windowAuth.ts";
 
-const chatPort = Number(process.env.AL_CHAT_PORT ?? 5183), approvalPort = Number(process.env.AL_APPROVAL_PORT ?? 5184);
+const chatPort = Number(process.env.QUAYLINE_CHAT_PORT ?? 5183), approvalPort = Number(process.env.QUAYLINE_APPROVAL_PORT ?? 5184);
 const CHAT = `http://127.0.0.1:${chatPort}`, APPROVAL = `http://127.0.0.1:${approvalPort}`;
 let fails = 0;
 const ck = (n: string, ok: boolean, d?: unknown) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${n}${!ok && d !== undefined ? "  <- " + JSON.stringify(d).slice(0, 300) : ""}`); };

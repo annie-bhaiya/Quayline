@@ -4,8 +4,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { KernelApi } from "./types.ts";
 
-export function alHome(): string { return process.env.AL_HOME ?? join(homedir(), ".quayline"); }
-export function kernelSocketPath(): string { return process.env.AL_KERNEL_SOCK ?? join(alHome(), "run", "kernel.sock"); }
+export function alHome(): string { return process.env.QUAYLINE_HOME ?? join(homedir(), ".quayline"); }
+export function kernelSocketPath(): string { return process.env.QUAYLINE_KERNEL_SOCK ?? join(alHome(), "run", "kernel.sock"); }
 
 const ADDR_WHOLE = /^0x[0-9a-fA-F]{40}$/;
 /** The kernel requires lowercase addresses (BAD_REQUEST otherwise): normalise every whole-string address, incl. object keys. */

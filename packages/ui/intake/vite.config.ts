@@ -1,8 +1,8 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL(".", import.meta.url));
-const port = Number(process.env.AL_INTAKE_PORT ?? 5176);
-const orch = `http://127.0.0.1:${Number(process.env.AL_PORT ?? 5170)}`;
+const port = Number(process.env.QUAYLINE_INTAKE_PORT ?? 5176);
+const orch = `http://127.0.0.1:${Number(process.env.QUAYLINE_PORT ?? 5170)}`;
 // The document intake page (DECISIONS V-018): its own origin, so the attacker-chosen pixels a user drops here never load in a window that
 // can approve (:5174) or chat (:5173). Strict CSP: no third-party script, no network but this origin (Vite's own module + HMR socket in
 // dev) and the orchestrator; images only from blob: (the local thumbnail). Never framed, never leaks its URL in a Referer.

@@ -31,7 +31,7 @@ const I = (p: Partial<Intent>): Intent => ({ action: "transfer", to: null, amoun
 
 const homes: string[] = [];
 function rig(o: { reader?: FakeDocReader | null; contacts?: Contact[]; maxOpen?: number } = {}) {
-  const home = mkdtempSync(join(tmpdir(), "al-doc-")); homes.push(home);
+  const home = mkdtempSync(join(tmpdir(), "quayline-doc-")); homes.push(home);
   const vault = new FakeVault();
   for (const c of o.contacts ?? [
     { id: "contact:alice", label: "Alice", address: ALICE }, { id: "contact:bob-kumar", label: "Bob Kumar", address: BOB_K }, { id: "contact:bob-lee", label: "Bob Lee", address: BOB_L },
@@ -509,10 +509,10 @@ describe("HTTP: agent document routes (no token, no Origin) and the intake uploa
     expect(view.json).toMatchObject({ status: "ready", fields: { to: ALICE_CS } });
   });
   it("CORS preflight from the intake page lists the token header", async () => {
-    const res = await fetch((await up()) + `/api/documents/doc:${"e".repeat(26)}/upload`, { method: "OPTIONS", headers: { origin: INTAKE, "access-control-request-method": "POST", "access-control-request-headers": "content-type, x-al-token" } });
+    const res = await fetch((await up()) + `/api/documents/doc:${"e".repeat(26)}/upload`, { method: "OPTIONS", headers: { origin: INTAKE, "access-control-request-method": "POST", "access-control-request-headers": "content-type, x-quayline-token" } });
     expect(res.status).toBe(204);
     expect(res.headers.get("access-control-allow-origin")).toBe(INTAKE);
-    expect(res.headers.get("access-control-allow-headers")).toMatch(/x-al-token/);
+    expect(res.headers.get("access-control-allow-headers")).toMatch(/x-quayline-token/);
   });
 });
 

@@ -2,7 +2,7 @@
 // verifies each against its sha256. The files are committed with the repository, so a checkout needs no download;
 // this script is for restoring them or (--check) verifying them. The reader itself never downloads anything; with a
 // file absent or altered the "paddle" engine reports itself unavailable (the unset default then falls back to
-// tesseract; an explicit AL_OCR_ENGINE=paddle refuses OCR reads).
+// tesseract; an explicit QUAYLINE_OCR_ENGINE=paddle refuses OCR reads).
 //   npx tsx packages/doc-reader/bench/fetch-models.ts [--check]
 // --check: verify what is on disk, download nothing. Exit code 0 = all files present and verified.
 // Files already present with the right hash are not downloaded again. A download whose hash differs is discarded

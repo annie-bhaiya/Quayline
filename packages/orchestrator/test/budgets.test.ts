@@ -25,7 +25,7 @@ function stack(budgets: Budget[] = [BUDGET], daily = U(100000)) {
   vault.pol = { ...vault.pol, budgets, dailyCap: { ...vault.pol.dailyCap, [USDC.address]: daily } };
   const kernel = new FakeKernel();
   const p = new Pipeline({
-    kernel, simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-bud-")), () => new Date(TS * 1000)),
+    kernel, simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-bud-")), () => new Date(TS * 1000)),
     account: () => ME, chainId: 11155111, now: () => clock.now,
     planner: { async plan() { throw new Error("no planner"); } }, reader: { async read() { return []; } },
   });

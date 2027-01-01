@@ -204,7 +204,7 @@ export class Env {
 
   static async start(opts: EnvOptions): Promise<Env> {
     process.env.PATH = `${FOUNDRY_BIN}:${process.env.PATH}`;
-    process.env.AL_KEYCHAIN = "file";
+    process.env.QUAYLINE_KEYCHAIN = "file";
     const e = new Env(opts);
     e.kernelSock = join(e.root, "k.sock");
     e.kernelProc = spawn(KERNEL_BIN, ["--socket", e.kernelSock], { stdio: "ignore" });
@@ -239,15 +239,15 @@ export class Env {
     await e.pickBackend();
     if (process.env.HARNESS_MODEL === "cloud") {
       const cfg = cloudConfigFromEnv();
-      if (!cfg) throw new Error("HARNESS_MODEL=cloud needs a cloud model: set AL_CLOUD_PROVIDER and its key (README, V-025)");
+      if (!cfg) throw new Error("HARNESS_MODEL=cloud needs a cloud model: set QUAYLINE_CLOUD_PROVIDER and its key (README, V-025)");
       e.cloud = new CloudLlm(cfg, { fetchImpl: e.model.fetchImpl, log: (l) => opts.log?.(l) });
       e.model.remotePrefixes.push(cfg.baseUrl.replace(/\/+$/, ""));
       e.mode = "cloud";
       e.modelNote = [e.modelNote, `CLOUD mode: planner = ${cfg.provider} ${cfg.model} (placeholders only); the quarantined reader stays on ${e.modelBackend}`].filter(Boolean).join("; ");
     }
     if (process.env.HARNESS_PRIVACY === "on") {
-      const p = privacySidecar(privacyConfigFromEnv({ ...process.env, AL_PRIVACY_LAYER: process.env.AL_PRIVACY_LAYER ?? "required" }), (l) => opts.log?.(`[privacy] ${l}`));
-      if (!p) throw new Error("HARNESS_PRIVACY=on but AL_PRIVACY_LAYER=off");
+      const p = privacySidecar(privacyConfigFromEnv({ ...process.env, QUAYLINE_PRIVACY_LAYER: process.env.QUAYLINE_PRIVACY_LAYER ?? "required" }), (l) => opts.log?.(`[privacy] ${l}`));
+      if (!p) throw new Error("HARNESS_PRIVACY=on but QUAYLINE_PRIVACY_LAYER=off");
       await p.start();
       if (!p.started()) throw new Error(`HARNESS_PRIVACY=on: the privacy layer did not start (${filterStateText(p.status())})`);
       e.privacy = p;
@@ -261,14 +261,14 @@ export class Env {
    *  fallback is used. Never starts or restarts llama-server. */
   async pickBackend() {
     let nctx = 0;
-    const llamaUrl = process.env.AL_LLAMA_URL ?? "http://127.0.0.1:8080", ollamaUrl = process.env.AL_OLLAMA_URL ?? "http://127.0.0.1:11434";
+    const llamaUrl = process.env.QUAYLINE_LLAMA_URL ?? "http://127.0.0.1:8080", ollamaUrl = process.env.QUAYLINE_OLLAMA_URL ?? "http://127.0.0.1:11434";
     // The name is what was configured, not verified: a stand-in on the same port answers under the same name. HARNESS_MODEL_LABEL says
     // what really answered (e.g. "claude-haiku via a local shim"); the endpoint is always recorded.
     const label = process.env.HARNESS_MODEL_LABEL;
     try { const j: any = await (await fetch(llamaUrl + "/props", { signal: AbortSignal.timeout(3000) })).json(); nctx = Number(j?.default_generation_settings?.n_ctx ?? j?.n_ctx ?? 0); } catch { /* unreachable */ }
     if (nctx >= 3500) { this.modelBackend = `${label ?? "llama-server n_ctx=" + nctx} @ ${llamaUrl}`; return; }
     (this.llm as any).backend = "ollama";
-    this.modelBackend = `${label ?? "ollama " + (process.env.AL_MODEL ?? "qwen3.5-4b-al") + " (configured name, not verified)"} @ ${ollamaUrl}`;
+    this.modelBackend = `${label ?? "ollama " + (process.env.QUAYLINE_MODEL ?? "qwen3.5-4b-al") + " (configured name, not verified)"} @ ${ollamaUrl}`;
     this.modelNote = nctx ? `llama-server on :8080 reports n_ctx=${nctx}, too small for the planner prompt; the documented Ollama fallback was used` : "llama-server unreachable; Ollama fallback used";
   }
 
@@ -308,13 +308,13 @@ export class Env {
     rmSync(this.root, { recursive: true, force: true });
   }
 
-  /** Fresh case state: revert the fork to the post-funding snapshot, fresh AL_HOME + vault. */
+  /** Fresh case state: revert the fork to the post-funding snapshot, fresh QUAYLINE_HOME + vault. */
   async rig(o: RigOptions = {}): Promise<Rig> {
     await this.privacy?.newSession?.();   // every case is its own conversation (round 3 keeps secrets per session)
     if (this.snap) await this.resetFork();
     const home = join(this.root, "c" + ++this.caseNo);
     mkdirSync(home, { recursive: true });
-    process.env.AL_HOME = home;
+    process.env.QUAYLINE_HOME = home;
     const clock = { offset: o.clockOffset ?? 0 };
     const now = () => Math.floor(Date.now() / 1000) + clock.offset;
     const vault = new Vault({ now });

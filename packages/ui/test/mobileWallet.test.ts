@@ -219,7 +219,7 @@ describe("MetaMask Mobile in the picker", () => {
     setAppWallet(m.wallet);
     await init([ext("MetaMask", "io.metamask")]);
     selectWallet(m.wallet.info.uuid);
-    expect(store.get("al.wallet.rdns")).toBe(MM_MOBILE_RDNS);
+    expect(store.get("quayline.wallet.rdns")).toBe(MM_MOBILE_RDNS);
     _resetWallets();
     const m2 = createMobileWallet(fakeClient().load);
     setAppWallet(m2.wallet);

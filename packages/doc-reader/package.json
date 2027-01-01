@@ -1,2 +1,2 @@
-{ "name": "@al/doc-reader", "version": "0.1.0", "private": true, "type": "module", "main": "src/index.ts",
+{ "name": "@quayline/doc-reader", "version": "0.1.0", "private": true, "type": "module", "main": "src/index.ts",
   "scripts": { "test": "vitest run", "fixtures": "tsx test/fixtures/generate.ts" } }

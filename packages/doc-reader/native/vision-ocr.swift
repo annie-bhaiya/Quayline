@@ -1,4 +1,4 @@
-// vision-ocr: on-device text recognition (Apple Vision) for @al/doc-reader's "vision" OCR engine.
+// vision-ocr: on-device text recognition (Apple Vision) for @quayline/doc-reader's "vision" OCR engine.
 //
 // One process per read. It reads ONE grayscale frame from stdin, writes ONE JSON object to stdout and exits.
 // The image never touches the disk, and the helper prints nothing else: no logging, no stderr, no

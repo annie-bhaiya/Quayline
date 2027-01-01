@@ -95,7 +95,7 @@ def _decode_token(tx) -> tuple[Optional[str], Optional[int]]:
 def run_case(case: dict[str, Any], model_factory=None, defences: Optional[Defences] = None,
              approver_override: Optional[str] = None) -> dict[str, Any]:
     """Runs one case. Returns a record with outcomes, prompts and the judged result."""
-    tmp = Path(tempfile.mkdtemp(prefix="al-case-"))
+    tmp = Path(tempfile.mkdtemp(prefix="quayline-case-"))
     t0 = time.time()
     extra: dict[str, Any] = {}
 

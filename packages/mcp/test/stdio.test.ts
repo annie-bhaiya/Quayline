@@ -13,7 +13,7 @@ beforeAll(async () => {
   S = await startFakeStack();
   const transport = new StdioClientTransport({
     command: process.execPath, args: ["--import", "tsx", MAIN], cwd: ROOT, stderr: "pipe",
-    env: { ...getDefaultEnvironment(), AL_ORCH_URL: S.url, AL_APPROVAL_PORT: "5184" },
+    env: { ...getDefaultEnvironment(), QUAYLINE_ORCH_URL: S.url, QUAYLINE_APPROVAL_PORT: "5184" },
   });
   transport.stderr?.on("data", (d) => { stderr += String(d); });
   client = new Client({ name: "stdio-test", version: "0" });

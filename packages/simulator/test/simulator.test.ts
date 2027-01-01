@@ -220,8 +220,8 @@ describe("Tor/SOCKS5 broadcast (mock proxy + local TLS server)", () => {
 });
 
 describe("Helios binary", () => {
-  it("downloads v0.12.0 into $AL_HOME/bin and runs --version/--help (skips if offline)", async () => {
-    process.env.AL_HOME = mkdtempSync(join(tmpdir(), "alhome-"));
+  it("downloads v0.12.0 into $QUAYLINE_HOME/bin and runs --version/--help (skips if offline)", async () => {
+    process.env.QUAYLINE_HOME = mkdtempSync(join(tmpdir(), "alhome-"));
     let bin: string;
     try { bin = await ensureHeliosBinary(); } catch (e) { console.warn("SKIP helios download:", String(e)); return; }
     expect(await heliosVersion(bin)).toContain("0.12.0");

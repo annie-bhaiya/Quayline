@@ -1,5 +1,5 @@
 {
-  "name": "@al/web", "version": "0.1.0", "private": true, "type": "module",
+  "name": "@quayline/web", "version": "0.1.0", "private": true, "type": "module",
   "scripts": {
     "dev:chat": "vite --config vite.chat.config.ts",
     "dev:approval": "vite --config vite.approval.config.ts",

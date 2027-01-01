@@ -12,7 +12,7 @@ chat origin can never approve (design §2 "Approval UI: separate window / origin
 
 The Origin check separates browser pages from each other; it does not stop a local process, which can send any Origin.
 So every route except `GET /api/health`, CORS preflight and `/api/agent/*` also requires a **window token** in the request
-header `x-al-token`, compared in constant time. Missing / wrong token → `401 { ok:false, error }` before the body is read.
+header `x-quayline-token`, compared in constant time. Missing / wrong token → `401 { ok:false, error }` before the body is read.
 
 | Token | Held by | Required for |
 |---|---|---|
@@ -23,13 +23,13 @@ header `x-al-token`, compared in constant time. Missing / wrong token → `401 {
 
 Approval mutations, grant and redeem need BOTH the approval token and Origin :5174 (a missing Origin → 403).
 All three tokens are 32 random bytes (base64url, 43 chars), new at every orchestrator start, written 0600 to
-`$AL_HOME/run/approval.token`, `$AL_HOME/run/chat.token` and `$AL_HOME/run/intake.token` (dir 0700) and removed on exit. No endpoint returns them; the
+`$QUAYLINE_HOME/run/approval.token`, `$QUAYLINE_HOME/run/chat.token` and `$QUAYLINE_HOME/run/intake.token` (dir 0700) and removed on exit. No endpoint returns them; the
 orchestrator never prints them (only their paths); `/api/agent/*` and the MCP server never see them. The stack launcher
 (`scripts/dev-stack.ts`) shows the human each window URL with the token in the **fragment**: `http://127.0.0.1:5174/#k=<token>`
 (fragments are never sent to a server or put in a Referer). The page keeps the token in memory + sessionStorage, strips it
 from the address bar, and hands it to other windows of the SAME origin over BroadcastChannel (e.g. the approval pop-up the
 chat opens with `#<approvalId>`). `GET /api/events` is read with a streaming fetch so the header can be sent.
-Out of reach of this design: a process of the same OS user that reads `$AL_HOME`, the launcher's terminal or the browser profile.
+Out of reach of this design: a process of the same OS user that reads `$QUAYLINE_HOME`, the launcher's terminal or the browser profile.
 
 ## Types
 
@@ -193,7 +193,7 @@ Settings keys: `personal_data_to_local_model` (`0`/`1`), `remote_model` (`0`/`1`
 | POST | `/api/delete-all` | `{ confirm: "DELETE" }` → `{ ok }` |
 | GET | `/api/health` | `{ kernel, simulator, model, vault, sessionDaemon }` booleans |
 
-Session daemon socket protocol (`$AL_HOME/run/session.sock`, NDJSON like the kernel). V-015: after its kernel ALLOWs and before signing,
+Session daemon socket protocol (`$QUAYLINE_HOME/run/session.sock`, NDJSON like the kernel). V-015: after its kernel ALLOWs and before signing,
 `redeem` also reads the delegation's `ERC20PeriodTransferEnforcer.getAvailableAmount` and refuses `PERIOD_CAP` (amount above it) or
 `PERIOD_STATE_UNAVAILABLE` (unreadable):
 `ping`, `status` → `{ sessionAddress }`, `redeem` `{ permission: StandingPermission, amount, payee, policy?, spentToday? }` → `{ ok, txHash?, verdict, reason? }`,
@@ -225,12 +225,12 @@ the permission allows. Only the approval window creates or deletes one (approval
 | POST | `/api/schedules/:id/delete` | `{}` → `{ ok }` |
 
 Run rules (orchestrator `scheduler.ts`): a slot is paid at most once; a slot more than min(6 h, one interval) late is skipped, never caught up; a failed attempt is retried after
-15 min, at most 3 times per slot; 3 missed slots in a row, or a revoked / expired / unknown permission, disable the schedule. Off with `AL_SCHEDULER=0` and in live mode.
+15 min, at most 3 times per slot; 3 missed slots in a row, or a revoked / expired / unknown permission, disable the schedule. Off with `QUAYLINE_SCHEDULER=0` and in live mode.
 V-033: a clock that is not a positive finite unix time runs nothing (one `SCHEDULER_CLOCK_INVALID` audit line); a malformed stored schedule is disabled
 (`SCHEDULE_CORRUPT`); an amount above the permission's cap disables it (`SCHEDULE_EXCEEDS_CAP`); the user's redeem and a scheduled payment never run at once.
 
-Dev-only: `AL_CHAT_PORT` / `AL_APPROVAL_PORT` (default 5173 / 5174) move the chat/approval origins in the orchestrator's CORS allowlist and the
-Vite dev servers (scripts/dev-stack.ts passes them through; the UI learns the approval port from `VITE_AL_APPROVAL_PORT`). The two origins stay separate.
+Dev-only: `QUAYLINE_CHAT_PORT` / `QUAYLINE_APPROVAL_PORT` (default 5173 / 5174) move the chat/approval origins in the orchestrator's CORS allowlist and the
+Vite dev servers (scripts/dev-stack.ts passes them through; the UI learns the approval port from `VITE_QUAYLINE_APPROVAL_PORT`). The two origins stay separate.
 
 **Native ETH grants (V-031)** carry a different caveat set: one `NativeTokenPeriodTransferEnforcer` (periodAmount, periodDuration, startDate), `ExactCalldataEnforcer` with
 calldata `0x` (a plain send), `TimestampEnforcer`, and `AllowedTargetsEnforcer` whose targets are EXACTLY the approved payee (the recipient pin: neither native scope
@@ -304,7 +304,7 @@ it only opens a window that pairs through the human's already-open approval tab.
 
 | Method | Path | Body → Response |
 |---|---|---|
-| POST | `/api/documents/:id/upload` | The ONE file of a slot: raw image bytes with `content-type: application/octet-stream` (at most 3 MB; a larger declared `content-length` → 413 before the body is read) or `application/json` `{ text }` (a pasted payment-request string, at most 4096 chars, body at most 16 KB). Any other content type → 415. Origin must be :5176 (else 403) and `x-al-token` the intake token (else 401), both checked before the body is read. → `IntakeView`. Unknown slot 404, already has a file 409, expired 410, no reader 503. The bytes / text go to the local reader (packages/doc-reader) and are dropped: never stored, logged or written to disk. Reads run one at a time. A reader that throws, times out (30 s) or breaks its contract → `refused` `DOC_UNREADABLE`. A pasted secret is refused (`DOC_SECRET`) before the reader runs, and for `DOC_SECRET` not even the hash is kept. |
+| POST | `/api/documents/:id/upload` | The ONE file of a slot: raw image bytes with `content-type: application/octet-stream` (at most 3 MB; a larger declared `content-length` → 413 before the body is read) or `application/json` `{ text }` (a pasted payment-request string, at most 4096 chars, body at most 16 KB). Any other content type → 415. Origin must be :5176 (else 403) and `x-quayline-token` the intake token (else 401), both checked before the body is read. → `IntakeView`. Unknown slot 404, already has a file 409, expired 410, no reader 503. The bytes / text go to the local reader (packages/doc-reader) and are dropped: never stored, logged or written to disk. Reads run one at a time. A reader that throws, times out (30 s) or breaks its contract → `refused` `DOC_UNREADABLE`. A pasted secret is refused (`DOC_SECRET`) before the reader runs, and for `DOC_SECRET` not even the hash is kept. |
 | GET | `/api/documents/:id` | `IntakeView` (the intake page after a reload). |
 
 ```ts

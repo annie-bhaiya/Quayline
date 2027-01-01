@@ -97,9 +97,9 @@ export interface LlmConfig {
   log?: (line: string) => void;
 }
 export const DEFAULT_LLM_CONFIG: LlmConfig = {
-  llamaUrl: process.env.AL_LLAMA_URL ?? "http://127.0.0.1:8080",
-  ollamaUrl: process.env.AL_OLLAMA_URL ?? "http://127.0.0.1:11434",
-  model: process.env.AL_MODEL ?? "qwen3.5-4b-al",
+  llamaUrl: process.env.QUAYLINE_LLAMA_URL ?? "http://127.0.0.1:8080",
+  ollamaUrl: process.env.QUAYLINE_OLLAMA_URL ?? "http://127.0.0.1:11434",
+  model: process.env.QUAYLINE_MODEL ?? "qwen3.5-4b-al",
   seed: 20260511,
   timeoutMs: 180_000,
 };
@@ -129,7 +129,7 @@ export interface ModelCall {
 }
 export const modelCallStore = new AsyncLocalStorage<ModelCall[]>();
 
-const defaultLog = (line: string) => { if (!process.env.VITEST && process.env.AL_LLM_LOG !== "0") process.stderr.write(line + "\n"); };
+const defaultLog = (line: string) => { if (!process.env.VITEST && process.env.QUAYLINE_LLM_LOG !== "0") process.stderr.write(line + "\n"); };
 const RUNTIME_NAME = { llama: "llama-server", ollama: "ollama" } as const;
 
 export class LlmClient {

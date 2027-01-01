@@ -85,7 +85,7 @@ async function startPhoto() {
   try { c = await api.docCreate(); } catch (e) { bot.className = "msg bot denied"; bot.append(h("div", {}, `Error: ${(e as Error).message}`)); return; }
   if (c.status !== "waiting") { bot.className = "msg bot denied"; bot.append(h("div", {}, c.code === "DOC_READER_UNAVAILABLE" ? "No document reader is running in this stack." : `Cannot start a scan (${c.code}).`)); return; }
   const doc = c.document;
-  const open = () => window.open(c.status === "waiting" ? c.intakeUrl : "", "al-intake", "popup,width=640,height=820");
+  const open = () => window.open(c.status === "waiting" ? c.intakeUrl : "", "quayline-intake", "popup,width=640,height=820");
   const note = h("div", { class: "muted small" });
   const extra = h("div");
   const payBtn = h("button", { class: "primary", onclick: () => void pay() }, "Pay this document") as HTMLButtonElement;
@@ -115,7 +115,7 @@ async function startPhoto() {
 }
 
 function openApproval(id: string): boolean {
-  return !!window.open(`${APPROVAL_ORIGIN}/#${id}`, "al-approval", "popup,width=560,height=880");
+  return !!window.open(`${APPROVAL_ORIGIN}/#${id}`, "quayline-approval", "popup,width=560,height=880");
 }
 
 // ---- live trace routing: one turn in flight at a time (Send is disabled), so the next `turn start` belongs to it

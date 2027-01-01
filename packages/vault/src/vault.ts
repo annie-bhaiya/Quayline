@@ -2,8 +2,8 @@ import Database from "better-sqlite3-multiple-ciphers";
 import canonicalize from "canonicalize";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { Address, Contact, ExpenseRow, Hex, LedgerKind, Prov, Schedule, StandingPermission, VaultApi } from "@al/shared";
-import { budgetsKeepSince, normalizeCategory } from "@al/shared";
+import type { Address, Contact, ExpenseRow, Hex, LedgerKind, Prov, Schedule, StandingPermission, VaultApi } from "@quayline/shared";
+import { budgetsKeepSince, normalizeCategory } from "@quayline/shared";
 import {
   CLOUD_MODEL_ACCOUNT, SESSION_KEY_ACCOUNT, VAULT_KEY_ACCOUNT, alHome, deleteSecret, getOrCreateVaultKey,
 } from "./keychain.ts";
@@ -403,11 +403,11 @@ export function deleteAllData(): void {
   rmSync(join(alHome(), "dev"), { recursive: true, force: true });    // dev-stack test key (automated runs only)
   deleteSecret(VAULT_KEY_ACCOUNT);
   deleteSecret(SESSION_KEY_ACCOUNT);
-  // V-050: the saved cloud API key goes too, even when this run did not load it (AL_CLOUD_PROVIDER won, or it failed to load)
+  // V-050: the saved cloud API key goes too, even when this run did not load it (QUAYLINE_CLOUD_PROVIDER won, or it failed to load)
   deleteSecret(CLOUD_MODEL_ACCOUNT);
 }
 
-/** Delete $AL_HOME/logs/audit-*.jsonl whose mtime is older than `days`. Returns the number deleted. */
+/** Delete $QUAYLINE_HOME/logs/audit-*.jsonl whose mtime is older than `days`. Returns the number deleted. */
 export function purgeOldAuditLogs(days: number, nowMs: number = Date.now()): number {
   const dir = join(alHome(), "logs");
   if (!existsSync(dir)) return 0;

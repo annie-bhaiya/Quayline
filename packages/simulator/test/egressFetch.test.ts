@@ -71,7 +71,7 @@ describe("egress: history lookups through Tor (V-045)", () => {
     try {
       const r = await e.fetchViaTor(`https://localhost:${port}/api/v2/addresses/0x00000000000000000000000000000000000000aa/transactions`);
       expect(r).toEqual({ status: 200, body: JSON.stringify({ items: [], next_page_params: null }) });
-      expect(m.log).toEqual([{ user: "al-history", target: `localhost:${port}` }]);
+      expect(m.log).toEqual([{ user: "quayline-history", target: `localhost:${port}` }]);
       expect(hits.at(-1)).toMatch(/^GET \/api\/v2\/addresses\/.+ ua=Mozilla\/5\.0$/);
       expect(e.status()).toMatchObject({ tor: "on", openPayments: 0 });
       // a JSON-RPC request now goes direct: no lease was taken

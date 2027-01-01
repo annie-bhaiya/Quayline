@@ -8,7 +8,7 @@ import type { IntakeView } from "../../ui/intake/logic.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { encodeFunctionData, formatUnits, getAddress, parseAbi, parseUnits } from "viem";
 
-const DEMO = process.env.AL_FIXTURE_DEMO === "1";
+const DEMO = process.env.QUAYLINE_FIXTURE_DEMO === "1";
 const PORT = Number(process.env.PORT ?? 5170);
 const OWNER = getAddress(process.env.MOCK_OWNER ?? "0x71c7656ec7ab88b098defb751b7401b5f6d8976f");
 const USDC = getAddress("0x1c7d4b196cb0c7b01d743fbc6116a902379c7238");
@@ -161,7 +161,7 @@ createServer(async (req, res) => {
   }
   if (ORIGINS.includes(origin)) {
     res.setHeader("access-control-allow-origin", origin);
-    res.setHeader("access-control-allow-headers", "content-type, x-al-token");
+    res.setHeader("access-control-allow-headers", "content-type, x-quayline-token");
     res.setHeader("access-control-allow-methods", "GET,POST,DELETE,OPTIONS");
   }
   if (req.method === "OPTIONS") { res.writeHead(204).end(); return; }
@@ -251,7 +251,7 @@ createServer(async (req, res) => {
     if (p === "/api/cloud" && req.method === "POST") {   // the mock tests nothing and keeps no key
       const x = (await body(req)).setup ?? {};
       if (!x.apiKey) return json({ ok: false, reason: "an API key is needed" });
-      if (x.provider === "openai" && (!x.baseUrl || !x.model)) return json({ ok: false, reason: "AL_CLOUD_PROVIDER=openai needs AL_CLOUD_BASE_URL, AL_CLOUD_API_KEY and AL_CLOUD_MODEL" });
+      if (x.provider === "openai" && (!x.baseUrl || !x.model)) return json({ ok: false, reason: "QUAYLINE_CLOUD_PROVIDER=openai needs QUAYLINE_CLOUD_BASE_URL, QUAYLINE_CLOUD_API_KEY and QUAYLINE_CLOUD_MODEL" });
       cloud = { provider: x.provider, model: x.model || "claude-opus-5-5", host: x.provider === "claude" ? "api.anthropic.com" : new URL(x.baseUrl).host, source: "ui" };
       return json({ ok: true, cloud });
     }

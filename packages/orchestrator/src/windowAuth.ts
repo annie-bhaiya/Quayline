@@ -10,13 +10,13 @@
 //                   the page that holds attacker-chosen pixels holds no power beyond adding one file to one slot.
 // Open without a token: GET /api/health (booleans), CORS preflight, and /api/agent/* (the agent's own minimal surface).
 //
-// Delivery: written 0600 to $AL_HOME/run/{approval,chat}.token when the orchestrator starts and removed when it stops. The stack
+// Delivery: written 0600 to $QUAYLINE_HOME/run/{approval,chat}.token when the orchestrator starts and removed when it stops. The stack
 // launcher (scripts/dev-stack.ts) reads them and shows the human each window URL with the token as a FRAGMENT (#k=...): a browser
 // never sends a fragment to a server and never puts it in a Referer. The page keeps it in memory + sessionStorage and sends it in
-// the `x-al-token` header. No HTTP endpoint returns a token, /api/agent/* never needs one, the orchestrator never prints one, and
+// the `x-quayline-token` header. No HTTP endpoint returns a token, /api/agent/* never needs one, the orchestrator never prints one, and
 // the MCP server (packages/mcp) never reads one.
 //
-// Limit (stated, not solved): a process running as the SAME OS user that can read $AL_HOME, the launcher's terminal output or the
+// Limit (stated, not solved): a process running as the SAME OS user that can read $QUAYLINE_HOME, the launcher's terminal output or the
 // browser profile can obtain a token. Every loopback design stops there; beyond it only a separate OS user (V-011) for the
 // orchestrator + session daemon, or a user-presence signature checked outside the orchestrator, helps.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -30,7 +30,7 @@ export type WindowScope = "approval" | "chat" | "intake";
 export interface WindowTokens { approval: string; chat: string; intake: string }
 const SCOPES = ["approval", "chat", "intake"] as const;
 /** Request header that carries a window token. */
-export const TOKEN_HEADER = "x-al-token";
+export const TOKEN_HEADER = "x-quayline-token";
 /** 32 random bytes, base64url (43 chars). */
 export const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
@@ -43,7 +43,7 @@ export function windowTokenPaths(home: string): Record<WindowScope, string> {
   return { approval: join(home, "run", "approval.token"), chat: join(home, "run", "chat.token"), intake: join(home, "run", "intake.token") };
 }
 
-/** Write both tokens 0600 under $AL_HOME/run (0700). An existing file or planted symlink is removed first and the new file is
+/** Write both tokens 0600 under $QUAYLINE_HOME/run (0700). An existing file or planted symlink is removed first and the new file is
  *  created with O_EXCL, so the write never follows a link. */
 export function writeWindowTokens(home: string, t: WindowTokens): void {
   for (const k of SCOPES) if (!TOKEN_RE.test(t[k])) throw new Error("malformed window token");

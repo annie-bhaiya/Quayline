@@ -1,7 +1,7 @@
 """Validation the way the product reads text: the exported file, the numpy runtime (same as TypeScript), every window, hex masked.
 The training scripts' own metrics read only the first window of each text.
 
-  AL_SEED_MODEL=model.bin python3 eval_val.py data_v5/val.jsonl
+  QUAYLINE_SEED_MODEL=model.bin python3 eval_val.py data_v5/val.jsonl
 """
 import collections, json, sys
 import seed_model as sm

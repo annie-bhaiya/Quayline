@@ -57,7 +57,7 @@ class FakeCloud implements JsonChat {
 }
 
 function rig(o: { remote: boolean; personal?: "0" | "1"; filter?: PrivacyFilter; readerModel: FakeReaderModel; cloud: FakeCloud }) {
-  const home = mkdtempSync(join(tmpdir(), "al-docgate-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-docgate-"));
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE });
   vault.setSetting("remote_model", o.remote ? "1" : "0");

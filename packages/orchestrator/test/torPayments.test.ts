@@ -32,7 +32,7 @@ class FakeTor implements TorEgressApi {
 }
 
 function rig(tor?: FakeTor) {
-  const home = mkdtempSync(join(tmpdir(), "al-tor-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-tor-"));
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE, prov: "ADDRESS_BOOK", confirmed: true } as Contact);
   const sim = new FakeSim(); const chain = new FakeChain(); const kernel = new FakeKernel();
@@ -106,10 +106,10 @@ describe("Use Tor for payments (V-043)", () => {
     expect(t.verdict).toMatchObject({ rule: "TOR_UNAVAILABLE" });
   });
 
-  it("$AL_TOR_DEFAULT=0 makes an unset switch mean off", async () => {
+  it("$QUAYLINE_TOR_DEFAULT=0 makes an unset switch mean off", async () => {
     const tor = new FakeTor(); const r = rig(tor);
-    process.env.AL_TOR_DEFAULT = "0";
-    try { expect(r.p.torForPayments()).toBe(false); } finally { delete process.env.AL_TOR_DEFAULT; }
+    process.env.QUAYLINE_TOR_DEFAULT = "0";
+    try { expect(r.p.torForPayments()).toBe(false); } finally { delete process.env.QUAYLINE_TOR_DEFAULT; }
     expect(r.p.torForPayments()).toBe(true);
   });
 
@@ -127,7 +127,7 @@ describe("Use Tor for payments (V-043)", () => {
       modelHealthy: async () => true, sessionDaemonHealthy: async () => false });
     const port = await listen(srv, 0);
     const base = `http://127.0.0.1:${port}`;
-    const H = (t?: string) => ({ "content-type": "application/json", origin: "http://127.0.0.1:5173", ...(t ? { "x-al-token": t } : {}) });
+    const H = (t?: string) => ({ "content-type": "application/json", origin: "http://127.0.0.1:5173", ...(t ? { "x-quayline-token": t } : {}) });
     try {
       const v = await (await fetch(`${base}/api/tor`, { headers: H(tokens.chat) })).json();
       expect(v).toMatchObject({ on: true, available: true, status: { tor: "off", binary: "/x/tor" } });
@@ -137,7 +137,7 @@ describe("Use Tor for payments (V-043)", () => {
       expect(r.p.torForPayments()).toBe(false);
       expect((await fetch(`${base}/api/settings`, { method: "POST", headers: H(tokens.chat), body: JSON.stringify({ k: TOR_SETTING, v: "1" }) })).status).toBe(200);
       expect(tor.prepared).toBe(1);
-      expect(tor.kept).toEqual([false, true]);        // AL_TOR_CONNECT=app (default): the switch disconnects / connects Tor
+      expect(tor.kept).toEqual([false, true]);        // QUAYLINE_TOR_CONNECT=app (default): the switch disconnects / connects Tor
       const pol = await (await fetch(`${base}/api/policy`, { headers: H(tokens.chat) })).json();
       expect(pol.tor.on).toBe(true);
       expect(pol.settings[TOR_SETTING]).toBe("1");

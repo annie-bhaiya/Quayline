@@ -38,7 +38,7 @@ function rig(script: (ms: ChatMsg[], n: number) => unknown, o: { remote?: boolea
   vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE });
   vault.setSetting("remote_model", o.remote ? "1" : "0");
   if (o.viaTor) vault.setSetting(HISTORY_TOR_SETTING, "1");
-  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "al-wchat-")), () => new Date(NOW * 1000));
+  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-wchat-")), () => new Date(NOW * 1000));
   const bs = fakeBlockscout(pages, ME);
   const history = new HistoryService({ vault, audit, account: () => ME, now: () => NOW, direct: bs.get });
   const sent: ChatMsg[][] = [];
@@ -156,7 +156,7 @@ describe("on-chain history never feeds a payment", () => {
   });
   it("wallet refs are never in the ledger-ref table that `to_from` / `amount_from` resolve against", async () => {
     const v = new FakeVault();
-    const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "al-wchat2-")), () => new Date(NOW * 1000));
+    const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-wchat2-")), () => new Date(NOW * 1000));
     const tools = new SemanticTools({ vault: v, now: () => NOW });
     attachWallet(tools, { history: new HistoryService({ vault: v, audit, account: () => ME, now: () => NOW, direct: fakeBlockscout(pages, ME).get }) });
     expect(walletUsed(tools)).toBe(false);

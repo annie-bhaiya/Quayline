@@ -13,7 +13,7 @@ const manifest = (name: string, extra: Record<string, unknown> = {}) => JSON.str
   inputSchema: { type: "object", properties: {}, additionalProperties: false }, ...extra,
 });
 function fixture(files: Record<string, Record<string, string>>): string {
-  const dir = mkdtempSync(join(tmpdir(), "al-skills-"));
+  const dir = mkdtempSync(join(tmpdir(), "quayline-skills-"));
   for (const [skill, fs] of Object.entries(files)) {
     mkdirSync(join(dir, skill));
     for (const [f, c] of Object.entries(fs)) writeFileSync(join(dir, skill, f), c);
@@ -82,7 +82,7 @@ describe("loadSkills: fails closed", () => {
     await fails(linked, /symlink/);
     const linkedFile = fixture(ok("test_skill")); symlinkSync("/etc/hosts", join(linkedFile, "test_skill", "extra.txt"));
     await fails(linkedFile, /symlinks are not allowed/);
-    await fails(mkdtempSync(join(tmpdir(), "al-skills-empty-")), /no skills found/);
-    await fails(join(tmpdir(), "al-skills-does-not-exist-" + process.pid), /missing or not a plain directory/);
+    await fails(mkdtempSync(join(tmpdir(), "quayline-skills-empty-")), /no skills found/);
+    await fails(join(tmpdir(), "quayline-skills-does-not-exist-" + process.pid), /missing or not a plain directory/);
   });
 });

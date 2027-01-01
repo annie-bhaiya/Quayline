@@ -138,7 +138,7 @@ export function drawPhonePanel(el: HTMLElement, cls: PhonePanelClasses = CLASSIC
   } else if (s.status === "pairing") {
     if (s.uri) {
       const qr = h("div", { style: { margin: "6px 0" } }, "Drawing the QR code…");
-      box.append(h("div", {}, m.wallet.info.rdns === "al.metamask-mobile"
+      box.append(h("div", {}, m.wallet.info.rdns === "quayline.metamask-mobile"
         ? "Open the MetaMask app on your phone, tap the scan icon, and scan this code. Only scan it with your own phone."
         : "Open your wallet app on your phone, tap its scan or WalletConnect icon, and scan this code. Only scan it with your own phone."), qr);
       void drawQr(qr, s.uri, cls, m.wallet.info.name);

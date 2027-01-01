@@ -16,8 +16,8 @@ import { mountTheme } from "../lib/theme.ts";
 const paired = pairAppWindow();
 const token = paired.token;
 const api = createApi(undefined, undefined, () => token.get());
-// The chat opens payments with window.open(…, "al-approval"): naming this tab lets the browser reuse it instead of a second window.
-window.name = "al-approval";
+// The chat opens payments with window.open(…, "quayline-approval"): naming this tab lets the browser reuse it instead of a second window.
+window.name = "quayline-approval";
 
 document.getElementById("lock")!.append(icon("lock"));
 mountTheme();
@@ -31,8 +31,8 @@ listEl.addEventListener("click", event => {
 });
 const updateAutopay = mountAutopay(autopayEl, api);
 // Phone wallets by QR code, as in the first UI: MetaMask Mobile (V-053) always; other phone wallets over WalletConnect (V-055) only with a
-// project id (the launcher passes AL_WC_PROJECT_ID as VITE_AL_WC_PROJECT_ID). A phone wallet must connect with the app's own account.
-const wcProjectId = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_AL_WC_PROJECT_ID ?? "").trim() || undefined;
+// project id (the launcher passes QUAYLINE_WC_PROJECT_ID as VITE_QUAYLINE_WC_PROJECT_ID). A phone wallet must connect with the app's own account.
+const wcProjectId = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_QUAYLINE_WC_PROJECT_ID ?? "").trim() || undefined;
 void mountWallet(document.getElementById("wallet")!, { mobile: true, ...(wcProjectId ? { walletConnectProjectId: wcProjectId } : {}), expectedAccount: async () => (await api.policy()).owner });
 
 const conn = connection("approval", token,

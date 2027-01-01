@@ -1,4 +1,4 @@
-// The OCR engine selector (src/ocr.ts): AL_OCR_ENGINE picks the engine, paddle when unset or empty. An explicit
+// The OCR engine selector (src/ocr.ts): QUAYLINE_OCR_ENGINE picks the engine, paddle when unset or empty. An explicit
 // choice that cannot run is refused with DOC_UNREADABLE and one fixed stderr line, never a fallback to another engine;
 // only the unset default falls back (paddle -> tesseract), with one fixed stderr line saying so and why.
 import { spawnSync } from "node:child_process";
@@ -17,8 +17,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ENGINES_DIR = join(HERE, "..", "src", "engines");
 const fixture = (f: string) => new Uint8Array(readFileSync(join(HERE, "fixtures", f)));
 const SLOW = { timeout: 60_000 };
-const saved = process.env.AL_OCR_ENGINE;
-const setEngine = (v: string | undefined) => { if (v === undefined) delete process.env.AL_OCR_ENGINE; else process.env.AL_OCR_ENGINE = v; };
+const saved = process.env.QUAYLINE_OCR_ENGINE;
+const setEngine = (v: string | undefined) => { if (v === undefined) delete process.env.QUAYLINE_OCR_ENGINE; else process.env.QUAYLINE_OCR_ENGINE = v; };
 
 beforeAll(() => shutdown());
 afterEach(async () => { await shutdown(); setEngine(saved); });
@@ -89,7 +89,7 @@ describe("OCR engine selection", () => {
     }
   });
 
-  it("switching AL_OCR_ENGINE between reads shuts the old engine down and uses the new one", SLOW, async () => {
+  it("switching QUAYLINE_OCR_ENGINE between reads shuts the old engine down and uses the new one", SLOW, async () => {
     setEngine("nonsense");
     const err = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     try {
@@ -107,7 +107,7 @@ describe.skipIf(paddleSkipReason() !== null)("the default engine is paddle", () 
   beforeAll(() => requirePaddleModels()); // committed with the repo: missing = broken checkout, a failure
 
   for (const unset of [undefined, ""] as const) {
-    it(`AL_OCR_ENGINE ${unset === undefined ? "unset" : "empty"}: paddle loads and reads, nothing on stderr`, SLOW, async () => {
+    it(`QUAYLINE_OCR_ENGINE ${unset === undefined ? "unset" : "empty"}: paddle loads and reads, nothing on stderr`, SLOW, async () => {
       setEngine(unset);
       const err = vi.spyOn(process.stderr, "write");
       try {
@@ -128,7 +128,7 @@ describe.skipIf(paddleSkipReason() !== null)("the default engine is paddle", () 
 describe("paddle unavailable (no onnxruntime binary)", () => {
   const runChild = (engine: string | undefined) => {
     const env = { ...process.env };
-    if (engine === undefined) delete env.AL_OCR_ENGINE; else env.AL_OCR_ENGINE = engine;
+    if (engine === undefined) delete env.QUAYLINE_OCR_ENGINE; else env.QUAYLINE_OCR_ENGINE = engine;
     const r = spawnSync(process.execPath, ["--no-warnings", ...TS_ARGS, "--require", join(HERE, "noOnnx.cjs"), join(HERE, "fallback-child.ts")], {
       encoding: "utf8", timeout: 80_000, env,
     });
@@ -140,7 +140,7 @@ describe("paddle unavailable (no onnxruntime binary)", () => {
     const { status, stderr, out } = runChild(undefined);
     expect(status).toBe(0);
     expect(stderr).toBe('[doc-reader] default OCR engine "paddle" unavailable: onnxruntime-node failed to load. Using "tesseract" instead ' +
-      "(AL_OCR_ENGINE unset; an explicit AL_OCR_ENGINE never falls back).\n");
+      "(QUAYLINE_OCR_ENGINE unset; an explicit QUAYLINE_OCR_ENGINE never falls back).\n");
     for (const s of [A, A.toLowerCase(), "Acme", "USDC", "INV-2026"]) expect(stderr).not.toContain(s); // configuration only
     expect(out).toEqual({
       before: "paddle",           // nothing loaded yet: the configured default
@@ -151,7 +151,7 @@ describe("paddle unavailable (no onnxruntime binary)", () => {
     });
   });
 
-  it("explicit AL_OCR_ENGINE=paddle: no fallback, OCR reads refuse DOC_UNREADABLE with one stderr line; QR still reads", { timeout: 90_000 }, () => {
+  it("explicit QUAYLINE_OCR_ENGINE=paddle: no fallback, OCR reads refuse DOC_UNREADABLE with one stderr line; QR still reads", { timeout: 90_000 }, () => {
     const { status, stderr, out } = runChild("paddle");
     expect(status).toBe(0);
     expect(stderr).toBe('[doc-reader] OCR engine "paddle" unavailable: onnxruntime-node failed to load. OCR reads refuse DOC_UNREADABLE (no fallback).\n');
@@ -163,7 +163,7 @@ describe("paddle unavailable (no onnxruntime binary)", () => {
     });
   });
 
-  it("explicit AL_OCR_ENGINE=tesseract is unaffected (no stderr)", { timeout: 90_000 }, () => {
+  it("explicit QUAYLINE_OCR_ENGINE=tesseract is unaffected (no stderr)", { timeout: 90_000 }, () => {
     const { status, stderr, out } = runChild("tesseract");
     expect(status).toBe(0);
     expect(stderr).toBe("");

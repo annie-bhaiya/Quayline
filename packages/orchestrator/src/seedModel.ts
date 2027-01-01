@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SEED_MODEL_PATH = process.env.AL_SEED_MODEL ?? join(dirname(fileURLToPath(import.meta.url)), "seedModel", "seed-model.bin");
+export const SEED_MODEL_PATH = process.env.QUAYLINE_SEED_MODEL ?? join(dirname(fileURLToPath(import.meta.url)), "seedModel", "seed-model.bin");
 
 interface Tensor { name: string; shape: number[]; kind: "q8" | "f16"; offset: number; bytes: number }
 interface Header {
@@ -45,7 +45,7 @@ export function seedModel(): Model | null {
   const buf = readFileSync(SEED_MODEL_PATH);
   // pinned like the OCR models: a swapped or damaged file would silently switch seed detection off, so it is refused instead
   const pin = join(dirname(SEED_MODEL_PATH), "model.json");
-  if (!process.env.AL_SEED_MODEL && existsSync(pin)) {
+  if (!process.env.QUAYLINE_SEED_MODEL && existsSync(pin)) {
     const want = (JSON.parse(readFileSync(pin, "utf8")) as { sha256: string }).sha256;
     const got = createHash("sha256").update(buf).digest("hex");
     if (got !== want) throw new Error(`seed model ${SEED_MODEL_PATH} does not match its sha256 in model.json (${got.slice(0, 12)}... != ${want.slice(0, 12)}...)`);

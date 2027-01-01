@@ -1,18 +1,18 @@
 // Starts the whole local stack: anvil Sepolia fork, policy kernel, session daemon, orchestrator (+ optional Vite UIs).
 // Does NOT start llama-server (it only checks /health and fails with instructions). Stops every child on exit.
-// --no-model: skip the llama-server check (MCP path: the agent replaces the planner; or a Cloud planner via AL_CLOUD_PROVIDER, V-025;
+// --no-model: skip the llama-server check (MCP path: the agent replaces the planner; or a Cloud planner via QUAYLINE_CLOUD_PROVIDER, V-025;
 //             otherwise /api/chat answers "model not reachable").
-//   npx tsx scripts/dev-stack.ts [--ui] [--no-model]      env: AL_HOME, AL_FORK_PORT (8545), AL_PORT (5170), AL_USER_ADDRESS, SEPOLIA_RPC_URL,
-//   AL_CHAT_PORT (5173) / AL_APPROVAL_PORT (5174) / AL_INTAKE_PORT (5176, the document intake page, V-018) for the Vite UIs + the
-//   orchestrator's origin allowlist when the defaults are taken; AL_WC_PROJECT_ID (32 hex, dashboard.reown.com) turns on "Other phone
+//   npx tsx scripts/dev-stack.ts [--ui] [--no-model]      env: QUAYLINE_HOME, QUAYLINE_FORK_PORT (8545), QUAYLINE_PORT (5170), QUAYLINE_USER_ADDRESS, SEPOLIA_RPC_URL,
+//   QUAYLINE_CHAT_PORT (5173) / QUAYLINE_APPROVAL_PORT (5174) / QUAYLINE_INTAKE_PORT (5176, the document intake page, V-018) for the Vite UIs + the
+//   orchestrator's origin allowlist when the defaults are taken; QUAYLINE_WC_PROJECT_ID (32 hex, dashboard.reown.com) turns on "Other phone
 //   wallet (WalletConnect)" in the approval window (V-055; live mode; off without it)
-// Window links (DECISIONS V-014): the orchestrator writes a fresh per-window secret 0600 to $AL_HOME/run at every start. This
+// Window links (DECISIONS V-014): the orchestrator writes a fresh per-window secret 0600 to $QUAYLINE_HOME/run at every start. This
 // launcher is the human's side: run it in YOUR terminal and it opens the three windows in the browser with the secret in the
 // URL fragment (#k=…), without printing it (--no-open prints the links instead). If stdout is not a terminal it shows neither.
 // Whoever launches the stack can read the links, so do not let the agent launch it for you.
 // --live: LIVE SEPOLIA (real testnet). MetaMask stays on its default Sepolia RPC and broadcasts real transactions. Requires
-//   AL_USER_ADDRESS (your MetaMask account); no dev key is generated, nothing is funded. Reads (balances, nonce, fees, the
-//   post-signature lookup) come from live Sepolia (AL_RPC_URL -> Helios :8547 -> SEPOLIA_RPC_URL / chain.json default); the anvil
+//   QUAYLINE_USER_ADDRESS (your MetaMask account); no dev key is generated, nothing is funded. Reads (balances, nonce, fees, the
+//   post-signature lookup) come from live Sepolia (QUAYLINE_RPC_URL -> Helios :8547 -> SEPOLIA_RPC_URL / chain.json default); the anvil
 //   fork only simulates, unfunded, following the Sepolia head. The session daemon is not started (Mode B is off in live mode).
 //   npx tsx scripts/dev-stack.ts --ui --no-model --live
 import { spawn, type ChildProcess } from "node:child_process";
@@ -26,7 +26,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { liveUserAddress, parseLauncherArgs } from "./liveMode.ts";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");   // decoded: works in folders with spaces
-export const LLAMA_URL = process.env.AL_LLAMA_URL ?? "http://127.0.0.1:8080";
+export const LLAMA_URL = process.env.QUAYLINE_LLAMA_URL ?? "http://127.0.0.1:8080";
 export const LLAMA_HINT = `llama-server is not reachable at ${LLAMA_URL}/health.
 Start it yourself in another terminal (this script never launches it), e.g.:
   ./bin/llama-b12202/llama-server -m models/Qwen3.5-4B-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 8192 -t 8 --jinja
@@ -35,7 +35,7 @@ Start it yourself in another terminal (this script never launches it), e.g.:
 export async function checkModel(): Promise<"llama-server" | "ollama"> {
   const ok = async (u: string) => { try { return (await fetch(u, { signal: AbortSignal.timeout(2000) })).ok; } catch { return false; } };
   if (await ok(LLAMA_URL + "/health")) return "llama-server";
-  if (await ok((process.env.AL_OLLAMA_URL ?? "http://127.0.0.1:11434") + "/api/tags")) return "ollama";
+  if (await ok((process.env.QUAYLINE_OLLAMA_URL ?? "http://127.0.0.1:11434") + "/api/tags")) return "ollama";
   throw new Error(LLAMA_HINT);
 }
 
@@ -57,7 +57,7 @@ async function waitFor(what: string, f: () => Promise<boolean> | boolean, ms = 3
 export interface StackOptions { extraEnv?: Record<string, string>; ui?: boolean; forkPort?: number; orchPort?: number; home?: string; log?: (s: string) => void; keepHome?: boolean; chatPort?: number; approvalPort?: number; intakePort?: number;
   /** false: do not require llama-server/Ollama (MCP agent path only). Default true. */
   model?: boolean;
-  /** true: LIVE Sepolia (see the header). Needs AL_USER_ADDRESS; never generates a key, funds nothing, no session daemon. Default false. */
+  /** true: LIVE Sepolia (see the header). Needs QUAYLINE_USER_ADDRESS; never generates a key, funds nothing, no session daemon. Default false. */
   live?: boolean;
   /** true: the children's own startup lines are held back (shown only if the start fails); after startup their errors pass through.
    *  The launcher sets it unless --verbose. Default false: everything goes straight to this terminal. */
@@ -75,53 +75,53 @@ export interface Stack {
 }
 
 /** Which UI the launcher serves: "web" (default, packages/web) or "classic" (packages/ui). Anything else is refused up front. */
-export function uiFlavour(v = process.env.AL_UI): "web" | "classic" {
+export function uiFlavour(v = process.env.QUAYLINE_UI): "web" | "classic" {
   const f = (v ?? "").trim().toLowerCase();
   if (f === "" || f === "web") return "web";
   if (f === "classic") return "classic";
-  throw new Error(`AL_UI must be "web" (the default) or "classic" (the first UI, packages/ui); got ${JSON.stringify(v)}`);
+  throw new Error(`QUAYLINE_UI must be "web" (the default) or "classic" (the first UI, packages/ui); got ${JSON.stringify(v)}`);
 }
 
 export async function startStack(o: StackOptions = {}): Promise<Stack> {
   const log = o.log ?? ((s: string) => console.log(s));
   const live = o.live === true;
-  if (o.ui) uiFlavour();   // a mistyped AL_UI fails before anything starts
-  const liveUser = live ? liveUserAddress(process.env.AL_USER_ADDRESS) : undefined;   // live: refuse before anything starts
+  if (o.ui) uiFlavour();   // a mistyped QUAYLINE_UI fails before anything starts
+  const liveUser = live ? liveUserAddress(process.env.QUAYLINE_USER_ADDRESS) : undefined;   // live: refuse before anything starts
   const model = o.model === false ? "none (agent/MCP path only)" : await checkModel();
-  let forkPort = o.forkPort ?? Number(process.env.AL_FORK_PORT ?? 8545);
+  let forkPort = o.forkPort ?? Number(process.env.QUAYLINE_FORK_PORT ?? 8545);
   // default 8545; if some other chain already owns it (and no port was requested) take the next free port instead
-  if (!o.forkPort && !process.env.AL_FORK_PORT && !(await portFree(forkPort))) {
+  if (!o.forkPort && !process.env.QUAYLINE_FORK_PORT && !(await portFree(forkPort))) {
     for (let p = 8645; p < 8700; p++) if (await portFree(p)) { log(`[stack] :8545 is busy, using :${p} for the fork`); forkPort = p; break; }
   }
-  const chatPort = o.chatPort ?? Number(process.env.AL_CHAT_PORT ?? 5173);
-  const approvalPort = o.approvalPort ?? Number(process.env.AL_APPROVAL_PORT ?? 5174);
-  const intakePort = o.intakePort ?? Number(process.env.AL_INTAKE_PORT ?? 5176);
-  if (new Set([chatPort, approvalPort, intakePort]).size !== 3) throw new Error("AL_CHAT_PORT, AL_APPROVAL_PORT and AL_INTAKE_PORT must differ: the chat, approval and document intake windows must be separate origins.");
+  const chatPort = o.chatPort ?? Number(process.env.QUAYLINE_CHAT_PORT ?? 5173);
+  const approvalPort = o.approvalPort ?? Number(process.env.QUAYLINE_APPROVAL_PORT ?? 5174);
+  const intakePort = o.intakePort ?? Number(process.env.QUAYLINE_INTAKE_PORT ?? 5176);
+  if (new Set([chatPort, approvalPort, intakePort]).size !== 3) throw new Error("QUAYLINE_CHAT_PORT, QUAYLINE_APPROVAL_PORT and QUAYLINE_INTAKE_PORT must differ: the chat, approval and document intake windows must be separate origins.");
   if (o.ui) {
-    for (const [name, port, envName, def] of [["chat UI", chatPort, "AL_CHAT_PORT", 5173], ["approval UI", approvalPort, "AL_APPROVAL_PORT", 5174], ["document intake page", intakePort, "AL_INTAKE_PORT", 5176]] as const)
+    for (const [name, port, envName, def] of [["chat UI", chatPort, "QUAYLINE_CHAT_PORT", 5173], ["approval UI", approvalPort, "QUAYLINE_APPROVAL_PORT", 5174], ["document intake page", intakePort, "QUAYLINE_INTAKE_PORT", 5176]] as const)
       if (!(await portFree(port)))
-        throw new Error(`port ${port} (${name}) is already in use${port === def ? " (the default)" : ""}.\n  Pick free ports, e.g.:  AL_CHAT_PORT=5183 AL_APPROVAL_PORT=5184 AL_INTAKE_PORT=5186 make demo\n  (${envName} moves the ${name} and the orchestrator's CORS/approval-origin allowlist together; nothing else is started yet.)`);
+        throw new Error(`port ${port} (${name}) is already in use${port === def ? " (the default)" : ""}.\n  Pick free ports, e.g.:  QUAYLINE_CHAT_PORT=5183 QUAYLINE_APPROVAL_PORT=5184 QUAYLINE_INTAKE_PORT=5186 make demo\n  (${envName} moves the ${name} and the orchestrator's CORS/approval-origin allowlist together; nothing else is started yet.)`);
   }
-  const orchPort = o.orchPort ?? Number(process.env.AL_PORT ?? 5170);
+  const orchPort = o.orchPort ?? Number(process.env.QUAYLINE_PORT ?? 5170);
   for (const [n, p] of [["anvil fork", forkPort], ["orchestrator", orchPort]] as const)
-    if (!(await portFree(p))) throw new Error(`port ${p} (${n}) is already in use. Set ${n === "anvil fork" ? "AL_FORK_PORT" : "AL_PORT"} to a free port.`);
+    if (!(await portFree(p))) throw new Error(`port ${p} (${n}) is already in use. Set ${n === "anvil fork" ? "QUAYLINE_FORK_PORT" : "QUAYLINE_PORT"} to a free port.`);
 
   // only now, after every port check: a refused start leaves nothing behind
-  const madeHome = !o.home && !process.env.AL_HOME;   // a throw-away home: removed again if the start fails
-  const home = o.home ?? process.env.AL_HOME ?? mkdtempSync(join(tmpdir(), "al-stack-"));
+  const madeHome = !o.home && !process.env.QUAYLINE_HOME;   // a throw-away home: removed again if the start fails
+  const home = o.home ?? process.env.QUAYLINE_HOME ?? mkdtempSync(join(tmpdir(), "quayline-stack-"));
   mkdirSync(join(home, "run"), { recursive: true, mode: 0o700 });
-  // The vault key must not land in the user's real OS keychain for a throw-away AL_HOME: default to the 0600 file backend.
-  process.env.AL_HOME = home;
-  process.env.AL_KEYCHAIN ??= "file";
+  // The vault key must not land in the user's real OS keychain for a throw-away QUAYLINE_HOME: default to the 0600 file backend.
+  process.env.QUAYLINE_HOME = home;
+  process.env.QUAYLINE_KEYCHAIN ??= "file";
   process.env.PATH = `${join(homedir(), ".foundry", "bin")}:${process.env.PATH}`;
   const forkUrl = `http://127.0.0.1:${forkPort}`;
-  const env: NodeJS.ProcessEnv = { ...process.env, DO_NOT_TRACK: process.env.DO_NOT_TRACK || "1", ...(o.extraEnv ?? {}), AL_HOME: home, AL_KEYCHAIN: process.env.AL_KEYCHAIN, AL_FORK_URL: forkUrl, AL_RPC_URL: forkUrl, AL_PORT: String(orchPort), AL_CHAT_PORT: String(chatPort), AL_APPROVAL_PORT: String(approvalPort), AL_INTAKE_PORT: String(intakePort), VITE_AL_APPROVAL_PORT: String(approvalPort), VITE_AL_ORCH_PORT: String(orchPort),
+  const env: NodeJS.ProcessEnv = { ...process.env, DO_NOT_TRACK: process.env.DO_NOT_TRACK || "1", ...(o.extraEnv ?? {}), QUAYLINE_HOME: home, QUAYLINE_KEYCHAIN: process.env.QUAYLINE_KEYCHAIN, QUAYLINE_FORK_URL: forkUrl, QUAYLINE_RPC_URL: forkUrl, QUAYLINE_PORT: String(orchPort), QUAYLINE_CHAT_PORT: String(chatPort), QUAYLINE_APPROVAL_PORT: String(approvalPort), QUAYLINE_INTAKE_PORT: String(intakePort), VITE_QUAYLINE_APPROVAL_PORT: String(approvalPort), VITE_QUAYLINE_ORCH_PORT: String(orchPort),
     // V-055: a WalletConnect project id (dashboard.reown.com) turns on "Other phone wallet (WalletConnect)" in the approval window
-    ...(/^[0-9a-f]{32}$/i.test(process.env.AL_WC_PROJECT_ID ?? "") ? { VITE_AL_WC_PROJECT_ID: process.env.AL_WC_PROJECT_ID } : {}) };
-  // Live: reads must NOT go to the fork. Keep only an AL_RPC_URL the user set (ChainReader's "explicit" choice); otherwise its
+    ...(/^[0-9a-f]{32}$/i.test(process.env.QUAYLINE_WC_PROJECT_ID ?? "") ? { VITE_QUAYLINE_WC_PROJECT_ID: process.env.QUAYLINE_WC_PROJECT_ID } : {}) };
+  // Live: reads must NOT go to the fork. Keep only an QUAYLINE_RPC_URL the user set (ChainReader's "explicit" choice); otherwise its
   // own order applies (Helios, then SEPOLIA_RPC_URL / chain.json default). Fork mode: only --live may switch the orchestrator.
-  if (live) { const explicit = o.extraEnv?.AL_RPC_URL ?? process.env.AL_RPC_URL; if (explicit) env.AL_RPC_URL = explicit; else delete env.AL_RPC_URL; env.AL_LIVE = "1"; }
-  else { delete env.AL_LIVE; delete env.AL_FORK_UPSTREAM; }
+  if (live) { const explicit = o.extraEnv?.QUAYLINE_RPC_URL ?? process.env.QUAYLINE_RPC_URL; if (explicit) env.QUAYLINE_RPC_URL = explicit; else delete env.QUAYLINE_RPC_URL; env.QUAYLINE_LIVE = "1"; }
+  else { delete env.QUAYLINE_LIVE; delete env.QUAYLINE_FORK_UPSTREAM; }
   const children: ChildProcess[] = [];
   // quiet: a child's stdout is dropped; its stderr is held until the stack is up (replayed if the start fails), then passed through
   const held: string[] = [];
@@ -146,37 +146,37 @@ export async function startStack(o: StackOptions = {}): Promise<Stack> {
   const { AnvilFork } = await import("../packages/simulator/src/fork.ts");
   // V-043: the Tor egress router sits between this machine and the public RPC (anvil's --fork-url, live reads). Direct unless a
   // payment is being prepared with "Use Tor for payments" on; then it starts Tor, sends through it only, and stops it afterwards.
-  // AL_EGRESS=0 leaves it out (anvil talks to the RPC itself, as before; Tor for payments is then unavailable).
+  // QUAYLINE_EGRESS=0 leaves it out (anvil talks to the RPC itself, as before; Tor for payments is then unavailable).
   const { chainConfig } = await import("../packages/simulator/src/paths.ts");
   const upstream = process.env.SEPOLIA_RPC_URL ?? chainConfig.forkUrlDefault;
-  if (process.env.AL_EGRESS !== "0") {
+  if (process.env.QUAYLINE_EGRESS !== "0") {
     const { startEgress } = await import("../packages/simulator/src/egress.ts");
-    // a throw-away AL_HOME (the default here) would download Tor and bootstrap it cold at every start: keep Tor's binary and cache in
-    // ~/.quayline (or $AL_TOR_HOME) instead. It holds only Tor's own files (relay list, guards), nothing about the user's wallet.
-    const torHome = process.env.AL_TOR_HOME ?? (!madeHome ? home : join(homedir(), ".quayline"));
-    egress = await startEgress({ upstream, home, torHome, port: Number(process.env.AL_EGRESS_PORT ?? 0), log });
-    env.AL_EGRESS_SOCK = egress.sock; env.AL_EGRESS_URL = egress.url;
+    // a throw-away QUAYLINE_HOME (the default here) would download Tor and bootstrap it cold at every start: keep Tor's binary and cache in
+    // ~/.quayline (or $QUAYLINE_TOR_HOME) instead. It holds only Tor's own files (relay list, guards), nothing about the user's wallet.
+    const torHome = process.env.QUAYLINE_TOR_HOME ?? (!madeHome ? home : join(homedir(), ".quayline"));
+    egress = await startEgress({ upstream, home, torHome, port: Number(process.env.QUAYLINE_EGRESS_PORT ?? 0), log });
+    env.QUAYLINE_EGRESS_SOCK = egress.sock; env.QUAYLINE_EGRESS_URL = egress.url;
     log(`[stack] egress ${egress.url} -> ${new URL(upstream).host} (direct; a payment's requests go through Tor unless it is turned off in Settings)`);
     // install Tor now if missing (pinned, sha256-checked bundle) so the first payment does not wait for a download; never fatal
     try {
       const t = await egress.prepare(); log(`[stack] Tor binary ready: ${t.version}`);
       // first start on this machine: fetch Tor's relay list once in the background (then Tor disconnects), so payments connect fast
       const eg = egress;
-      if (process.env.AL_TOR_CONNECT === "payment" && eg.torCacheCold()) void eg.warmUp().catch((e) => log(`[stack] Tor warm-up failed (${(e as Error).message}); the first payment will try again`));
+      if (process.env.QUAYLINE_TOR_CONNECT === "payment" && eg.torCacheCold()) void eg.warmUp().catch((e) => log(`[stack] Tor warm-up failed (${(e as Error).message}); the first payment will try again`));
     }
-    catch (e) { log(`[stack] WARNING Tor is not installed (${(e as Error).message.split("\n")[0]}): with "Use Tor for payments" on, payments are refused until it is. Install tor or set AL_TOR_BIN, or turn Tor off in Settings.`); }
+    catch (e) { log(`[stack] WARNING Tor is not installed (${(e as Error).message.split("\n")[0]}): with "Use Tor for payments" on, payments are refused until it is. Install tor or set QUAYLINE_TOR_BIN, or turn Tor off in Settings.`); }
   }
   const fork = new AnvilFork({ port: forkPort, mode: "latest", forkUrl: egress?.url ?? upstream });
-  if (live) env.AL_FORK_UPSTREAM = fork.upstream;   // the simulator re-forks the head of this RPC before each simulation
+  if (live) env.QUAYLINE_FORK_UPSTREAM = fork.upstream;   // the simulator re-forks the head of this RPC before each simulation
   let reads: string | undefined;
   try {
     if (live) {
       log("[stack] LIVE SEPOLIA mode: real testnet, MetaMask broadcasts real transactions; nothing is funded, faked or signed here");
       const [{ ChainReader }, { chainOptions, describeLiveReads }] = await Promise.all([import("../packages/simulator/src/chainReader.ts"), import("../packages/orchestrator/src/network.ts")]);
-      reads = await describeLiveReads(new ChainReader(chainOptions({ AL_LIVE: "1" }).reads));
+      reads = await describeLiveReads(new ChainReader(chainOptions({ QUAYLINE_LIVE: "1" }).reads));
       log(`[stack] ${reads}`);
     }
-    log(`[stack] AL_HOME=${home}  keychain=${process.env.AL_KEYCHAIN}  model=${model}`);
+    log(`[stack] QUAYLINE_HOME=${home}  keychain=${process.env.QUAYLINE_KEYCHAIN}  model=${model}`);
     log(`[stack] starting anvil fork of Sepolia on :${forkPort} ...`);
     // the public RPC sometimes answers 'block not found' for the head while anvil builds genesis: retry
     for (let i = 1; ; i++) { try { await fork.start(); break; } catch (e) { if (i >= 5) throw e; log(`[stack] anvil start failed (${(e as Error).message.split("\n")[0]}); retry ${i}`); await sleep(1500); } }
@@ -187,7 +187,7 @@ export async function startStack(o: StackOptions = {}): Promise<Stack> {
     // fresh user account (never an anvil dev account: those carry stranger-set EIP-7702 code on Sepolia)
     let user: Stack["user"];
     if (liveUser) user = { address: liveUser };   // live: the human's own account, no key, nothing funded
-    else if (process.env.AL_USER_ADDRESS) user = { address: process.env.AL_USER_ADDRESS.toLowerCase() as Address };
+    else if (process.env.QUAYLINE_USER_ADDRESS) user = { address: process.env.QUAYLINE_USER_ADDRESS.toLowerCase() as Address };
     else {
       const key = generatePrivateKey(); user = { address: privateKeyToAccount(key).address.toLowerCase() as Address, key };
       mkdirSync(join(home, "dev"), { recursive: true, mode: 0o700 });
@@ -200,11 +200,11 @@ export async function startStack(o: StackOptions = {}): Promise<Stack> {
 
     // seed the encrypted vault: owner account
     const { Vault } = await import("../packages/vault/src/index.ts");
-    // quiet: the vault's AL_KEYCHAIN=file notice is held like the children's (the launcher chose the file backend; --verbose says so)
+    // quiet: the vault's QUAYLINE_KEYCHAIN=file notice is held like the children's (the launcher chose the file backend; --verbose says so)
     const ce = console.error;
     if (o.quiet) console.error = (...a: unknown[]) => { held.push(a.join(" ") + "\n"); };
     // V-049: a generated key is a demo owner nobody holds in a wallet: the chat window may replace it with the user's own MetaMask
-    // account (the new account's signature alone). The account the user switched to on a kept AL_HOME stays the account.
+    // account (the new account's signature alone). The account the user switched to on a kept QUAYLINE_HOME stays the account.
     try {
       const v = new Vault();
       const chosen = v.setting("account");
@@ -217,7 +217,7 @@ export async function startStack(o: StackOptions = {}): Promise<Stack> {
     const kbin = join(ROOT, "kernel", "build", "policy-kernel");
     if (!existsSync(kbin)) throw new Error(`kernel binary missing: ${kbin} (run: make build)`);
     const ksock = join(home, "run", "kernel.sock");
-    const k = spawn(kbin, ["--socket", ksock], { env: { ...env, AL_KERNEL_SOCK: ksock }, stdio: ["ignore", "ignore", errOut()] });
+    const k = spawn(kbin, ["--socket", ksock], { env: { ...env, QUAYLINE_KERNEL_SOCK: ksock }, stdio: ["ignore", "ignore", errOut()] });
     watch(k);
     await waitFor("policy-kernel socket", () => existsSync(ksock));
     log(`[stack] policy-kernel on ${ksock}`);
@@ -238,7 +238,7 @@ export async function startStack(o: StackOptions = {}): Promise<Stack> {
 
     // orchestrator
     const orch = spawn(process.execPath, ["--import", "tsx", join(ROOT, "packages/orchestrator/src/main.ts")], {
-      env: { ...env, AL_ACCOUNT: user.address, AL_KERNEL_SOCK: ksock, AL_SESSION_SOCK: ssock }, stdio: ["ignore", out(), errOut()], cwd: ROOT,
+      env: { ...env, QUAYLINE_ACCOUNT: user.address, QUAYLINE_KERNEL_SOCK: ksock, QUAYLINE_SESSION_SOCK: ssock }, stdio: ["ignore", out(), errOut()], cwd: ROOT,
     });
     watch(orch);
     const orchUrl = `http://127.0.0.1:${orchPort}`;
@@ -250,8 +250,8 @@ export async function startStack(o: StackOptions = {}): Promise<Stack> {
     const urls: Record<string, string> = { orchestrator: orchUrl, fork: forkUrl };
     if (o.ui) {
       for (const [name, port, cfg] of [["chat", chatPort, "chat"], ["approval", approvalPort, "approval"], ["intake", intakePort, "intake"]] as const) {
-        if (!(await portFree(port))) throw new Error(`port ${port} (${name} UI) became busy; set AL_CHAT_PORT / AL_APPROVAL_PORT / AL_INTAKE_PORT to free ports`);
-        // The UI is packages/web (the rebuilt one); AL_UI=classic serves the first UI (packages/ui) on the same ports and origins
+        if (!(await portFree(port))) throw new Error(`port ${port} (${name} UI) became busy; set QUAYLINE_CHAT_PORT / QUAYLINE_APPROVAL_PORT / QUAYLINE_INTAKE_PORT to free ports`);
+        // The UI is packages/web (the rebuilt one); QUAYLINE_UI=classic serves the first UI (packages/ui) on the same ports and origins
         const viteConfig = uiFlavour() === "classic" ? `packages/ui/${cfg}/vite.config.ts` : `packages/web/vite.${cfg}.config.ts`;
         const vite = spawn(process.execPath, [join(ROOT, "node_modules/vite/bin/vite.js"), "--config", join(ROOT, viteConfig)], { env, stdio: ["ignore", "ignore", errOut()], cwd: ROOT });
         watch(vite);
@@ -361,13 +361,13 @@ function printSummary(s: Stack, o: { ui: boolean; verbose: boolean; contacts?: s
       console.log(`    fork blocks        an empty block every ${DEMO_BLOCK_EVERY_MS / 1000} s, so MetaMask sees each transaction confirm`);
       console.log("    MetaMask setup     add a CUSTOM network (not an extra RPC on the built-in Sepolia, or MetaMask looks transactions up");
       console.log(`                       on real Sepolia and stays on "Sending"): "Sepolia fork (local)", RPC ${s.forkUrl}, chain id 11155111, ETH.`);
-      console.log("                       export AL_USER_ADDRESS=<your account> before starting to fund your own account. After a restart:");
+      console.log("                       export QUAYLINE_USER_ADDRESS=<your account> before starting to fund your own account. After a restart:");
       console.log("                       MetaMask Settings -> Advanced -> Clear activity tab data (the fork starts with fresh nonces).");
     }
   }
   console.log(`    user account       ${s.user.address}`);
-  console.log(`    AL_HOME            ${s.home}`);
-  if (process.env.AL_KEYCHAIN === "file") console.log(`    keys               0600 files under AL_HOME, not the OS keychain (development only)`);
+  console.log(`    QUAYLINE_HOME            ${s.home}`);
+  if (process.env.QUAYLINE_KEYCHAIN === "file") console.log(`    keys               0600 files under QUAYLINE_HOME, not the OS keychain (development only)`);
 }
 
 /** MetaMask tracks a transaction by polling for new blocks; an anvil fork mines only when a transaction arrives, so after the
@@ -397,7 +397,7 @@ async function seedDemoContacts(s: Stack): Promise<string[]> {
   const token = readWindowTokens(s.home).chat;
   const saved: string[] = [];
   for (const c of DEMO_CONTACTS) {
-    const r = await fetch(`${s.orchUrl}/api/contacts`, { method: "POST", headers: { "content-type": "application/json", origin: `http://127.0.0.1:${s.chatPort}`, "x-al-token": token }, body: JSON.stringify(c) });
+    const r = await fetch(`${s.orchUrl}/api/contacts`, { method: "POST", headers: { "content-type": "application/json", origin: `http://127.0.0.1:${s.chatPort}`, "x-quayline-token": token }, body: JSON.stringify(c) });
     if (!r.ok) throw new Error(`could not save demo contact ${c.label}: HTTP ${r.status}`);
     saved.push(c.label);
   }
@@ -417,7 +417,7 @@ async function main() {
       if (step && tty) console.log(dim(`  · ${step}`));
     }
   };
-  const tempHome = !process.env.AL_HOME;   // startStack makes a throw-away home under /tmp: remove it again on the way out
+  const tempHome = !process.env.QUAYLINE_HOME;   // startStack makes a throw-away home under /tmp: remove it again on the way out
   console.log(`\n  ${bold("Starting Quayline")}${live ? red("  (LIVE Sepolia)") : ""} ${dim("…")}`);
   try { s = await startStack({ ui, model, live, log, quiet: !verbose }); } catch (e) { console.error(`\n  ${red("✗")} ${(e as Error).message}`); process.exit(1); }
   let saved: string[] | string | undefined;

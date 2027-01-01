@@ -214,7 +214,7 @@ const bot = (...kids: (Node | null)[]) => {
 };
 
 function openApproval(id?: string): boolean {
-  return !!window.open(`${APPROVAL_ORIGIN}/${id ? `#${id}` : ""}`, "al-approval", "popup,width=660,height=900");
+  return !!window.open(`${APPROVAL_ORIGIN}/${id ? `#${id}` : ""}`, "quayline-approval", "popup,width=660,height=900");
 }
 
 const VERDICT: Record<VerdictKind, [Parameters<typeof label>[0], string]> = {
@@ -418,7 +418,7 @@ async function startPhoto() {
   try { c = await api.docCreate(); } catch (e) { b.append(el("div", { class: "note stop" }, `Couldn't start a scan: ${(e as Error).message}`)); return; }
   if (c.status !== "waiting") { b.append(el("div", { class: "note stop" }, c.code === "DOC_READER_UNAVAILABLE" ? "No document reader is running in this stack." : `Couldn't start a scan (${c.code}).`)); return; }
   const doc = c.document, url = c.intakeUrl;
-  const open = () => window.open(url, "al-intake", "popup,width=660,height=840");
+  const open = () => window.open(url, "quayline-intake", "popup,width=660,height=840");
   b.append(el("div", { class: "text" }, "Add the photo or QR code on the document page. It's read on this computer and no model sees it. When the page shows what it read, come back and press Pay this document."),
     extra, el("div", { class: "acts" }, el("button", { type: "button", onclick: open }, icon("open"), "Open document page"), payBtn), note);
   open();

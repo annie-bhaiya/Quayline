@@ -1,4 +1,4 @@
-// Step 10 / PDF §13: one redacted JSONL line per action at $AL_HOME/logs/audit-YYYY-MM-DD.jsonl.
+// Step 10 / PDF §13: one redacted JSONL line per action at $QUAYLINE_HOME/logs/audit-YYYY-MM-DD.jsonl.
 // Logs hold hashes, decoded fields, handles and verdicts. Never seeds, keys or raw memos (memo -> hash).
 // Tamper evidence (V-040): every line carries `seq` (monotonic across days and restarts) and `prev` = sha256 hex of the exact bytes of
 // the previous line (no newline; 64 zeros for the first line ever). Keyed mode adds `mac` = HMAC-SHA256(key, line bytes without

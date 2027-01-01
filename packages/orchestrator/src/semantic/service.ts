@@ -4,7 +4,7 @@
 //   queryExpenses -> the user's own recorded expenses for explicit dates (+ exact total, summed in base units)
 //   verify        -> exact arithmetic checker (calc.ts)
 // Nothing here can create a payment: a proposal still goes through propose_transfer and the kernel, caps, simulation and approval.
-import type { Address, ExpenseRow, VaultApi } from "@al/shared";
+import type { Address, ExpenseRow, VaultApi } from "@quayline/shared";
 import { fromBaseUnits } from "../util.ts";
 import { CalcError, verify, type Verification } from "./calc.ts";
 

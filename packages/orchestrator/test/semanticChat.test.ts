@@ -30,7 +30,7 @@ function rig(script: unknown[], o: { remote?: boolean; privateLocal?: boolean; p
   const sent: { cloud: boolean; messages: ChatMsg[] }[] = [];
   let planned = 0, i = 0;
   const p = new Pipeline({
-    kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-semchat-")), () => new Date(TS * 1000)),
+    kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-semchat-")), () => new Date(TS * 1000)),
     account: () => ME, chainId: 11155111, now: () => TS,
     planner: {
       async plan(): Promise<Intent> { planned++; if (o.plan) return o.plan(); return { action: "clarify", to: null, amount: null, token: null, memo: null, question: "planner ran", period_days: null, duration_days: null }; },
@@ -804,7 +804,7 @@ describe("a question left open does not hide the history tools from a new reques
     let planned = 0, conversed = 0;
     const script = [call("recent_transactions", { limit: 1 }), step("answer", { text: "Your previous payment was 5 USDC to Alice Chen." })];
     const p = new Pipeline({
-      kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-semchat-")), () => new Date(TS * 1000)),
+      kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-semchat-")), () => new Date(TS * 1000)),
       account: () => ME, chainId: 11155111, now: () => TS,
       planner: {
         // the first message: a standing order with no payee, so the pipeline asks who should be paid and keeps the question open

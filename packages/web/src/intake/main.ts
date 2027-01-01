@@ -12,7 +12,7 @@ import { mountTheme } from "../lib/theme.ts";
 import { ORCH, createIntakeApi, errorText, IntakeError, MAX_TEXT, outcome, precheck, slotFromSearch, type IntakeView } from "../lib/proto.ts";
 
 const { token } = pairAppWindow();
-window.name = "al-intake";   // the chat opens scans with window.open(…, "al-intake"): reuse this tab when the browser can
+window.name = "quayline-intake";   // the chat opens scans with window.open(…, "quayline-intake"): reuse this tab when the browser can
 const api = createIntakeApi(ORCH, (...a) => fetch(...a), () => token.get());
 const slot = slotFromSearch(location.search);
 // a scan link opens this page without its key; it connects through the document page the launcher opened (same origin)

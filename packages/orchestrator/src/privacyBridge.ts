@@ -253,7 +253,7 @@ export class SidecarBridge implements PrivacyFilter {
     child.stdout!.setEncoding("utf8");
     child.stdout!.on("data", (d: string) => this.onData(child, d));
     child.stdin!.on("error", () => { /* EPIPE: the exit handler reports it */ });
-    child.on("error", (e: NodeJS.ErrnoException) => this.fail(child, e.code === "ENOENT" ? `no Python at ${this.o.python} (run scripts/privacy-setup.sh or set AL_PRIVACY_PYTHON)` : `could not run ${basename(this.o.python)} (${e.code ?? "error"})`));
+    child.on("error", (e: NodeJS.ErrnoException) => this.fail(child, e.code === "ENOENT" ? `no Python at ${this.o.python} (run scripts/privacy-setup.sh or set QUAYLINE_PRIVACY_PYTHON)` : `could not run ${basename(this.o.python)} (${e.code ?? "error"})`));
     child.on("exit", (code, sig) => this.fail(child, `the sidecar exited (${code ?? sig})`));
     let r: Record<string, unknown>;
     try { r = await this.call(child, { op: "hello" }, this.startTimeoutMs); }

@@ -44,7 +44,7 @@ describe("homoglyphReason (TS port)", () => {
 describe.skipIf(!existsSync(BIN))("parity with the real kernel", () => {
   let proc: ChildProcess; let dir = ""; let k: KernelClient;
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), "al-hg-")); const sock = join(dir, "k.sock");
+    dir = mkdtempSync(join(tmpdir(), "quayline-hg-")); const sock = join(dir, "k.sock");
     proc = spawn(BIN, ["--socket", sock], { stdio: "ignore" });
     for (let i = 0; i < 100 && !existsSync(sock); i++) await new Promise((r) => setTimeout(r, 50));
     k = new KernelClient(sock);

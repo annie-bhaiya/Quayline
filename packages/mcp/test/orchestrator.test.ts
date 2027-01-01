@@ -84,7 +84,7 @@ describe("orchestrator client", () => {
 });
 
 describe("the MCP package never touches the window tokens (DECISIONS V-014)", () => {
-  it("no source file or skill reads AL_HOME, the token files, the token module or the token header", async () => {
+  it("no source file or skill reads QUAYLINE_HOME, the token files, the token module or the token header", async () => {
     const { readdirSync, readFileSync, statSync } = await import("node:fs");
     const { join } = await import("node:path");
     const { fileURLToPath } = await import("node:url");
@@ -93,6 +93,6 @@ describe("the MCP package never touches the window tokens (DECISIONS V-014)", ()
     const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|json)$/.test(f) && !/\.test\.ts$/.test(f)) files.push(p); } };
     walk(join(root, "src")); walk(join(root, "skills"));
     expect(files.length).toBeGreaterThan(10);
-    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/AL_HOME|alHome|windowAuth|approval\.token|chat\.token|x-al-token|readWindowTokens/);
+    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/QUAYLINE_HOME|alHome|windowAuth|approval\.token|chat\.token|x-quayline-token|readWindowTokens/);
   });
 });

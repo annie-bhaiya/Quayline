@@ -1,6 +1,6 @@
 // Whole pipeline on committed fixtures (regenerate with test/fixtures/generate.ts). The fixture and degraded-image
-// tests run once per OCR engine, each selected explicitly with AL_OCR_ENGINE (paddle, the default, and tesseract);
-// the rest runs with AL_OCR_ENGINE unset, i.e. the default engine.
+// tests run once per OCR engine, each selected explicitly with QUAYLINE_OCR_ENGINE (paddle, the default, and tesseract);
+// the rest runs with QUAYLINE_OCR_ENGINE unset, i.e. the default engine.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -50,17 +50,17 @@ const EXPECT: Array<[string, DocFields | RefuseCode]> = [
   ["truncated.jpg", "DOC_UNREADABLE"],
 ];
 
-const SAVED_ENGINE = process.env.AL_OCR_ENGINE;
+const SAVED_ENGINE = process.env.QUAYLINE_OCR_ENGINE;
 /** Shut the current engine down, then select `e` (undefined = unset, the default engine). */
 const useEngine = async (e: string | undefined) => {
   await shutdown();
-  if (e === undefined) delete process.env.AL_OCR_ENGINE; else process.env.AL_OCR_ENGINE = e;
+  if (e === undefined) delete process.env.QUAYLINE_OCR_ENGINE; else process.env.QUAYLINE_OCR_ENGINE = e;
 };
 const PADDLE_SKIP = paddleSkipReason();
 const ENGINES = ["paddle", "tesseract"] as const;
 /** A describe whose tests run with `engine` selected explicitly (paddle: models required, see paddleReady.ts). */
 const withEngine = (engine: (typeof ENGINES)[number], title: string, body: () => void) =>
-  describe.skipIf(engine === "paddle" && PADDLE_SKIP !== null)(`${title} (AL_OCR_ENGINE=${engine})`, () => {
+  describe.skipIf(engine === "paddle" && PADDLE_SKIP !== null)(`${title} (QUAYLINE_OCR_ENGINE=${engine})`, () => {
     beforeAll(async () => { if (engine === "paddle") requirePaddleModels(); await useEngine(engine); });
     afterAll(() => useEngine(SAVED_ENGINE));
     body();

@@ -98,7 +98,7 @@ describe("(c) approval window flow against the real orchestrator server", () => 
   const APPROVAL = "http://127.0.0.1:5174";
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   const chain = new FakeChain(), sim = new FakeSim(), kernel = new FakeKernel();
-  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "al-ui-win-")));
+  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-ui-win-")));
   const I = (p: Partial<Intent>): Intent => ({ action: "transfer", to: null, amount: null, token: null, memo: null, question: null, period_days: null, duration_days: null, ...p });
   const pipeline = new Pipeline({
     kernel, simulator: sim, chain, vault, audit, account: () => ME, chainId: 11155111, now: () => TS,

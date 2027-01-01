@@ -1,5 +1,5 @@
 // Apple Vision engine (macOS only): on-device text recognition through a small Swift helper,
-// native/vision-ocr.swift. Selected with AL_OCR_ENGINE=vision.
+// native/vision-ocr.swift. Selected with QUAYLINE_OCR_ENGINE=vision.
 //
 // Build: on first use, available() compiles the checked-in source with `swiftc -O` into
 // native/build/vision-ocr-<hash> (git-ignored). The name carries a hash of the source, flags and arch, so an

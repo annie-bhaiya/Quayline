@@ -35,7 +35,7 @@ function stack(o: { viaTor?: boolean } = {}) {
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE });
   if (o.viaTor) vault.setSetting(HISTORY_TOR_SETTING, "1");
-  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "al-mcphist-")), () => new Date(NOW * 1000));
+  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-mcphist-")), () => new Date(NOW * 1000));
   vault.recordSpend({ ts: NOW - 100, token: USDC.address, amount: "2000000", to: ALICE, mode: "A", approvalId: "0x" + "a1".repeat(32), txHash: H(1) });
   const h = new HistoryService({ vault, audit, account: () => ME, now: () => NOW, direct: fakeBlockscout(pages, ME).get });
   const calls: OrchestratorCall[] = [];

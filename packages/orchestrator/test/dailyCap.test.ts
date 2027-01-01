@@ -15,7 +15,7 @@ const hash = (b: string) => ("0x" + b.repeat(32)) as Hex;
 
 interface Rig { p: Pipeline; vault: FakeVault; sim: FakeSim; chain: FakeChain & { pending: bigint; mined: bigint | undefined }; home: string; clock: { t: number } }
 function rig(): Rig {
-  const home = mkdtempSync(join(tmpdir(), "al-cap-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-cap-"));
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   const sim = new FakeSim();
   const chain = Object.assign(new FakeChain(), { pending: 7n, mined: undefined as bigint | undefined });

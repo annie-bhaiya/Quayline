@@ -3,7 +3,7 @@
 //   anvil fork (--fork-url) ─┐
 //   live-mode reads ─────────┼──► http://127.0.0.1:<port>  ──►  no payment open:  straight to the RPC (as before)
 //                            │                              └─►  payment open:     through Tor (started for it), never direct
-//   orchestrator ── unix socket $AL_HOME/run/egress.sock: "a payment starts" (lease) / "it ended" (release) / status
+//   orchestrator ── unix socket $QUAYLINE_HOME/run/egress.sock: "a payment starts" (lease) / "it ended" (release) / status
 //
 // A lease is taken by the orchestrator's pipeline for the steps of a payment that talk to the chain (build, simulate, re-simulate at
 // approve, the wait for the receipt), only when the user's "Use Tor for payments" setting is on. Taking it starts Tor and returns only
@@ -44,17 +44,17 @@ export interface EgressOptions {
   upstream: string;
   /** Listen port on 127.0.0.1 (0 = any free port). */
   port?: number;
-  /** Control socket path (default $AL_HOME/run/egress.sock). */
+  /** Control socket path (default $QUAYLINE_HOME/run/egress.sock). */
   controlSock?: string;
   home?: string;
-  /** Where the Tor binary ($torHome/bin/tor) and Tor's cache ($torHome/tor/data: consensus, guards) live. Default $AL_TOR_HOME or
+  /** Where the Tor binary ($torHome/bin/tor) and Tor's cache ($torHome/tor/data: consensus, guards) live. Default $QUAYLINE_TOR_HOME or
    *  `home`. Keeping it across starts makes Tor connect in seconds instead of a cold bootstrap. */
   torHome?: string;
-  /** Stop Tor this long after the last payment ended (default $AL_TOR_IDLE_S or 60 s). */
+  /** Stop Tor this long after the last payment ended (default $QUAYLINE_TOR_IDLE_S or 60 s). */
   idleMs?: number;
   /** A lease the orchestrator never released ends by itself after this long (default 10 min). */
   maxLeaseMs?: number;
-  /** Injected for tests; default: ensureTorBinary + startTor in $AL_HOME/tor/data. */
+  /** Injected for tests; default: ensureTorBinary + startTor in $QUAYLINE_HOME/tor/data. */
   startTor?: (log: (l: string) => void) => Promise<RunningTor>;
   /** TLS CA for the upstream (tests only). */
   ca?: string | Buffer;
@@ -90,7 +90,7 @@ export class Egress {
   /** Tunnels in a row that Tor could not open. A Tor that bootstrapped but carries nothing (seen on filtering networks) is restarted. */
   private tunnelFails = 0;
   private lastRestart = 0;
-  /** Keep Tor connected while the app runs (AL_TOR_CONNECT=app, the default): no idle stop, reconnect if it drops. Routing is
+  /** Keep Tor connected while the app runs (QUAYLINE_TOR_CONNECT=app, the default): no idle stop, reconnect if it drops. Routing is
    *  unchanged: only requests inside a payment window go through Tor. */
   private keep = false;
   private retryTimer?: NodeJS.Timeout;
@@ -103,16 +103,16 @@ export class Egress {
   private readonly home: string;
   private readonly torHome: string;
   private readonly log: (l: string) => void;
-  /** Direct requests are only counted, not logged (anvil makes hundreds at start), unless $AL_EGRESS_LOG=all. */
-  private readonly logDirect = process.env.AL_EGRESS_LOG === "all";
+  /** Direct requests are only counted, not logged (anvil makes hundreds at start), unless $QUAYLINE_EGRESS_LOG=all. */
+  private readonly logDirect = process.env.QUAYLINE_EGRESS_LOG === "all";
 
   constructor(private o: EgressOptions) {
     this.up = new URL(o.upstream);
     if (this.up.protocol !== "https:" && this.up.protocol !== "http:") throw new Error(`egress upstream must be http(s): ${o.upstream}`);
     this.home = o.home ?? alHome();
-    this.torHome = o.torHome ?? process.env.AL_TOR_HOME ?? this.home;
+    this.torHome = o.torHome ?? process.env.QUAYLINE_TOR_HOME ?? this.home;
     this.sock = o.controlSock ?? join(this.home, "run", "egress.sock");
-    this.idleMs = o.idleMs ?? Number(process.env.AL_TOR_IDLE_S ?? 60) * 1000;
+    this.idleMs = o.idleMs ?? Number(process.env.QUAYLINE_TOR_IDLE_S ?? 60) * 1000;
     this.maxLeaseMs = o.maxLeaseMs ?? 10 * 60_000;
     this.log = o.log ?? (() => {});
     this.directAgent = this.up.protocol === "https:" ? new https.Agent({ keepAlive: true, ca: o.ca }) : new http.Agent({ keepAlive: true });
@@ -352,7 +352,7 @@ export class Egress {
     clearTimeout(this.idleTimer); this.stopsAt = null;
     try {
       const t = await this.ensureTor();
-      this.historyAgent ??= new SocksHttpsAgent({ ...t.proxy, user: "al-history" }, { ca: this.o.ca });
+      this.historyAgent ??= new SocksHttpsAgent({ ...t.proxy, user: "quayline-history" }, { ca: this.o.ca });
       const agent = this.historyAgent;
       const r = await new Promise<{ status: number; body: string }>((resolve, reject) => {
         const req = https.request({
@@ -378,7 +378,7 @@ export class Egress {
     } finally { this.fetching--; this.maybeIdle(); }
   }
 
-  // ------------------------------------------------------------------ control socket (orchestrator only: 0600 in $AL_HOME/run)
+  // ------------------------------------------------------------------ control socket (orchestrator only: 0600 in $QUAYLINE_HOME/run)
   private async controlReq(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
     const J = (s: number, o: unknown) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
     try {

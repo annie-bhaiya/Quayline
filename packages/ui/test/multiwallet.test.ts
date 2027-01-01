@@ -125,7 +125,7 @@ describe("picker: several wallets, duplicates, impersonation, remembered choice"
   });
   it("duplicate rdns: a warning, no auto-pick even when remembered, and the user picks the exact announcement by uuid", async () => {
     const a = mk("Rabby Wallet", "io.rabby", "u1"), b = mk("Rabby Wallet", "io.rabby", "u2");
-    store.set("al.wallet.rdns", "io.rabby");
+    store.set("quayline.wallet.rdns", "io.rabby");
     const r = await init([a, b]);
     expect(r.warnings).toHaveLength(1);
     expect(r.warnings[0]).toMatch(/2 wallets announce the same id io\.rabby/);
@@ -137,7 +137,7 @@ describe("picker: several wallets, duplicates, impersonation, remembered choice"
   });
   it("a fake wallet claiming io.metamask next to the real one: MetaMask-specific warning, explicit choice required", async () => {
     const real = mk("MetaMask", "io.metamask", "real"), fake = mk("MetaMask", "io.metamask", "fake");
-    store.set("al.wallet.rdns", "io.metamask");
+    store.set("quayline.wallet.rdns", "io.metamask");
     const r = await init([real, fake, mk("Rabby Wallet", "io.rabby")]);
     expect(r.warnings.join(" ")).toMatch(/2 wallets claim to be MetaMask \(io\.metamask\)/);
     expect(r.selected).toBeUndefined();
@@ -162,7 +162,7 @@ describe("picker: several wallets, duplicates, impersonation, remembered choice"
     expect(n).toBe(1);
     selectWallet(ws[0]!.info.uuid);
     expect(n).toBe(2);
-    expect(store.get("al.wallet.rdns")).toBe("sh.frame");
+    expect(store.get("quayline.wallet.rdns")).toBe("sh.frame");
     _resetWallets();
     await init(ws);
     expect(selectedWallet()?.info.name).toBe("Frame");
@@ -560,7 +560,7 @@ describe("wallet errors with the reason nested (MetaMask, MetaMask Mobile)", () 
     expect(walletError(loop)).toEqual({ message: "a" });
   });
   it("MetaMask Mobile's nonce refusal reaches the chain check (released, no 'may have been sent')", async () => {
-    const w = mk("MetaMask Mobile", "al.metamask-mobile");
+    const w = mk("MetaMask Mobile", "quayline.metamask-mobile");
     const orig = w.provider.request.bind(w.provider);
     w.provider.request = async (a) => { if (a.method === "eth_sendTransaction") throw Object.assign(new Error("Internal JSON-RPC error."), { code: -32603, data: { code: -32000, message: "gapped-nonce tx from delegated accounts" } }); return orig(a); };
     const { deps, log } = flowDeps(w);

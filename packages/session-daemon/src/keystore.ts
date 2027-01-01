@@ -1,6 +1,6 @@
 // Session key storage. The private key is generated in-process and lives ONLY in the OS keychain
 // (@napi-rs/keyring, service "quayline", account "session-key"). It is never returned over the socket or logged.
-// AL_KEYCHAIN=file switches to a 0600 file in $AL_HOME/keys/ (headless boxes without a secret service); loud warning.
+// QUAYLINE_KEYCHAIN=file switches to a 0600 file in $QUAYLINE_HOME/keys/ (headless boxes without a secret service); loud warning.
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Entry } from "@napi-rs/keyring";
@@ -19,7 +19,7 @@ export interface KeyStore {
   delete(): Promise<void>;
 }
 
-const SERVICE = () => process.env.AL_KEYCHAIN_SERVICE ?? "quayline";
+const SERVICE = () => process.env.QUAYLINE_KEYCHAIN_SERVICE ?? "quayline";
 const ACCOUNT = "session-key";
 
 export class KeychainStore implements KeyStore {
@@ -46,7 +46,7 @@ export class FileStore implements KeyStore {
   private path: string;
   constructor(home = alHome()) {
     this.path = join(home, "keys", "session-key");
-    console.error("[session-daemon] WARNING: AL_KEYCHAIN=file — session key is stored in a 0600 file, NOT the OS keychain. " +
+    console.error("[session-daemon] WARNING: QUAYLINE_KEYCHAIN=file — session key is stored in a 0600 file, NOT the OS keychain. " +
       "Use only where no keychain exists.");
   }
   private read(): Hex | undefined { return existsSync(this.path) ? (readFileSync(this.path, "utf8").trim() as Hex) : undefined; }
@@ -66,5 +66,5 @@ export class FileStore implements KeyStore {
 }
 
 export function defaultKeyStore(home = alHome()): KeyStore {
-  return process.env.AL_KEYCHAIN === "file" ? new FileStore(home) : new KeychainStore();
+  return process.env.QUAYLINE_KEYCHAIN === "file" ? new FileStore(home) : new KeychainStore();
 }

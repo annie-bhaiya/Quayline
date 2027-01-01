@@ -59,7 +59,7 @@ async function impersonateSend(from: Address, to: Address, data: Hex) {
 }
 
 // ---- the stack
-const home = mkdtempSync(join(tmpdir(), "al-sched-daemon-"));
+const home = mkdtempSync(join(tmpdir(), "quayline-sched-daemon-"));
 let mainKernelProc: ChildProcess | undefined;
 let kernel: KernelClient;
 let daemon: SessionDaemon;
@@ -76,7 +76,7 @@ async function startDaemon() {
 
 beforeAll(async () => {
   if (!ready) return;
-  process.env.AL_KEYCHAIN = "file";
+  process.env.QUAYLINE_KEYCHAIN = "file";
   anvil = spawn(ANVIL, ["--fork-url", FORK_URL, "--port", String(PORT), "--chain-id", "11155111", "--silent"], { stdio: "ignore" });
   pub = makeClients(URL_).publicClient;
   let up = false;
@@ -85,7 +85,7 @@ beforeAll(async () => {
   // the orchestrator's own policy-kernel (check_grant, approval id, verify), on its own socket
   const sock = join(home, "run", "kernel.sock");
   mkdirSync(join(home, "run"), { recursive: true, mode: 0o700 });
-  mainKernelProc = spawn(KERNEL_BINARY, ["--socket", sock], { env: { ...process.env, AL_HOME: home, AL_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"] });
+  mainKernelProc = spawn(KERNEL_BINARY, ["--socket", sock], { env: { ...process.env, QUAYLINE_HOME: home, QUAYLINE_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"] });
   for (let i = 0; i < 100; i++) {
     if (existsSync(sock)) { try { const c = new KernelClient(sock, 5000); await c.ping(); kernel = c; break; } catch { /* retry */ } }
     await new Promise((r) => setTimeout(r, 50));

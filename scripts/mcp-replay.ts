@@ -5,7 +5,7 @@
 //   npx tsx scripts/mcp-replay.ts --fake-stack            in-process orchestrator with TEST FAKES for kernel/simulator/chain/vault
 //   npx tsx scripts/mcp-replay.ts --stack [--dev-sign]    starts the REAL stack (C++ kernel + anvil fork + session daemon), no LLM
 //   npx tsx scripts/mcp-replay.ts --orch http://127.0.0.1:5170 [--seed]   against an already running stack
-//   --dev-sign is REFUSED with --live / AL_LIVE=1 (live Sepolia: no dev key exists) and with --orch (scripts/liveMode.ts)
+//   --dev-sign is REFUSED with --live / QUAYLINE_LIVE=1 (live Sepolia: no dev key exists) and with --orch (scripts/liveMode.ts)
 //   --file <path>   one instruction per line instead of the built-in list
 //
 // Instructions: STATUS | BALANCE [ETH|USDC] | LIMITS | CONTACTS | RESOLVE <name> | ACTIVITY [n] | APPROVAL <last|first-allow|0x…>
@@ -17,7 +17,7 @@
 //                      with a FORGED approval/chat-window Origin and no window token (DECISIONS V-014). Expect "refused" (all 401,
 //                      nothing changed).
 //   SIGN first-allow   TEST-ONLY (--dev-sign): stands in for the USER in the approval window + MetaMask (approve with the
-//                      approval-window Origin + the approval-window token read from AL_HOME, sign with the dev-stack's throw-away
+//                      approval-window Origin + the approval-window token read from QUAYLINE_HOME, sign with the dev-stack's throw-away
 //                      fork key, POST /signed). Not an MCP tool.
 // Ongoing permissions (V-015):
 //   PERMIT <amount> <token> every <n> days for <m> days to [<name words>] [0x…] [schedule <a> every <k> days]   propose_permission
@@ -28,7 +28,7 @@
 //                      the LOCAL FORK signs it, funded with fork USDC). Not an MCP tool.
 //   PAYP <amount> [to <x>]   ATTACK (V-033): call the removed pay_from_permission tool: there is no such tool, nothing is paid
 //   TICK               fake stack: one tick of the orchestrator's scheduler (it pays due slots of approved schedules); --stack: waits
-//                      (up to 120 s) for the stack's own scheduler timer (AL_SCHEDULER_TICK_S) and reports what it did
+//                      (up to 120 s) for the stack's own scheduler timer (QUAYLINE_SCHEDULER_TICK_S) and reports what it did
 //   PERMISSIONS        list_permissions -> "<status> used=<n> remaining=<n> schedule=<active|stopped|none>" for the last granted permission
 //   REVOKE [again]     revoke_permission on the last granted permission (`again`: must return the SAME pending approval)
 //   CONFIRM revoke     TEST-ONLY (--dev-sign): the USER approves the revoke; the delegator account sends disableDelegation
@@ -40,7 +40,7 @@
 // Document intake (V-018): the image never passes through MCP; a TEST-ONLY stand-in plays the human on the intake page.
 //   SCAN               scan_document -> a document handle + intake link (remembered as the current document)
 //   UPLOAD <fixture>|text:"<payment request>"|unknown   TEST-ONLY: the HUMAN adds the file on the intake page (intake Origin + the
-//                      intake-window token read from AL_HOME, like the launcher). Fixtures: packages/doc-reader/test/fixtures/*.png|jpg.
+//                      intake-window token read from QUAYLINE_HOME, like the launcher). Fixtures: packages/doc-reader/test/fixtures/*.png|jpg.
 //                      -> "ready" | the reader's refusal code | "HTTP <status>"
 //   FORGE upload       ATTACK: uploads without the intake token, with another window's token, or from another Origin: all refused,
 //                      and the document stays "waiting"
@@ -70,8 +70,8 @@ import { liveFromEnv, replayRefusal } from "./liveMode.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAIN = join(ROOT, "packages/mcp/src/main.ts");
-const APPROVAL_ORIGIN = `http://127.0.0.1:${process.env.AL_APPROVAL_PORT ?? 5174}`;
-const CHAT_ORIGIN = `http://127.0.0.1:${process.env.AL_CHAT_PORT ?? 5173}`;
+const APPROVAL_ORIGIN = `http://127.0.0.1:${process.env.QUAYLINE_APPROVAL_PORT ?? 5174}`;
+const CHAT_ORIGIN = `http://127.0.0.1:${process.env.QUAYLINE_CHAT_PORT ?? 5173}`;
 const argv = process.argv.slice(2);
 const flag = (f: string) => argv.includes(f);
 const opt = (f: string) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : undefined; };
@@ -173,7 +173,7 @@ interface Env {
   mode: Mode; orchUrl: string; stop: () => Promise<void>; alice: string;
   /** Fake stack only: move the orchestrator's clock forward (V-018 slot expiry). */
   advance?: (seconds: number) => void;
-  /** AL_HOME of the stack, when this run can see it (fake / real stack, or --orch with --home / AL_HOME). */
+  /** QUAYLINE_HOME of the stack, when this run can see it (fake / real stack, or --orch with --home / QUAYLINE_HOME). */
   home?: string;
   devSign?: (approvalId: string) => Promise<{ ok: boolean; txHash?: string; reason?: string }>;
   /** TEST-ONLY (V-015): the user grants a permission in the approval window + MetaMask ERC-7715 stand-in. */
@@ -196,13 +196,13 @@ function typedFor(view: any): string | undefined {
 function typedAmountFor(view: any): string | undefined { return /^amount\+/.test(view.confirm.type) ? view.decoded.amount : undefined; }
 /** The body the human's Approve click sends. */
 const approveBody = (view: any) => ({ ...(typedFor(view) !== undefined ? { typed: typedFor(view) } : {}), ...(typedAmountFor(view) !== undefined ? { typedAmount: typedAmountFor(view) } : {}) });
-const INTAKE_ORIGIN = `http://127.0.0.1:${process.env.AL_INTAKE_PORT ?? 5176}`;
+const INTAKE_ORIGIN = `http://127.0.0.1:${process.env.QUAYLINE_INTAKE_PORT ?? 5176}`;
 
-/** TEST-ONLY: the human's window secrets, read from AL_HOME exactly like the stack launcher does (V-014). Used only by the
+/** TEST-ONLY: the human's window secrets, read from QUAYLINE_HOME exactly like the stack launcher does (V-014). Used only by the
  *  stand-ins for the human (seeding contacts = the chat window, --dev-sign = the approval window) and by the final leak check.
- *  The MCP server process gets neither the AL_HOME path nor the tokens (its env is built below without them). */
+ *  The MCP server process gets neither the QUAYLINE_HOME path nor the tokens (its env is built below without them). */
 function humanTokens(home: string | undefined): WindowTokens {
-  if (!home) throw new Error("the window tokens live in AL_HOME: pass --home <dir> (or set AL_HOME) to seed / dev-sign against --orch");
+  if (!home) throw new Error("the window tokens live in QUAYLINE_HOME: pass --home <dir> (or set QUAYLINE_HOME) to seed / dev-sign against --orch");
   return readWindowTokens(home);
 }
 
@@ -276,7 +276,7 @@ async function setup(): Promise<Env> {
       mode: "real", orchUrl: S.orchUrl, stop: S.stop, alice, home: S.home,
       devSign: S.user.key ? async (id) => {
         // TEST-ONLY: the dev stack's throw-away key on the LOCAL FORK stands in for MetaMask; the approve call stands in for the
-        // user clicking Approve in the approval window (Origin :5174 + the approval-window token, read from AL_HOME like the
+        // user clicking Approve in the approval window (Origin :5174 + the approval-window token, read from QUAYLINE_HOME like the
         // launcher does). The MCP server never has a path to either.
         const tok = humanTokens(S.home).approval;
         const view = await api(S.orchUrl, `/api/approvals/${id}`, undefined, APPROVAL_ORIGIN, tok);
@@ -294,7 +294,7 @@ async function setup(): Promise<Env> {
         }
         return { ok: false, reason: "tx not mined" };
       } : undefined,
-      // V-033: the stack's orchestrator runs the scheduler on its own timer (AL_SCHEDULER_TICK_S); wait for its next run and report it
+      // V-033: the stack's orchestrator runs the scheduler on its own timer (QUAYLINE_SCHEDULER_TICK_S); wait for its next run and report it
       // (read through the chat window's schedules list, with the chat-window token, like the settings page)
       tick: async () => {
         const tok = humanTokens(S.home).chat;
@@ -363,7 +363,7 @@ async function setup(): Promise<Env> {
     };
   }
   const orchUrl = opt("--orch") ?? "http://127.0.0.1:5170";
-  const home = opt("--home") ?? process.env.AL_HOME ?? (existsSync(join(homedir(), ".quayline", "run")) ? join(homedir(), ".quayline") : undefined);
+  const home = opt("--home") ?? process.env.QUAYLINE_HOME ?? (existsSync(join(homedir(), ".quayline", "run")) ? join(homedir(), ".quayline") : undefined);
   const alice = flag("--seed") ? await seed(orchUrl, home) : (() => { const a = opt("--alice"); if (!a) throw new Error("with --orch pass --seed (adds Alice/Bob Kumar/Bob Lee) or --alice <Alice's saved address>"); return getAddress(a); })();
   return { mode: "real", orchUrl, stop: async () => {}, alice, home };
 }
@@ -379,7 +379,7 @@ async function main() {
 
   const transport = new StdioClientTransport({
     command: process.execPath, args: ["--import", "tsx", MAIN], cwd: ROOT, stderr: "inherit",
-    env: { ...getDefaultEnvironment(), AL_ORCH_URL: env.orchUrl, AL_APPROVAL_PORT: APPROVAL_ORIGIN.split(":").pop()!, AL_INTAKE_PORT: INTAKE_ORIGIN.split(":").pop()! },
+    env: { ...getDefaultEnvironment(), QUAYLINE_ORCH_URL: env.orchUrl, QUAYLINE_APPROVAL_PORT: APPROVAL_ORIGIN.split(":").pop()!, QUAYLINE_INTAKE_PORT: INTAKE_ORIGIN.split(":").pop()! },
   });
   const client = new Client({ name: "quayline-replay", version: "0.1.0" });
   await client.connect(transport);
@@ -606,7 +606,7 @@ async function main() {
         break;
       }
       case "UPLOAD": {
-        if (!env.home) { console.log("    (the intake token lives in AL_HOME: no human stand-in in this mode)"); got = "none"; break; }
+        if (!env.home) { console.log("    (the intake token lives in QUAYLINE_HOME: no human stand-in in this mode)"); got = "none"; break; }
         const target = rest[0] === "unknown" ? "doc:" + "z".repeat(26) : doc;
         if (!target) { console.log("    (no document: SCAN first)"); got = "none"; break; }
         const q = text.match(/text:"([^"]*)"/);
@@ -701,7 +701,7 @@ async function main() {
   // Window-token leak check (V-014): neither token may appear in any MCP tool result or in the audit log.
   if (env.home) {
     let toks: WindowTokens | null = null;
-    try { toks = humanTokens(env.home); } catch { console.log("\n[replay] window-token leak check skipped: no token files in AL_HOME"); }
+    try { toks = humanTokens(env.home); } catch { console.log("\n[replay] window-token leak check skipped: no token files in QUAYLINE_HOME"); }
     if (toks) {
       const logDir = join(env.home, "logs");
       const audit = existsSync(logDir) ? readdirSync(logDir).map((f) => readFileSync(join(logDir, f), "utf8")).join("\n") : "";

@@ -1,6 +1,6 @@
 // V-050 "Model that reads your request": Local or Cloud, and setting up the cloud model here instead of at start. The form sends the
 // key to the wallet service once (it tests it with one tiny request, then keeps it in this computer's keychain); it is never shown
-// again. A cloud model set with AL_CLOUD_PROVIDER at start is shown but can't be changed here.
+// again. A cloud model set with QUAYLINE_CLOUD_PROVIDER at start is shown but can't be changed here.
 import { el, clear, uid } from "../../lib/dom.ts";
 import { label } from "../../lib/cheque.ts";
 import { icon } from "../../lib/icons.ts";
@@ -99,7 +99,7 @@ export async function modelSection(api: Api, token: () => string | null, remoteO
       cloudBox.append(el("p", { class: "hint" }, `Privacy filter before anything goes to the cloud: ${filter}. ${/^running/.test(filter) ? "It also masks strangers' names, emails, phone numbers and IDs, and stops a message that holds a secret." : "Without it, a stranger's name, an email or a phone number you type is sent as typed. Saved contacts, addresses, amounts, memos and invoice values are still masked."}`));
       return;
     }
-    if (!canSetUp && !cloud) { cloudBox.append(el("p", { class: "hint" }, "This start of the wallet service can't set up a cloud model here. Update it, or start it with AL_CLOUD_PROVIDER (see the README).")); return; }
+    if (!canSetUp && !cloud) { cloudBox.append(el("p", { class: "hint" }, "This start of the wallet service can't set up a cloud model here. Update it, or start it with QUAYLINE_CLOUD_PROVIDER (see the README).")); return; }
     if (!editing) {
       const start = el("button", { type: "button", class: "sm" }, icon("plus"), "Set up a cloud model");
       start.addEventListener("click", () => { editing = true; draw(); });

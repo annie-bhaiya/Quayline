@@ -9,7 +9,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need cast "Install Foundry: https://getfoundry.sh"
 [ "$(cur MODE)" = fork ] || die "self-test.sh runs on the fork stack only (start-fork.sh)"
-ORCH=$(cur ORCH); RPC=$(cur RPC); H=$(cur AL_HOME); CID=$(cur CONTACT_B_ID); AO=$(cur APPROVAL_ORIGIN)
+ORCH=$(cur ORCH); RPC=$(cur RPC); H=$(cur QUAYLINE_HOME); CID=$(cur CONTACT_B_ID); AO=$(cur APPROVAL_ORIGIN)
 A=$(addr A); B=$(addr B)
 
 echo "1. payment request through the agent API (1 USDC to Test B)"
@@ -29,7 +29,7 @@ echo "3a. check_tx.sh by approval id"; "$KIT_DIR/check_tx.sh" "$ID"
 echo; echo "3b. check_tx.sh by tx hash"; "$KIT_DIR/check_tx.sh" "$TX" | tail -3
 
 echo; echo "4. rejecting the test approval"
-curl -s -X POST "$ORCH/api/approvals/$ID/reject" -H 'content-type: application/json' -H "origin: $AO" -H "x-al-token: $(tr -d '\n' < "$H/run/approval.token")" -d '{}' >/dev/null
+curl -s -X POST "$ORCH/api/approvals/$ID/reject" -H 'content-type: application/json' -H "origin: $AO" -H "x-quayline-token: $(tr -d '\n' < "$H/run/approval.token")" -d '{}' >/dev/null
 "$KIT_DIR/check_tx.sh" "$ID" "$TX" | grep -E "VERDICT|results row"
 echo
 echo "PASS if: 3a shows NONCE 'same', 3b finds the same approval, and step 4 shows VERDICT USER_REJECTED."

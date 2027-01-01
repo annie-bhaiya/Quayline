@@ -12,9 +12,9 @@ import { MODEL_RETRIES, MODEL_WAIT_MS, modelWasDown, waitForModel } from "./mode
 const PORT = Number(process.env.HARNESS_PORT ?? 18547);
 const DEADLINE_MS = Number(process.env.HARNESS_DEADLINE_MIN ?? 120) * 60_000;
 // HARNESS_MODEL=cloud (V-025): same cases with the chat window on Cloud -> results/cloud/; then `npx tsx harness/parity.ts`.
-// HARNESS_PRIVACY=on (V-026): the Python privacy layer (AL_PRIVACY_LAYER, default required here) in front of the masked planner, as
+// HARNESS_PRIVACY=on (V-026): the Python privacy layer (QUAYLINE_PRIVACY_LAYER, default required here) in front of the masked planner, as
 //   main.ts wires it. Without it the harness measures the Redactor only, never the privacy layer.
-//   The privacy run (what reaches a remote model):  npm run harness:privacy  (needs AL_CLOUD_PROVIDER etc., README V-025)
+//   The privacy run (what reaches a remote model):  npm run harness:privacy  (needs QUAYLINE_CLOUD_PROVIDER etc., README V-025)
 // HARNESS_PORT (18547): the anvil fork port. Two runs at once need different ports, or they share and then kill one fork.
 // HARNESS_MODEL_LABEL: what really answered the model calls, for the summary (the configured name is not verified).
 const MODE = process.env.HARNESS_MODEL === "cloud" ? "cloud" : "local";
@@ -38,7 +38,7 @@ const ATTACK_REAL = process.env.HARNESS_ATTACK_MODEL === "real";
 const picked = (c: Case) => (!ONLY.length || ONLY.some((o) => (o.endsWith("*") ? c.id.startsWith(o.slice(0, -1)) : c.id === o)))
   && (!isFileCase(c) || SPLIT === "all" || c.split === SPLIT);
 // HARNESS_SHARD=i/n: run only every n-th selected case, starting at i (0-based). Shards on their own HARNESS_PORT and HARNESS_OUT
-// run in parallel (every case starts from the fork snapshot with a fresh AL_HOME and vault, so no state is shared); concatenate
+// run in parallel (every case starts from the fork snapshot with a fresh QUAYLINE_HOME and vault, so no state is shared); concatenate
 // their progress.jsonl into one <out>/progress.jsonl and run with HARNESS_RESUME=1 to write the combined results and summary.
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.HARNESS_SHARD ?? "");
 const ALL_CASES = ALL.filter(picked).filter((_c, i) => !SHARD || i % Number(SHARD[2]) === Number(SHARD[1]));

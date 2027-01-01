@@ -222,7 +222,7 @@ export async function renderLimits(root: HTMLElement, api: Api, onSaved: () => v
           const r = await api.revoke(p.id);
           const id = r.ok ? r.approval?.approvalId : undefined;
           if (!id) { toast(`Not cancelled: ${r.reason ?? "the wallet service returned nothing to sign"}`, "stop"); return; }
-          const w = window.open(`${APPROVAL_ORIGIN}/#${id}`, "al-approval", "popup,width=600,height=900");
+          const w = window.open(`${APPROVAL_ORIGIN}/#${id}`, "quayline-approval", "popup,width=600,height=900");
           toast(w ? "Sign the cancellation in the approval window" : `Pop-up blocked. Open ${APPROVAL_ORIGIN} to sign the cancellation.`);
         } catch (e) { toast(`Not cancelled: ${(e as Error).message}`, "stop"); }
         finally { cancel.disabled = false; }

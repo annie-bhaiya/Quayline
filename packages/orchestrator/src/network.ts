@@ -1,8 +1,8 @@
 // Which chain the orchestrator reads and where it simulates.
 //  fork (default): scripts/dev-stack.ts funds a dev/user account on a local anvil fork of Sepolia and points every read at it
-//    (AL_FORK_URL = AL_RPC_URL = the fork); MetaMask is pointed at the fork too.
-//  live (AL_LIVE=1, set by `scripts/dev-stack.ts --live`): nothing is funded or faked. Balances, nonce, fees, gas, ENS and the
-//    post-signature lookup come from live Sepolia through ChainReader's own selection (AL_RPC_URL -> Helios :8547 -> public
+//    (QUAYLINE_FORK_URL = QUAYLINE_RPC_URL = the fork); MetaMask is pointed at the fork too.
+//  live (QUAYLINE_LIVE=1, set by `scripts/dev-stack.ts --live`): nothing is funded or faked. Balances, nonce, fees, gas, ENS and the
+//    post-signature lookup come from live Sepolia through ChainReader's own selection (QUAYLINE_RPC_URL -> Helios :8547 -> public
 //    $SEPOLIA_RPC_URL / chain.json default; never the fork, never an anvil node, chain id checked). Simulation stays on the local
 //    fork, which follows the Sepolia head (anvil_reset before each simulation). Mode B (session daemon) is off.
 import { ChainReader, Simulator, type ChainReaderOptions, type SimulatorOptions } from "../../simulator/src/index.ts";
@@ -13,15 +13,15 @@ export const SEPOLIA_CHAIN_ID = 11155111;
 export const LIVE_READS = { chainId: SEPOLIA_CHAIN_ID, baseFeeMultiplier: 2, txWaitMs: 180_000, pollMs: 3_000 } as const;
 
 type Env = Record<string, string | undefined>;
-export const isLive = (env: Env = process.env): boolean => env.AL_LIVE === "1";
+export const isLive = (env: Env = process.env): boolean => env.QUAYLINE_LIVE === "1";
 
 export function chainOptions(env: Env = process.env): { live: boolean; forkUrl: string; sim: SimulatorOptions; reads: ChainReaderOptions } {
-  const forkUrl = env.AL_FORK_URL ?? "http://127.0.0.1:8545";
+  const forkUrl = env.QUAYLINE_FORK_URL ?? "http://127.0.0.1:8545";
   if (!isLive(env)) return { live: false, forkUrl, sim: { forkUrl }, reads: { forkUrl } };
-  const upstreamUrl = env.AL_FORK_UPSTREAM ?? env[chainConfig.forkUrlEnv] ?? chainConfig.forkUrlDefault;
-  // V-043: with the stack's Tor egress (AL_EGRESS_URL), live reads go to the public RPC through it, so the reads of a payment
+  const upstreamUrl = env.QUAYLINE_FORK_UPSTREAM ?? env[chainConfig.forkUrlEnv] ?? chainConfig.forkUrlDefault;
+  // V-043: with the stack's Tor egress (QUAYLINE_EGRESS_URL), live reads go to the public RPC through it, so the reads of a payment
   // (nonce, fees, gas, the wait for the receipt) follow "Use Tor for payments" like the simulation does.
-  const reads: ChainReaderOptions = { live: { ...LIVE_READS }, ...(env.AL_EGRESS_URL ? { publicUrl: env.AL_EGRESS_URL } : {}) };
+  const reads: ChainReaderOptions = { live: { ...LIVE_READS }, ...(env.QUAYLINE_EGRESS_URL ? { publicUrl: env.QUAYLINE_EGRESS_URL } : {}) };
   return { live: true, forkUrl, sim: { forkUrl, live: { upstreamUrl } }, reads };
 }
 

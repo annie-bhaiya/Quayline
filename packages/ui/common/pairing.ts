@@ -11,8 +11,8 @@
 /** 32 random bytes, base64url (same shape the orchestrator generates). */
 export const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const APPROVAL_ID_RE = /^0x[0-9a-fA-F]{64}$/;
-const STORAGE_KEY = "al.windowToken";
-export const PAIRING_CHANNEL = "al-window-token";
+const STORAGE_KEY = "quayline.windowToken";
+export const PAIRING_CHANNEL = "quayline-window-token";
 
 export interface Fragment { token?: string; focus?: string }
 

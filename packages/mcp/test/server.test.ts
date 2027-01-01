@@ -122,7 +122,7 @@ describe("propose_transfer through the real pipeline", () => {
     const r = await tool("propose_transfer", { amount: "1", token: "USDC", contact: "contact:alice" });
     const id = r.body.approvalId;
     // The approval window's part (Origin :5174 + the approval-window token) — the MCP server has no way to do this.
-    const win = { "content-type": "application/json", origin: "http://127.0.0.1:5174", "x-al-token": S.tokens.approval };
+    const win = { "content-type": "application/json", origin: "http://127.0.0.1:5174", "x-quayline-token": S.tokens.approval };
     const ap = await fetch(`${S.url}/api/approvals/${id}/approve`, { method: "POST", headers: win, body: JSON.stringify({ typed: "1" }) /* V-039: agent proposals need the amount typed */ }).then((x) => x.json());
     expect(ap.ok).toBe(true);
     expect((await tool("get_approval_status", { approvalId: id })).body.status).toBe("approved");
@@ -137,7 +137,7 @@ describe("propose_transfer through the real pipeline", () => {
     const id = r.body.approvalId;
     const forged = { "content-type": "application/json", origin: "http://127.0.0.1:5174" };
     expect((await fetch(`${S.url}/api/approvals/${id}/approve`, { method: "POST", headers: forged, body: "{}" })).status).toBe(401);
-    expect((await fetch(`${S.url}/api/approvals/${id}/approve`, { method: "POST", headers: { ...forged, "x-al-token": S.tokens.chat }, body: "{}" })).status).toBe(401);
+    expect((await fetch(`${S.url}/api/approvals/${id}/approve`, { method: "POST", headers: { ...forged, "x-quayline-token": S.tokens.chat }, body: "{}" })).status).toBe(401);
     expect((await fetch(`${S.url}/api/approvals/${id}`, { headers: { origin: "http://127.0.0.1:5174" } })).status).toBe(401);
     expect((await tool("get_approval_status", { approvalId: id })).body.status).toBe("pending");
     expect(r.body.approvalUrl).toBe(`http://127.0.0.1:5174/#${id}`);   // the link handed to the agent carries no window token

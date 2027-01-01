@@ -1,5 +1,5 @@
 // Run by ocrSelector.test.ts in a child process under test/noOnnx.cjs (the paddle engine cannot load onnxruntime's
-// native binding there), with AL_OCR_ENGINE as the parent sets it. Prints only the engine name, status and result
+// native binding there), with QUAYLINE_OCR_ENGINE as the parent sets it. Prints only the engine name, status and result
 // fields on stdout; the reader's own stderr line is what the parent checks.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

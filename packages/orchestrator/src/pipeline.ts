@@ -458,7 +458,7 @@ export class Pipeline {
     if (!pf) return null;
     await pf.ready();
     if (!pf.started()) {
-      if (pf.mode === "required") throw new CloudEgressError(`Not sent to ${target}: AL_PRIVACY_LAYER=required and the Python privacy filter is not running on this device. Run scripts/privacy-setup.sh${target === "the cloud model" ? ", or switch to Local in Settings" : ""}.`);
+      if (pf.mode === "required") throw new CloudEgressError(`Not sent to ${target}: QUAYLINE_PRIVACY_LAYER=required and the Python privacy filter is not running on this device. Run scripts/privacy-setup.sh${target === "the cloud model" ? ", or switch to Local in Settings" : ""}.`);
       return null;
     }
     let res;
@@ -1297,12 +1297,12 @@ export class Pipeline {
 
   // ------------------------------------------------------------------------------------------ Tor for payments (V-043)
   /** "Use Tor for payments" (Settings): on unless the user turned it off. Unset means on where this start has a Tor egress
-   *  (scripts/dev-stack.ts creates one), and $AL_TOR_DEFAULT=0 makes unset mean off. An explicit "1" with no egress refuses payments. */
+   *  (scripts/dev-stack.ts creates one), and $QUAYLINE_TOR_DEFAULT=0 makes unset mean off. An explicit "1" with no egress refuses payments. */
   torForPayments(): boolean {
     const s = this.d.vault.setting(TOR_SETTING);
     if (s === "0") return false;
     if (s === "1") return true;
-    return !!this.d.tor && process.env.AL_TOR_DEFAULT !== "0";
+    return !!this.d.tor && process.env.QUAYLINE_TOR_DEFAULT !== "0";
   }
   /** Runs one payment step that talks to the chain inside a Tor window: Tor is connected (started for it if needed) and verified
    *  before `fn` runs; while the window is open the egress sends every chain request through Tor and never directly; after the last

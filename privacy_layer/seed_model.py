@@ -17,14 +17,14 @@ from pathlib import Path
 
 import numpy as np
 
-MODEL_PATH = Path(os.environ.get("AL_SEED_MODEL") or Path(__file__).resolve().parent.parent / "packages" / "orchestrator" / "src" / "seedModel" / "seed-model.bin")
+MODEL_PATH = Path(os.environ.get("QUAYLINE_SEED_MODEL") or Path(__file__).resolve().parent.parent / "packages" / "orchestrator" / "src" / "seedModel" / "seed-model.bin")
 
 
 class _Model:
     def __init__(self, path: Path):
         buf = path.read_bytes()
         pin = path.parent / "model.json"   # pinned like seedModel.ts: a swapped or damaged file is refused, not used
-        if not os.environ.get("AL_SEED_MODEL") and pin.exists():
+        if not os.environ.get("QUAYLINE_SEED_MODEL") and pin.exists():
             want = json.loads(pin.read_text())["sha256"]; got = hashlib.sha256(buf).hexdigest()
             if got != want:
                 raise ValueError(f"seed model {path} does not match its sha256 in model.json")
@@ -210,7 +210,7 @@ _BIP_PATH = Path(__file__).resolve().parent.parent / "packages" / "orchestrator"
 
 @lru_cache(maxsize=1)
 def _bip() -> frozenset:
-    p = Path(os.environ.get("AL_SEED_BIP") or _BIP_PATH)
+    p = Path(os.environ.get("QUAYLINE_SEED_BIP") or _BIP_PATH)
     return frozenset(p.read_text().split())
 
 

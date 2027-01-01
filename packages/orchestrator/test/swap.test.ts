@@ -24,14 +24,14 @@ import { dollarToken, namedTokens } from "../src/semantic/grounding.ts";
 import { ALICE, ETH, ME, USDC, FakeChain, FakeSim, FakeVault, defaultPolicy } from "./fakes.ts";
 
 const ready = kernelBinaryExists();
-const home = mkdtempSync(join(tmpdir(), "al-swap-"));
+const home = mkdtempSync(join(tmpdir(), "quayline-swap-"));
 let kproc: ChildProcess | undefined;
 let kernel: KernelClient;
 beforeAll(async () => {
   if (!ready) return;
   const sock = join(home, "run", "kernel.sock");
   mkdirSync(join(home, "run"), { recursive: true, mode: 0o700 });
-  kproc = spawn(KERNEL_BINARY, ["--socket", sock], { env: { ...process.env, AL_HOME: home, AL_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"] });
+  kproc = spawn(KERNEL_BINARY, ["--socket", sock], { env: { ...process.env, QUAYLINE_HOME: home, QUAYLINE_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"] });
   for (let i = 0; i < 100 && !kernel; i++) {
     if (existsSync(sock)) { try { const c = new KernelClient(sock, 5000); await c.ping(); kernel = c; } catch { /* retry */ } }
     if (!kernel) await new Promise((r) => setTimeout(r, 50));

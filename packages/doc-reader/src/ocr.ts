@@ -1,14 +1,14 @@
-// OCR engine selector. The engine is chosen by the environment variable AL_OCR_ENGINE:
+// OCR engine selector. The engine is chosen by the environment variable QUAYLINE_OCR_ENGINE:
 //   paddle (default) | tesseract | vision
 // and loaded with a dynamic import of ./engines/<name>.ts. Each engine module exports
 //   name, available(), recognizeGray(gray, width, height, deadline), shutdown()
 // and receives 8-bit grayscale pixels at NATIVE resolution (index.ts only halves images above 12 MP); each engine
 // does its own resizing. Text comes back in reading order, one line per "\n", with no character correction.
 //
-// Unset or empty AL_OCR_ENGINE = the default, paddle. If paddle cannot run here (no onnxruntime binary for this
+// Unset or empty QUAYLINE_OCR_ENGINE = the default, paddle. If paddle cannot run here (no onnxruntime binary for this
 // platform, e.g. Intel macOS; a model file missing or failing its sha256), the DEFAULT falls back to tesseract and
 // one fixed line saying so and why goes to stderr. That is the only fallback.
-// An EXPLICIT AL_OCR_ENGINE never falls back: an unknown name, a missing module, or available() reporting false makes
+// An EXPLICIT QUAYLINE_OCR_ENGINE never falls back: an unknown name, a missing module, or available() reporting false makes
 // every OCR read refuse DOC_UNREADABLE (QR reads do not use OCR and are unaffected), and one fixed line naming the
 // engine and the reason goes to stderr when the engine is first needed.
 // Either line is configuration (a fixed reason string), never document content.
@@ -19,7 +19,7 @@ export interface OcrOut { text: string; confidence: number } // confidence: engi
 
 export const OCR_ENGINES = ["tesseract", "paddle", "vision"] as const;
 export type OcrEngineName = (typeof OCR_ENGINES)[number];
-/** The engine used when AL_OCR_ENGINE is unset or empty. */
+/** The engine used when QUAYLINE_OCR_ENGINE is unset or empty. */
 export const DEFAULT_OCR_ENGINE: OcrEngineName = "paddle";
 /** What the default (and only the default) falls back to when DEFAULT_OCR_ENGINE cannot run here. */
 export const FALLBACK_OCR_ENGINE: OcrEngineName = "tesseract";
@@ -33,9 +33,9 @@ interface Engine {
 /** `name` is the engine actually in use (after a fallback: the fallback's name). */
 type Loaded = { ok: true; name: string; engine: Engine } | { ok: false; name: string; reason: string };
 
-/** "" when AL_OCR_ENGINE is unset or empty (the default); otherwise the trimmed lower-case name, or "invalid". */
+/** "" when QUAYLINE_OCR_ENGINE is unset or empty (the default); otherwise the trimmed lower-case name, or "invalid". */
 function configured(): string {
-  const raw = (process.env.AL_OCR_ENGINE ?? "").trim().toLowerCase();
+  const raw = (process.env.QUAYLINE_OCR_ENGINE ?? "").trim().toLowerCase();
   if (raw === "") return "";
   return /^[a-z0-9_-]{1,32}$/.test(raw) ? raw : "invalid";
 }
@@ -61,7 +61,7 @@ const clean = (s: unknown) => (typeof s === "string" ? s.replace(/[^\x20-\x7e]/g
 /** Import and check one engine. Writes nothing. */
 async function loadEngine(key: string): Promise<Loaded> {
   const no = (reason: string): Loaded => ({ ok: false, name: key, reason });
-  if (!(OCR_ENGINES as readonly string[]).includes(key)) return no(`unknown engine name (AL_OCR_ENGINE must be one of ${OCR_ENGINES.join(", ")})`);
+  if (!(OCR_ENGINES as readonly string[]).includes(key)) return no(`unknown engine name (QUAYLINE_OCR_ENGINE must be one of ${OCR_ENGINES.join(", ")})`);
   let mod: Partial<Engine>;
   try {
     // A computed specifier: the module may legitimately be absent (e.g. vision on a machine without its build).
@@ -92,7 +92,7 @@ async function load(entry: Current): Promise<Loaded> {
   if (entry.key !== "") return refusing(await loadEngine(entry.key)); // explicit choice: never a fallback
   const d = await loadEngine(DEFAULT_OCR_ENGINE);
   if (d.ok) return d;
-  process.stderr.write(`[doc-reader] default OCR engine "${DEFAULT_OCR_ENGINE}" unavailable: ${d.reason}. Using "${FALLBACK_OCR_ENGINE}" instead (AL_OCR_ENGINE unset; an explicit AL_OCR_ENGINE never falls back).\n`);
+  process.stderr.write(`[doc-reader] default OCR engine "${DEFAULT_OCR_ENGINE}" unavailable: ${d.reason}. Using "${FALLBACK_OCR_ENGINE}" instead (QUAYLINE_OCR_ENGINE unset; an explicit QUAYLINE_OCR_ENGINE never falls back).\n`);
   entry.fellBack = true;
   return refusing(await loadEngine(FALLBACK_OCR_ENGINE));
 }

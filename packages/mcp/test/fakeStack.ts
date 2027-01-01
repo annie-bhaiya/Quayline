@@ -51,16 +51,16 @@ export function typedFor(view: any): string | undefined {
 /** V-018: the amount part of an "amount+last4" / "amount+segment" confirmation (approve `typedAmount`). */
 export function typedAmountFor(view: any): string | undefined { return /^amount\+/.test(view.confirm.type) ? view.decoded.amount : undefined; }
 async function windowCall(url: string, path: string, token: string, body?: unknown): Promise<any> {
-  const r = await fetch(url + path, { method: body === undefined ? "GET" : "POST", headers: { "content-type": "application/json", origin: APPROVAL_ORIGIN, "x-al-token": token }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch(url + path, { method: body === undefined ? "GET" : "POST", headers: { "content-type": "application/json", origin: APPROVAL_ORIGIN, "x-quayline-token": token }, body: body === undefined ? undefined : JSON.stringify(body) });
   return r.json();
 }
-const APPROVAL_ORIGIN = `http://127.0.0.1:${process.env.AL_APPROVAL_PORT ?? 5174}`;
-const INTAKE_ORIGIN = `http://127.0.0.1:${process.env.AL_INTAKE_PORT ?? 5176}`;
+const APPROVAL_ORIGIN = `http://127.0.0.1:${process.env.QUAYLINE_APPROVAL_PORT ?? 5174}`;
+const INTAKE_ORIGIN = `http://127.0.0.1:${process.env.QUAYLINE_INTAKE_PORT ?? 5176}`;
 /** The intake page's upload, as the browser sends it (intake Origin + intake token). */
 export async function intakeUpload(url: string, token: string, document: string, input: { bytes: Uint8Array } | { text: string }): Promise<{ status: number; body: any }> {
   const bin = "bytes" in input;
   const r = await fetch(`${url}/api/documents/${document}/upload`, {
-    method: "POST", headers: { "content-type": bin ? "application/octet-stream" : "application/json", origin: INTAKE_ORIGIN, "x-al-token": token },
+    method: "POST", headers: { "content-type": bin ? "application/octet-stream" : "application/json", origin: INTAKE_ORIGIN, "x-quayline-token": token },
     body: bin ? (input.bytes as any) : JSON.stringify({ text: input.text }),
   });
   const text = await r.text();
@@ -69,7 +69,7 @@ export async function intakeUpload(url: string, token: string, document: string,
 }
 
 export async function startFakeStack(o: { port?: number; now?: () => number; reader?: DocReaderApi } = {}): Promise<FakeStack> {
-  const home = mkdtempSync(join(tmpdir(), "al-mcp-fake-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-mcp-fake-"));
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   vault.addContact({ id: "contact:bob-kumar", label: "Bob Kumar", address: BOB_K });

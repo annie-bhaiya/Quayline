@@ -58,7 +58,7 @@ MCP agent path (`packages/mcp`, `POST /api/agent/intent`): an external agent's I
 
 ### V-014 / §2 "Approval UI: separate window / origin"; §1 "the model never authorises"
 
-**Window tokens.** The orchestrator makes two random 32-byte secrets at every start (approval window, chat window), writes them 0600 to `$AL_HOME/run/{approval,chat}.token`, removes them on exit, and never prints or returns them.
+**Window tokens.** The orchestrator makes two random 32-byte secrets at every start (approval window, chat window), writes them 0600 to `$QUAYLINE_HOME/run/{approval,chat}.token`, removes them on exit, and never prints or returns them.
 
 ### V-015 / §7 Mode B (standing permission, session key, onchain caveats); brief: "ongoing permission ... what gets signed must stay inside what the user allowed"
 
@@ -66,7 +66,7 @@ MCP agent path (`packages/mcp`, `POST /api/agent/intent`): an external agent's I
 
 ### V-016 / §11 "anvil fork: pinned block in tests, latest live"; Mode A against the real network
 
-**Live Sepolia mode** (`scripts/dev-stack.ts --live`, orchestrator `AL_LIVE=1`).
+**Live Sepolia mode** (`scripts/dev-stack.ts --live`, orchestrator `QUAYLINE_LIVE=1`).
 
 ### V-017 / §9 "remote model optional, off by default, then uses placeholders"; §2 step 2 planner (superseded for the UI by V-025: the agent page is removed)
 
@@ -94,15 +94,15 @@ Organizers: store only what is needed, preferably on the user's device, and expl
 
 ### V-024 / §9 "local model gets personal data; remote gets placeholders"; V-017/V-019 (superseded for the UI by V-025: the agent page is removed)
 
-**The local model in the agent host gets the same privacy layer as the remote ones.** `buildBackends` now wraps a model server on this device (`AL_AGENT_BASE_URL` on loopback) in `withPlaceholders` exactly like Claude and remote endpoints, and the extended privacy filter (Python sidecar) starts whenever any model backend is configured (not only a remote one).
+**The local model in the agent host gets the same privacy layer as the remote ones.** `buildBackends` now wraps a model server on this device (`QUAYLINE_AGENT_BASE_URL` on loopback) in `withPlaceholders` exactly like Claude and remote endpoints, and the extended privacy filter (Python sidecar) starts whenever any model backend is configured (not only a remote one).
 
 ### V-025 / §9 "remote model optional, off by default, then uses placeholders"; §2 step 2 planner; V-017/V-023/V-024 (agent page)
 
-**One chat window with a Local / Cloud planner; the agent page is removed.** Settings → "Model that reads your request": Local (default, Qwen on this machine) or Cloud (offered only when the stack was started with `AL_CLOUD_PROVIDER=claude` + `ANTHROPIC_API_KEY`, or `AL_CLOUD_PROVIDER=openai` + `AL_CLOUD_BASE_URL` + `AL_CLOUD_API_KEY` + `AL_CLOUD_MODEL`, e.g.
+**One chat window with a Local / Cloud planner; the agent page is removed.** Settings → "Model that reads your request": Local (default, Qwen on this machine) or Cloud (offered only when the stack was started with `QUAYLINE_CLOUD_PROVIDER=claude` + `ANTHROPIC_API_KEY`, or `QUAYLINE_CLOUD_PROVIDER=openai` + `QUAYLINE_CLOUD_BASE_URL` + `QUAYLINE_CLOUD_API_KEY` + `QUAYLINE_CLOUD_MODEL`, e.g.
 
 ### V-026 / §9 "remote model gets placeholders"; V-019 (the Python privacy layer); V-025
 
-**The Python privacy layer runs in front of the Cloud planner.** The bridge (`privacyBridge.ts`) moved unchanged from the removed agent host into the orchestrator; `privacyLayer.ts` reads `AL_PRIVACY_LAYER` (auto / required / off), `AL_PRIVACY_PYTHON`, `AL_PRIVACY_NER`, `AL_PRIVACY_TIMEOUT_MS` and starts `privacy_layer/sidecar.py` (same isolation as before: child process, JSON lines, no port, minimal environment, offline flags) only when a cloud model is configured.
+**The Python privacy layer runs in front of the Cloud planner.** The bridge (`privacyBridge.ts`) moved unchanged from the removed agent host into the orchestrator; `privacyLayer.ts` reads `QUAYLINE_PRIVACY_LAYER` (auto / required / off), `QUAYLINE_PRIVACY_PYTHON`, `QUAYLINE_PRIVACY_NER`, `QUAYLINE_PRIVACY_TIMEOUT_MS` and starts `privacy_layer/sidecar.py` (same isolation as before: child process, JSON lines, no port, minimal environment, offline flags) only when a cloud model is configured.
 
 ### V-027 / §9 "local model sees user text, contacts, memos"; §13 settings "personal data to the local model (on by default)"
 
@@ -142,7 +142,7 @@ follow-ups to V-029 / V-015 (budgets, pending proposals, scheduler, native ETH) 
 
 ### V-036 / §12 measurement; V-026 (the Python privacy layer)
 
-`HARNESS_PRIVACY=on` (`npm run harness:privacy`: Cloud mode + the privacy layer, `AL_PRIVACY_LAYER` default `required`) wires the Python layer into the pipeline as `main.ts` does; before, the harness never ran it.
+`HARNESS_PRIVACY=on` (`npm run harness:privacy`: Cloud mode + the privacy layer, `QUAYLINE_PRIVACY_LAYER` default `required`) wires the Python layer into the pipeline as `main.ts` does; before, the harness never ran it.
 
 ### V-037 / §10 quarantined reader; §9 "remote gets placeholders"; V-026
 
@@ -194,11 +194,11 @@ In masked turns (Cloud, or personal data off) the model never sees the figures, 
 
 ### V-049 / design §8 (user control), §9 (owner-signed policy); extends V-014, V-020
 
-The account the app pays from (and that owns the policy) was fixed at start (`AL_USER_ADDRESS`, else a generated demo key).
+The account the app pays from (and that owns the policy) was fixed at start (`QUAYLINE_USER_ADDRESS`, else a generated demo key).
 
 ### V-050 / §9 (Cloud planner, "remote gets placeholders"); extends V-025
 
-Before, a cloud planner existed only if the stack was started with `AL_CLOUD_PROVIDER`.
+Before, a cloud planner existed only if the stack was started with `QUAYLINE_CLOUD_PROVIDER`.
 
 ### V-051 / §7 Mode A ("the user's wallet signs"), §4 step 8; extends V-032
 
@@ -218,7 +218,7 @@ Found with MetaMask Mobile on live Sepolia (2026-11-24): every payment whose non
 
 ### V-055 / V-053 phone wallets; §9 "nothing leaves without need"
 
-The approval window offers "Other phone wallet (WalletConnect QR code)" (Trust, Rainbow, Zerion, OKX, Uniswap Wallet, Coinbase Wallet app, Ledger Live, ...) only when the launcher is given a WalletConnect project id (`AL_WC_PROJECT_ID`, 32 hex, from dashboard.reown.com; passed to the page as `VITE_AL_WC_PROJECT_ID`); without it the option does not exist.
+The approval window offers "Other phone wallet (WalletConnect QR code)" (Trust, Rainbow, Zerion, OKX, Uniswap Wallet, Coinbase Wallet app, Ledger Live, ...) only when the launcher is given a WalletConnect project id (`QUAYLINE_WC_PROJECT_ID`, 32 hex, from dashboard.reown.com; passed to the page as `VITE_QUAYLINE_WC_PROJECT_ID`); without it the option does not exist.
 
 ### V-056 / V-053 phone wallets
 

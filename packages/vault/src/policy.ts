@@ -2,8 +2,8 @@ import canonicalize from "canonicalize";
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { hashMessage, hexToBytes, type Hex } from "viem";
 import { publicKeyToAddress } from "viem/accounts";
-import type { Budget, Policy } from "@al/shared";
-import { BUDGET_CATEGORY_RE, BUDGET_MAX_DAYS, budgetCategory, budgetMembers, dayStart } from "@al/shared";
+import type { Budget, Policy } from "@quayline/shared";
+import { BUDGET_CATEGORY_RE, BUDGET_MAX_DAYS, budgetCategory, budgetMembers, dayStart } from "@quayline/shared";
 import { tokenListError } from "../../shared/src/tokens.ts";   // V-047
 
 export type PolicyDoc = Omit<Policy, "book">;

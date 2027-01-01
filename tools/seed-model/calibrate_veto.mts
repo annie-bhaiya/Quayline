@@ -1,6 +1,6 @@
 // How low can the model score a REAL seed that the 12-word rule catches without a valid checksum (typos, a 12+-word piece of a
 // 24-word seed)? The veto (secretFilter.ts SEED_MODEL_ORDINARY) must stay below that, or a real seed could be cleared.
-//   AL_SEED_MODEL=<file> npx tsx tools/seed-model/calibrate_veto.mts <repo> <val.jsonl>
+//   QUAYLINE_SEED_MODEL=<file> npx tsx tools/seed-model/calibrate_veto.mts <repo> <val.jsonl>
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 const repo = process.argv[2]!;

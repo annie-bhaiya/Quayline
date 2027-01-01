@@ -1,6 +1,6 @@
 // The reader never touches the network: not in this process, and not in the OCR engine's worker thread. Run for
-// AL_OCR_ENGINE=paddle (the default engine; fails clearly when its committed models are missing, skipped only on a
-// platform without an onnxruntime-node binary) and AL_OCR_ENGINE=tesseract, each selected explicitly.
+// QUAYLINE_OCR_ENGINE=paddle (the default engine; fails clearly when its committed models are missing, skipped only on a
+// platform without an onnxruntime-node binary) and QUAYLINE_OCR_ENGINE=tesseract, each selected explicitly.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import http from "node:http";
@@ -24,8 +24,8 @@ const PADDLE_SKIP = paddleSkipReason();
 for (const engine of ["paddle", "tesseract"] as const) describe.skipIf(engine === "paddle" && PADDLE_SKIP !== null)(`no network (${engine})`, () => {
   beforeAll(() => { if (engine === "paddle") requirePaddleModels(); });
   it("in-process: fetch/http/https/net stubbed to throw, a QR read and an OCR read still succeed", { timeout: 60_000 }, async () => {
-    const saved = process.env.AL_OCR_ENGINE;
-    process.env.AL_OCR_ENGINE = engine;
+    const saved = process.env.QUAYLINE_OCR_ENGINE;
+    process.env.QUAYLINE_OCR_ENGINE = engine;
     await shutdown(); // the OCR worker is created while the stubs are in place
     const calls: string[] = [];
     const boom = (name: string) => (..._a: unknown[]): never => { calls.push(name); throw new Error(`network: ${name}`); };
@@ -49,14 +49,14 @@ for (const engine of ["paddle", "tesseract"] as const) describe.skipIf(engine ==
       globalThis.fetch = realFetch;
       for (const s of spies) s.mockRestore();
       await shutdown();
-      if (saved === undefined) delete process.env.AL_OCR_ENGINE; else process.env.AL_OCR_ENGINE = saved;
+      if (saved === undefined) delete process.env.QUAYLINE_OCR_ENGINE; else process.env.QUAYLINE_OCR_ENGINE = saved;
     }
   });
 
   it("child process: a --require tripwire armed in EVERY thread sees no network use; a CDN control trips it", { timeout: 90_000 }, () => {
     // Plain node with native TypeScript stripping (no tsx: tsx itself opens a local IPC socket at startup).
     const r = spawnSync(process.execPath, ["--no-warnings", ...TS_ARGS, "--require", join(HERE, "netguard.cjs"), join(HERE, "offline-child.ts")], {
-      encoding: "utf8", timeout: 80_000, env: { ...process.env, AL_OCR_ENGINE: engine },
+      encoding: "utf8", timeout: 80_000, env: { ...process.env, QUAYLINE_OCR_ENGINE: engine },
     });
     const err = r.stderr;
     const reads = err.slice(err.indexOf("[child] reads-start"), err.indexOf("[child] reads-end"));

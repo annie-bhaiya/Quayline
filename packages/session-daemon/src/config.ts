@@ -28,7 +28,7 @@ export function tokenMeta(address: string): { symbol: string; address: Address; 
 export const DELEGATION_MANAGER = chainJson.delegation.DelegationManager as Address;
 export const TRANSFER_SELECTOR = chainJson.selectors.transfer as Hex;
 
-export function alHome(): string { return process.env.AL_HOME ?? join(homedir(), ".quayline"); }
+export function alHome(): string { return process.env.QUAYLINE_HOME ?? join(homedir(), ".quayline"); }
 export function sessionSockPath(home = alHome()): string { return join(home, "run", "session.sock"); }
 export function sessionKernelSockPath(home = alHome()): string { return join(home, "run", "session-kernel.sock"); }
 export function permissionsFile(home = alHome()): string { return join(home, "permissions.json"); }

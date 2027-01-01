@@ -9,7 +9,7 @@ export default defineConfig({
   cacheDir: fileURLToPath(new URL("../../../node_modules/.vite-ui-chat", import.meta.url)),
   optimizeDeps: { include: ["viem"] },
   // never framed by another site (the window token lives in this page), never leaks its URL in a Referer (DECISIONS V-014)
-  server: { host: "127.0.0.1", port: Number(process.env.AL_CHAT_PORT ?? 5173), strictPort: true, headers: WINDOW_HEADERS },
-  preview: { host: "127.0.0.1", port: Number(process.env.AL_CHAT_PORT ?? 5173), strictPort: true, headers: WINDOW_HEADERS },
+  server: { host: "127.0.0.1", port: Number(process.env.QUAYLINE_CHAT_PORT ?? 5173), strictPort: true, headers: WINDOW_HEADERS },
+  preview: { host: "127.0.0.1", port: Number(process.env.QUAYLINE_CHAT_PORT ?? 5173), strictPort: true, headers: WINDOW_HEADERS },
   build: { outDir: "dist", emptyOutDir: true, target: "es2022" },
 });

@@ -2,13 +2,13 @@ import type {
   ApprovalView, ApproveResponse, ChatAttachment, ChatResponse, ContactRow, PermissionRow, Policy, PolicyResponse, TorView, AuditLine, ScheduleRow, TokenInspect,
 } from "./types.ts";
 
-// Dev-only override when 5170 is taken: VITE_AL_ORCH_PORT (set by scripts/dev-stack.ts from AL_PORT). Loopback only either way.
-const orchPort = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_AL_ORCH_PORT ?? "").trim();
+// Dev-only override when 5170 is taken: VITE_QUAYLINE_ORCH_PORT (set by scripts/dev-stack.ts from QUAYLINE_PORT). Loopback only either way.
+const orchPort = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_QUAYLINE_ORCH_PORT ?? "").trim();
 export const ORCH = `http://127.0.0.1:${/^[1-9]\d{2,4}$/.test(orchPort) ? orchPort : "5170"}`;
 /** Header carrying this window's per-start secret (packages/orchestrator/src/windowAuth.ts, DECISIONS V-014). */
-export const TOKEN_HEADER = "x-al-token";
-// Dev-only override when 5174 is taken: VITE_AL_APPROVAL_PORT (set by scripts/dev-stack.ts from AL_APPROVAL_PORT).
-const approvalPort = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_AL_APPROVAL_PORT ?? "").trim();
+export const TOKEN_HEADER = "x-quayline-token";
+// Dev-only override when 5174 is taken: VITE_QUAYLINE_APPROVAL_PORT (set by scripts/dev-stack.ts from QUAYLINE_APPROVAL_PORT).
+const approvalPort = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_QUAYLINE_APPROVAL_PORT ?? "").trim();
 export const APPROVAL_ORIGIN = `http://127.0.0.1:${/^[1-9]\d{2,4}$/.test(approvalPort) ? approvalPort : "5174"}`;
 
 export class ApiError extends Error {

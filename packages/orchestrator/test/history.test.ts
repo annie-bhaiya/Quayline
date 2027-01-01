@@ -28,7 +28,7 @@ function rig(pages: Pages, o: { tor?: TorEgressApi; viaTor?: boolean } = {}) {
   vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE });
   if (o.viaTor) vault.setSetting(HISTORY_TOR_SETTING, "1");
   let clock = NOW;
-  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "al-hist-")), () => new Date(clock * 1000));
+  const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-hist-")), () => new Date(clock * 1000));
   const bs = fakeBlockscout(pages, ME);
   const h = new HistoryService({ vault, audit, account: () => ME, now: () => NOW, direct: bs.get, ...(o.tor ? { tor: o.tor } : {}) });
   return { vault, audit, h, bs, setClock: (t: number) => { clock = t; } };

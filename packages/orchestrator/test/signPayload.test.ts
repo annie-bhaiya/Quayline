@@ -26,7 +26,7 @@ describe("extractPayload: personal_sign / eth_sign carry the message as a string
 describe.skipIf(!existsSync(BIN))("the real kernel decodes what extractPayload produces (CC-SIG-014)", () => {
   let dir: string, proc: ChildProcess, kernel: KernelClient;
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), "al-sign-")); const sock = join(dir, "k.sock");
+    dir = mkdtempSync(join(tmpdir(), "quayline-sign-")); const sock = join(dir, "k.sock");
     proc = spawn(BIN, ["--socket", sock], { stdio: "ignore" });
     for (let i = 0; i < 100 && !existsSync(sock); i++) await new Promise((r) => setTimeout(r, 50));
     kernel = new KernelClient(sock);
@@ -58,7 +58,7 @@ describe("pasted eth_sendTransaction params (CC-EXP-019)", () => {
     expect("value" in (extractPayload(`{"to":"0x1c7d4b196cb0c7b01d743fbc6116a902379c7238","data":"${DATA}"}`, "explain_tx")!.payload as any)).toBe(false);
   });
   it.skipIf(!existsSync(BIN))("the real kernel explains it as a USDC transfer", async () => {
-    const sock = join(mkdtempSync(join(tmpdir(), "al-wc-")), "k.sock");
+    const sock = join(mkdtempSync(join(tmpdir(), "quayline-wc-")), "k.sock");
     const proc = spawn(BIN, ["--socket", sock], { stdio: "ignore" });
     try {
       for (let i = 0; i < 100 && !existsSync(sock); i++) await new Promise((r) => setTimeout(r, 50));

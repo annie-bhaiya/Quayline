@@ -24,7 +24,7 @@ interface Rig { p: Pipeline; vault: FakeVault; sim: FakeSim; chain: FakeChain; k
 
 const homes: string[] = [];
 function rig(): Rig {
-  const home = mkdtempSync(join(tmpdir(), "al-orch-")); homes.push(home);
+  const home = mkdtempSync(join(tmpdir(), "quayline-orch-")); homes.push(home);
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   const sim = new FakeSim(); const chain = new FakeChain(); const kernel = new FakeKernel();
   const audit = new AuditLogger(home, () => new Date(TS * 1000));
@@ -285,8 +285,8 @@ describe("HTTP origin enforcement", () => {
 
   const tok = (path: string) => (path.startsWith("/api/approvals") ? T.approval : T.chat);
   const post = (path: string, origin: string | null, body: unknown = {}) =>
-    fetch(base + path, { method: "POST", headers: { "content-type": "application/json", "x-al-token": tok(path), ...(origin ? { origin } : {}) }, body: JSON.stringify(body) });
-  const get = (path: string) => fetch(base + path, { headers: { "x-al-token": tok(path) } });
+    fetch(base + path, { method: "POST", headers: { "content-type": "application/json", "x-quayline-token": tok(path), ...(origin ? { origin } : {}) }, body: JSON.stringify(body) });
+  const get = (path: string) => fetch(base + path, { headers: { "x-quayline-token": tok(path) } });
 
   it("chat origin can never approve; missing/foreign origin refused; only :5174 approves", async () => {
     for (const o of ["http://127.0.0.1:5173", "http://localhost:5173", null, "http://evil.example"]) {
@@ -318,7 +318,7 @@ describe("HTTP origin enforcement", () => {
   });
 
   it("rejects non-JSON POSTs and bad Host", async () => {
-    const res = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "text/plain", origin: "http://127.0.0.1:5173", "x-al-token": T.chat }, body: "{}" });
+    const res = await fetch(base + "/api/chat", { method: "POST", headers: { "content-type": "text/plain", origin: "http://127.0.0.1:5173", "x-quayline-token": T.chat }, body: "{}" });
     expect(res.status).toBe(415);
     const status = await new Promise<number>((resolve, reject) => {
       const q = request(base + "/api/health", { headers: { host: "evil.example" } }, (res) => { res.resume(); resolve(res.statusCode!); });
@@ -347,7 +347,7 @@ describe("HTTP origin enforcement", () => {
     rg.vault.memosL = [];
     rg.vault.addMemo(null, "dinner"); rg.vault.addMemo(null, "rent");
     const del = (path: string, token: string | null = T.chat) =>
-      fetch(base + path, { method: "DELETE", headers: { origin: "http://127.0.0.1:5173", ...(token ? { "x-al-token": token } : {}) } });
+      fetch(base + path, { method: "DELETE", headers: { origin: "http://127.0.0.1:5173", ...(token ? { "x-quayline-token": token } : {}) } });
     expect((await fetch(base + "/api/memos")).status).toBe(401);   // no window token (V-014)
     expect((await del("/api/memos", null)).status).toBe(401);
     expect(rg.vault.memosL).toHaveLength(2);

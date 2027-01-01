@@ -1,5 +1,5 @@
 // The orchestrator's side of the Tor egress router (packages/simulator/src/egress.ts, DECISIONS V-043): open a "payment window"
-// (lease) before the payment steps that talk to the chain, close it after. Talks HTTP over the 0600 unix socket $AL_EGRESS_SOCK,
+// (lease) before the payment steps that talk to the chain, close it after. Talks HTTP over the 0600 unix socket $QUAYLINE_EGRESS_SOCK,
 // which scripts/dev-stack.ts creates. Without that socket (tests, a bare `main.ts`) there is no egress: Tor cannot be used.
 import http from "node:http";
 import type { EgressStatus } from "../../simulator/src/egress.ts";
@@ -19,10 +19,10 @@ export interface TorEgressApi {
 }
 
 /** When Tor is connected (V-043): "app" (default) = from the app's start while "Use Tor for payments" is on, so a payment does not
- *  wait for Tor to connect; "payment" = only while a payment is prepared, then stopped after AL_TOR_IDLE_S. Either way only the
+ *  wait for Tor to connect; "payment" = only while a payment is prepared, then stopped after QUAYLINE_TOR_IDLE_S. Either way only the
  *  requests of a payment go through Tor. */
 export function torConnectMode(env: Record<string, string | undefined> = process.env): "app" | "payment" {
-  return env.AL_TOR_CONNECT === "payment" ? "payment" : "app";
+  return env.QUAYLINE_TOR_CONNECT === "payment" ? "payment" : "app";
 }
 
 function call<T>(sock: string, method: "GET" | "POST", path: string, body?: unknown, timeoutMs = 30_000): Promise<T> {
@@ -45,7 +45,7 @@ function call<T>(sock: string, method: "GET" | "POST", path: string, body?: unkn
 
 export function torEgressClient(sock: string): TorEgressApi {
   // connecting Tor from cold can take a while (bootstrap limit 90 s + the IsTor check)
-  const leaseTimeout = (Number(process.env.AL_TOR_BOOTSTRAP_S ?? 90) + 45) * 1000;
+  const leaseTimeout = (Number(process.env.QUAYLINE_TOR_BOOTSTRAP_S ?? 90) + 45) * 1000;
   return {
     lease: (what, ttlMs) => call(sock, "POST", "/lease", { what, ttlMs }, leaseTimeout),
     release: async (id) => { await call(sock, "POST", "/release", { id }, 5_000); },
@@ -58,5 +58,5 @@ export function torEgressClient(sock: string): TorEgressApi {
 }
 
 export function torEgressFromEnv(env: Record<string, string | undefined> = process.env): TorEgressApi | undefined {
-  return env.AL_EGRESS_SOCK ? torEgressClient(env.AL_EGRESS_SOCK) : undefined;
+  return env.QUAYLINE_EGRESS_SOCK ? torEgressClient(env.QUAYLINE_EGRESS_SOCK) : undefined;
 }

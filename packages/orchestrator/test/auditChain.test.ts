@@ -11,7 +11,7 @@ const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
 const KEY = "4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318";
 
 function setup(key?: Uint8Array) {
-  const home = mkdtempSync(join(tmpdir(), "al-chain-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-chain-"));
   const clock = { now: T0 };
   const mk = () => new AuditLogger(home, () => new Date(clock.now), key ? { key } : {});
   const dir = join(home, "logs");
@@ -213,7 +213,7 @@ describe("audit hash chain", () => {
 
 // ------------------------------------------------------------------------------------------------ V-040 on today's main
 describe("audit chain with main's logger (V-040): invalid clock, scheduler / document fields, a real pipeline turn", () => {
-  const home = () => mkdtempSync(join(tmpdir(), "al-chain2-"));
+  const home = () => mkdtempSync(join(tmpdir(), "quayline-chain2-"));
   it("an invalid clock keeps the line IN the chain (newest dated file); with no dated file yet it goes to audit-invalid-clock.jsonl as before", () => {
     const h = home(); let now: Date = new Date(T0);
     const a = new AuditLogger(h, () => now, { key: Buffer.from(KEY, "hex") });

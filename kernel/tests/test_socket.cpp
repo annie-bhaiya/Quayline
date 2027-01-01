@@ -106,23 +106,23 @@ TEST(socket_round_trip_ping_check_malformed_and_sequential_clients) {
 
 TEST(socket_path_precedence_env_and_al_home) {
   std::string dir = tmpdir();
-  {  // AL_HOME default
+  {  // QUAYLINE_HOME default
     std::string expect = dir + "/home/run/kernel.sock";
-    Server s({}, {{"AL_HOME", dir + "/home"}, {"AL_KERNEL_SOCK", ""}}, expect);
+    Server s({}, {{"QUAYLINE_HOME", dir + "/home"}, {"QUAYLINE_KERNEL_SOCK", ""}}, expect);
     int fd = connect_to(expect);
     CHECK(fd >= 0);
     if (fd >= 0) { send_line(fd, R"({"id":1,"method":"ping"})"); CHECK(read_line(fd).find("\"version\"") != std::string::npos); close(fd); }
   }
-  {  // AL_KERNEL_SOCK beats AL_HOME
+  {  // QUAYLINE_KERNEL_SOCK beats QUAYLINE_HOME
     std::string e = dir + "/env.sock";
-    Server s({}, {{"AL_HOME", dir + "/home2"}, {"AL_KERNEL_SOCK", e}}, e);
+    Server s({}, {{"QUAYLINE_HOME", dir + "/home2"}, {"QUAYLINE_KERNEL_SOCK", e}}, e);
     int fd = connect_to(e);
     CHECK(fd >= 0);
     if (fd >= 0) close(fd);
   }
-  {  // --socket beats AL_KERNEL_SOCK
+  {  // --socket beats QUAYLINE_KERNEL_SOCK
     std::string a = dir + "/arg.sock", e = dir + "/env2.sock";
-    Server s({"--socket", a}, {{"AL_KERNEL_SOCK", e}}, a);
+    Server s({"--socket", a}, {{"QUAYLINE_KERNEL_SOCK", e}}, a);
     int fd = connect_to(a);
     CHECK(fd >= 0);
     if (fd >= 0) close(fd);

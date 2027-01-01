@@ -1,5 +1,5 @@
 // Log watcher for the wallet testing kit (run it through watch.sh). Read-only.
-// Follows $WALLET_TESTING_HOME/stack-{fork,live}.log and al-home-{fork,live}/logs/audit-*.jsonl from NOW on (old lines are skipped):
+// Follows $WALLET_TESTING_HOME/stack-{fork,live}.log and quayline-home-{fork,live}/logs/audit-*.jsonl from NOW on (old lines are skipped):
 //   - one line per audit entry; "ALERT" for the outcomes that need a look (mismatch, unverified spend, used nonce, held reservation, ...)
 //   - stack-log lines that look like errors
 //   - "STACK STOPPED" when the stack's process is gone, "stack running again" when it is back
@@ -12,7 +12,7 @@ import { homedir } from "node:os";
 const WT = process.env.WALLET_TESTING_HOME || join(homedir(), "wallet-testing");
 const ALERT_RULES = /SIGNED_MISMATCH|SPEND_UNVERIFIED|NONCE_USED|RESERVATION_RELEASED|APPROVAL_MISMATCH|STATE_CHANGED|GRANT_TERMS_MISMATCH|SCHEDULE_NOT_CREATED/;
 const LOG_BAD = /error|fail|unhandled|exception|refus|mismatch|ECONNREFUSED|timed? ?out/i;
-const LOG_IGNORE = /AL_KEYCHAIN=file/;
+const LOG_IGNORE = /QUAYLINE_KEYCHAIN=file/;
 const HEARTBEAT_MS = 10 * 60_000;
 const pos = new Map();
 const seen = new Set();   // audit lines already shown (a file can be rewritten when the stack stops or restarts)
@@ -21,7 +21,7 @@ function files() {
   const out = [];
   for (const m of ["fork", "live"]) {
     const log = join(WT, `stack-${m}.log`); if (existsSync(log)) out.push({ f: log, kind: "log", m });
-    const dir = join(WT, `al-home-${m}`, "logs");
+    const dir = join(WT, `quayline-home-${m}`, "logs");
     if (existsSync(dir)) for (const f of readdirSync(dir)) if (/^audit-.*\.jsonl$/.test(f)) out.push({ f: join(dir, f), kind: "audit", m });
   }
   return out;

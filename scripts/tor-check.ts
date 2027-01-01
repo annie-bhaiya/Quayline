@@ -2,7 +2,7 @@
 //   1. a request with no payment open (direct), 2. a payment window (Tor starts, is verified, requests go through it),
 //   3. the window closes and Tor stops after the idle grace, 4. a second payment reconnects from the warm cache.
 //   npx tsx scripts/tor-check.ts [--idle 8] [--rpc https://ethereum-sepolia-rpc.publicnode.com]
-// Uses $AL_TOR_HOME (default ~/.quayline) for Tor's binary and cache, installing Tor there if it is missing.
+// Uses $QUAYLINE_TOR_HOME (default ~/.quayline) for Tor's binary and cache, installing Tor there if it is missing.
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { startEgress } from "../packages/simulator/src/egress.ts";
@@ -10,7 +10,7 @@ import { startEgress } from "../packages/simulator/src/egress.ts";
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1]! : d; };
 const idleS = Number(arg("--idle", "8"));
 const upstream = arg("--rpc", process.env.SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com");
-const torHome = process.env.AL_TOR_HOME ?? join(homedir(), ".quayline");
+const torHome = process.env.QUAYLINE_TOR_HOME ?? join(homedir(), ".quayline");
 const t = () => new Date().toISOString().slice(11, 19);
 const say = (...a: unknown[]) => console.log(t(), ...a);
 

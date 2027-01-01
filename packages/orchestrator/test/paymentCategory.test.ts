@@ -19,7 +19,7 @@ function rig(planned: () => Intent) {
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   const chain = new FakeChain(); const clock = { t: TS };
   const p = new Pipeline({
-    kernel: new FakeKernel(), simulator: new FakeSim(), chain, vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-cat-")), () => new Date(clock.t * 1000)),
+    kernel: new FakeKernel(), simulator: new FakeSim(), chain, vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-cat-")), () => new Date(clock.t * 1000)),
     account: () => ME, chainId: 11155111, now: () => clock.t,
     planner: { async plan() { return planned(); } }, reader: { async read() { return []; } },
   });

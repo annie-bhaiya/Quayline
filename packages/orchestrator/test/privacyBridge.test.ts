@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 function fake(mode = "ok", o: Partial<SidecarOptions> & { ner?: "on" | "off" } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "al-sidecar-"));
+  const dir = mkdtempSync(join(tmpdir(), "quayline-sidecar-"));
   dirs.push(dir);
   const state = join(dir, "state.jsonl");
   const b = new SidecarBridge({ mode: "auto", python: process.execPath, interpreterArgs: [], script: FAKE, cwd: process.cwd(), args: ["--mode", mode, "--ner", o.ner ?? "on", "--state", state], timeoutMs: 1500, startTimeoutMs: 1500, ...o });
@@ -95,7 +95,7 @@ describe("SidecarBridge: start failures (never started -> `unavailable`)", () =>
     const none = new SidecarBridge({ mode: "auto", python: "/nonexistent/python3", script: FAKE, cwd: process.cwd(), startTimeoutMs: 1500 });
     bridges.push(none);
     await none.start();
-    expect(none.status()).toEqual({ state: "unavailable", reason: "no Python at /nonexistent/python3 (run scripts/privacy-setup.sh or set AL_PRIVACY_PYTHON)" });
+    expect(none.status()).toEqual({ state: "unavailable", reason: "no Python at /nonexistent/python3 (run scripts/privacy-setup.sh or set QUAYLINE_PRIVACY_PYTHON)" });
     expect(none.started()).toBe(false);
     await expect(none.scan("hi", [])).rejects.toBeInstanceOf(PrivacyFilterError);
 
@@ -211,8 +211,8 @@ describe("parseScan and the sidecar environment", () => {
     ];
     for (const b of bad) expect(parseScan(b, text), JSON.stringify(b)).toBeNull();
   });
-  it("the sidecar gets PATH / HOME / TMP and the offline flags: never AL_HOME or an API key", () => {
-    const env = sidecarEnv({ PATH: "/bin", HOME: "/h", AL_HOME: "/secret-home", ANTHROPIC_API_KEY: "sk-ant-x", HF_HUB_OFFLINE: "0", PYTHONPATH: "/evil" });
+  it("the sidecar gets PATH / HOME / TMP and the offline flags: never QUAYLINE_HOME or an API key", () => {
+    const env = sidecarEnv({ PATH: "/bin", HOME: "/h", QUAYLINE_HOME: "/secret-home", ANTHROPIC_API_KEY: "sk-ant-x", HF_HUB_OFFLINE: "0", PYTHONPATH: "/evil" });
     expect(env).toEqual({ PATH: "/bin", HOME: "/h", HF_HUB_OFFLINE: "1", TRANSFORMERS_OFFLINE: "1", HF_DATASETS_OFFLINE: "1", HF_HUB_DISABLE_TELEMETRY: "1", DO_NOT_TRACK: "1", TOKENIZERS_PARALLELISM: "false" });
   });
 });

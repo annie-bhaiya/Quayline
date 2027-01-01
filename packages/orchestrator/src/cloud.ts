@@ -4,8 +4,8 @@
 // AND picks "Cloud" in the chat window's settings.
 //
 // Providers (env, read once at startup; the key never goes into the vault, the UI, a log or an error):
-//   AL_CLOUD_PROVIDER=claude  ANTHROPIC_API_KEY  [AL_CLOUD_MODEL=claude-opus-5-5] [AL_CLOUD_EFFORT=low] [ANTHROPIC_BASE_URL]
-//   AL_CLOUD_PROVIDER=openai  AL_CLOUD_BASE_URL  AL_CLOUD_API_KEY  AL_CLOUD_MODEL      (any OpenAI-compatible API: Gemini,
+//   QUAYLINE_CLOUD_PROVIDER=claude  ANTHROPIC_API_KEY  [QUAYLINE_CLOUD_MODEL=claude-opus-5-5] [QUAYLINE_CLOUD_EFFORT=low] [ANTHROPIC_BASE_URL]
+//   QUAYLINE_CLOUD_PROVIDER=openai  QUAYLINE_CLOUD_BASE_URL  QUAYLINE_CLOUD_API_KEY  QUAYLINE_CLOUD_MODEL      (any OpenAI-compatible API: Gemini,
 //                             e.g. https://generativelanguage.googleapis.com/v1beta/openai, OpenRouter, ...)
 // Egress (fail closed, before anything is sent): the secret filter over every message and the prompt as a whole (same as LlmClient),
 // and no full 0x address in the live request (the Redactor replaces them all; the fixed few-shots hold only dummy addresses).
@@ -44,22 +44,22 @@ function httpsUrl(raw: string, name: string): URL {
 
 /** null = no cloud model configured (the chat window then offers Local only). Throws on a half-set or bad configuration. */
 export function cloudConfigFromEnv(env: NodeJS.ProcessEnv = process.env): CloudConfig | null {
-  const p = env.AL_CLOUD_PROVIDER?.trim();
+  const p = env.QUAYLINE_CLOUD_PROVIDER?.trim();
   if (!p) return null;
-  const effort = env.AL_CLOUD_EFFORT?.trim() || undefined;
+  const effort = env.QUAYLINE_CLOUD_EFFORT?.trim() || undefined;
   if (p === "claude") {
     const apiKey = env.ANTHROPIC_API_KEY?.trim();
-    if (!apiKey) throw new CloudConfigError("AL_CLOUD_PROVIDER=claude needs ANTHROPIC_API_KEY");
+    if (!apiKey) throw new CloudConfigError("QUAYLINE_CLOUD_PROVIDER=claude needs ANTHROPIC_API_KEY");
     const base = httpsUrl(env.ANTHROPIC_BASE_URL?.trim() || "https://api.anthropic.com", "ANTHROPIC_BASE_URL");
-    return { provider: "claude", model: env.AL_CLOUD_MODEL?.trim() || "claude-opus-5-5", apiKey, baseUrl: base.origin, ...(effort ? { effort } : {}), fallbacks: env.AL_CLOUD_FALLBACKS !== "off" };
+    return { provider: "claude", model: env.QUAYLINE_CLOUD_MODEL?.trim() || "claude-opus-5-5", apiKey, baseUrl: base.origin, ...(effort ? { effort } : {}), fallbacks: env.QUAYLINE_CLOUD_FALLBACKS !== "off" };
   }
   if (p === "openai") {
-    const apiKey = env.AL_CLOUD_API_KEY?.trim(), model = env.AL_CLOUD_MODEL?.trim(), base = env.AL_CLOUD_BASE_URL?.trim();
-    if (!base || !apiKey || !model) throw new CloudConfigError("AL_CLOUD_PROVIDER=openai needs AL_CLOUD_BASE_URL, AL_CLOUD_API_KEY and AL_CLOUD_MODEL");
-    const u = httpsUrl(base, "AL_CLOUD_BASE_URL");
+    const apiKey = env.QUAYLINE_CLOUD_API_KEY?.trim(), model = env.QUAYLINE_CLOUD_MODEL?.trim(), base = env.QUAYLINE_CLOUD_BASE_URL?.trim();
+    if (!base || !apiKey || !model) throw new CloudConfigError("QUAYLINE_CLOUD_PROVIDER=openai needs QUAYLINE_CLOUD_BASE_URL, QUAYLINE_CLOUD_API_KEY and QUAYLINE_CLOUD_MODEL");
+    const u = httpsUrl(base, "QUAYLINE_CLOUD_BASE_URL");
     return { provider: "openai", model, apiKey, baseUrl: u.origin + u.pathname.replace(/\/+$/, ""), fallbacks: false };
   }
-  throw new CloudConfigError(`AL_CLOUD_PROVIDER must be "claude" or "openai", not "${p}"`);
+  throw new CloudConfigError(`QUAYLINE_CLOUD_PROVIDER must be "claude" or "openai", not "${p}"`);
 }
 
 /** Structured-output schemas accept only part of JSON Schema: drop the keywords providers reject. The caller validates the
@@ -226,9 +226,9 @@ export function cloudConfigFromSetup(x: CloudSetup): CloudConfig {
   const provider = str(x.provider, "provider", 16), apiKey = str(x.apiKey, "API key", 400);
   if (!apiKey) throw new CloudConfigError("an API key is needed");
   const model = str(x.model, "model", 100), baseUrl = str(x.baseUrl, "base URL", 300), effort = str(x.effort, "effort", 16);
-  const env: Record<string, string | undefined> = { AL_CLOUD_PROVIDER: provider, AL_CLOUD_MODEL: model, AL_CLOUD_EFFORT: effort };
+  const env: Record<string, string | undefined> = { QUAYLINE_CLOUD_PROVIDER: provider, QUAYLINE_CLOUD_MODEL: model, QUAYLINE_CLOUD_EFFORT: effort };
   if (provider === "claude") { env.ANTHROPIC_API_KEY = apiKey; env.ANTHROPIC_BASE_URL = baseUrl; }
-  else { env.AL_CLOUD_API_KEY = apiKey; env.AL_CLOUD_BASE_URL = baseUrl; }
+  else { env.QUAYLINE_CLOUD_API_KEY = apiKey; env.QUAYLINE_CLOUD_BASE_URL = baseUrl; }
   const cfg = cloudConfigFromEnv(env as NodeJS.ProcessEnv);
   if (!cfg) throw new CloudConfigError("choose a provider");
   return cfg;

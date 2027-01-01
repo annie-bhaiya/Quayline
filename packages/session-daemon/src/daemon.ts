@@ -1,4 +1,4 @@
-// Session-key daemon (separate OS process, PDF §11). NDJSON over $AL_HOME/run/session.sock:
+// Session-key daemon (separate OS process, PDF §11). NDJSON over $QUAYLINE_HOME/run/session.sock:
 //   ping | status | createSessionKey | redeem { permission, amount, payee, policy?, spentToday? }  (see contracts/http-api.md)
 // Permissions: the orchestrator passes the full `permission` (StandingPermission, delegationJson = signed Delegation
 // JSON, read from the ENCRYPTED vault) inline in every `redeem`. The daemon keeps no plaintext permission file (PDF §9).

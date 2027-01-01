@@ -145,8 +145,8 @@ function ndjson(sock: string) {
 
 describe("session daemon (fake kernel)", () => {
   it("keeps the key off the socket, redeems when ALLOW, refuses before sending when kernel DENIES", async () => {
-    const home = mkdtempSync(join(tmpdir(), "al-sd-"));
-    process.env.AL_KEYCHAIN = "file";
+    const home = mkdtempSync(join(tmpdir(), "quayline-sd-"));
+    process.env.QUAYLINE_KEYCHAIN = "file";
     const keys = new FileStore(home);
     const kernel = fakeKernel;
     const d = new SessionDaemon({ home, rpcUrl: URL_, keys, kernel });
@@ -211,8 +211,8 @@ describe("session daemon (fake kernel)", () => {
   }, 180_000);
 
   it("V-015: its own onchain period check refuses before signing even when the kernel answered ALLOW", async () => {
-    const home = mkdtempSync(join(tmpdir(), "al-sd-"));
-    process.env.AL_KEYCHAIN = "file";
+    const home = mkdtempSync(join(tmpdir(), "quayline-sd-"));
+    process.env.QUAYLINE_KEYCHAIN = "file";
     let calls = 0;
     // a kernel that ALLOWs everything stands in for a wrong orchestrator policy / spentToday (or a kernel bug)
     const permissive: RedemptionChecker = { async checkRedemption(): Promise<Verdict> { calls++; return { kind: "ALLOW", rule: "OK", reason: "ok", approvalId: "0x00" as Hex, expiry: "0" }; } };
@@ -248,8 +248,8 @@ describe("session daemon (fake kernel)", () => {
   }, 180_000);
 
   it("revoked / not-yet-pinned grants are refused without touching the kernel", async () => {
-    const home = mkdtempSync(join(tmpdir(), "al-sd-"));
-    process.env.AL_KEYCHAIN = "file";
+    const home = mkdtempSync(join(tmpdir(), "quayline-sd-"));
+    process.env.QUAYLINE_KEYCHAIN = "file";
     const keys = new FileStore(home);
     let calls = 0;
     const d = new SessionDaemon({ home, rpcUrl: URL_, keys, kernel: { checkRedemption: async () => { calls++; throw new Error("unreachable"); } } });
@@ -273,7 +273,7 @@ describe("session daemon (fake kernel)", () => {
 
 describe("key storage", () => {
   it("OS keychain backend stores and returns only an address (skips if no keychain)", async () => {
-    process.env.AL_KEYCHAIN_SERVICE = "quayline-test-" + process.pid;
+    process.env.QUAYLINE_KEYCHAIN_SERVICE = "quayline-test-" + process.pid;
     const ks = new KeychainStore();
     try {
       const a = await ks.create();
@@ -281,15 +281,15 @@ describe("key storage", () => {
       expect((await ks.create())).toBe(a);
       expect((await ks.load())!).toMatch(/^0x[0-9a-f]{64}$/);
     } catch (e) { console.warn("keychain unavailable, skipped:", (e as Error).message); }
-    finally { await ks.delete(); delete process.env.AL_KEYCHAIN_SERVICE; }
+    finally { await ks.delete(); delete process.env.QUAYLINE_KEYCHAIN_SERVICE; }
   });
 });
 
 // Auto-runs once the kernel agent has produced kernel/build/policy-kernel.
 describe.skipIf(!kernelBinaryExists())("daemon with the real private policy-kernel", () => {
   it("ALLOWs an in-cap redemption and DENYs over-cap", async () => {
-    const home = mkdtempSync(join(tmpdir(), "al-sdk-"));
-    process.env.AL_KEYCHAIN = "file";
+    const home = mkdtempSync(join(tmpdir(), "quayline-sdk-"));
+    process.env.QUAYLINE_KEYCHAIN = "file";
     const kernel = new PrivateKernel({ home });
     const d = new SessionDaemon({ home, rpcUrl: URL_, keys: new FileStore(home), kernel });
     await kernel.start(); await d.start();
@@ -353,8 +353,8 @@ describe("native ETH standing permission: onchain enforcement (direct redeem, ke
 
 describe.skipIf(!kernelBinaryExists())("native ETH: daemon with the real private policy-kernel", () => {
   it("ALLOWs an in-cap ETH redemption (the payee receives it) and DENYs over-cap and a wrong payee before signing", async () => {
-    const home = mkdtempSync(join(tmpdir(), "al-sdk-"));
-    process.env.AL_KEYCHAIN = "file";
+    const home = mkdtempSync(join(tmpdir(), "quayline-sdk-"));
+    process.env.QUAYLINE_KEYCHAIN = "file";
     const kernel = new PrivateKernel({ home });
     const d = new SessionDaemon({ home, rpcUrl: URL_, keys: new FileStore(home), kernel });
     await kernel.start(); await d.start();

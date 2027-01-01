@@ -1,7 +1,7 @@
 // Tor client manager for payment traffic (DECISIONS V-043). Starts a user-level Tor only when a payment needs it, checks it really
-// is Tor, and stops it again. No root, no system service, no torrc of the user's: everything lives in $AL_HOME/tor.
+// is Tor, and stops it again. No root, no system service, no torrc of the user's: everything lives in $QUAYLINE_HOME/tor.
 //
-// Binary: $AL_TOR_BIN, else $AL_HOME/bin/tor/tor (the official Tor Expert Bundle, fetched by ensureTorBinary with a pinned sha256
+// Binary: $QUAYLINE_TOR_BIN, else $QUAYLINE_HOME/bin/tor/tor (the official Tor Expert Bundle, fetched by ensureTorBinary with a pinned sha256
 // from Tor's signed sums file), else `tor` on PATH (e.g. `brew install tor` / `apt install tor`).
 import { spawn, execFile, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -33,7 +33,7 @@ async function onPath(name: string): Promise<string | null> {
 
 /** The Tor binary this machine would use, or null when there is none yet. */
 export async function findTorBinary(home = alHome()): Promise<string | null> {
-  if (process.env.AL_TOR_BIN) return existsSync(process.env.AL_TOR_BIN) ? process.env.AL_TOR_BIN : null;
+  if (process.env.QUAYLINE_TOR_BIN) return existsSync(process.env.QUAYLINE_TOR_BIN) ? process.env.QUAYLINE_TOR_BIN : null;
   if (existsSync(bundledTorPath(home))) return bundledTorPath(home);
   return onPath("tor");
 }
@@ -65,13 +65,13 @@ export async function downloadTorBundle(file: string, fetchImpl: typeof fetch = 
   throw new Error(`could not download Tor: ${(lastErr as Error)?.message ?? "error"}`);
 }
 
-/** Make sure a Tor binary exists; download and verify the Expert Bundle into $AL_HOME/bin/tor if not. Returns its path. */
+/** Make sure a Tor binary exists; download and verify the Expert Bundle into $QUAYLINE_HOME/bin/tor if not. Returns its path. */
 export async function ensureTorBinary(home = alHome(), log: (l: string) => void = () => {}): Promise<string> {
   const have = await findTorBinary(home);
   if (have) { await torVersion(have); return have; }
-  if (process.env.AL_TOR_BIN) throw new Error(`AL_TOR_BIN=${process.env.AL_TOR_BIN} does not exist`);
+  if (process.env.QUAYLINE_TOR_BIN) throw new Error(`QUAYLINE_TOR_BIN=${process.env.QUAYLINE_TOR_BIN} does not exist`);
   const b = BUNDLES[`${platform()}-${arch()}`];
-  if (!b) throw new Error(`no Tor Expert Bundle pinned for ${platform()}-${arch()}: install tor yourself (it is then found on PATH) or set AL_TOR_BIN`);
+  if (!b) throw new Error(`no Tor Expert Bundle pinned for ${platform()}-${arch()}: install tor yourself (it is then found on PATH) or set QUAYLINE_TOR_BIN`);
   log(`downloading Tor ${TOR_BUNDLE_VERSION} (${b.file}) ...`);
   const buf = await downloadTorBundle(b.file, fetch, log);
   const got = createHash("sha256").update(buf).digest("hex");
@@ -102,7 +102,7 @@ export async function torVersion(bin: string): Promise<string> {
 export interface TorStartOptions {
   bin: string;
   dataDir: string;
-  /** How long to wait for "Bootstrapped 100%" (default $AL_TOR_BOOTSTRAP_S or 90 s). */
+  /** How long to wait for "Bootstrapped 100%" (default $QUAYLINE_TOR_BOOTSTRAP_S or 90 s). */
   bootstrapMs?: number;
   /** Default "direct". */
   transport?: TorTransport;
@@ -160,7 +160,7 @@ export async function startTor(o: TorStartOptions): Promise<RunningTor> {
   try {
     const port = await new Promise<number>((resolve, reject) => {
       let socksPort = 0;
-      const limit = o.bootstrapMs ?? Number(process.env.AL_TOR_BOOTSTRAP_S ?? 90) * 1000;
+      const limit = o.bootstrapMs ?? Number(process.env.QUAYLINE_TOR_BOOTSTRAP_S ?? 90) * 1000;
       const timer = setTimeout(() => reject(new Error(`Tor did not connect within ${Math.round(limit / 1000)} s (${lastBootstrap(out) ?? "no progress"}); the network may block Tor`)), limit);
       const onData = (d: Buffer) => {
         const s = d.toString();
@@ -188,21 +188,21 @@ export async function startTor(o: TorStartOptions): Promise<RunningTor> {
   } catch (e) { await stop(); throw e; }
 }
 
-/** Start Tor the way that works on this network. $AL_TOR_BRIDGE: "direct", "snowflake", or "auto" (default). Auto tries the way
- *  that worked last time first (remembered in the data directory), giving direct Tor `directMs` (default $AL_TOR_DIRECT_S or 25 s)
+/** Start Tor the way that works on this network. $QUAYLINE_TOR_BRIDGE: "direct", "snowflake", or "auto" (default). Auto tries the way
+ *  that worked last time first (remembered in the data directory), giving direct Tor `directMs` (default $QUAYLINE_TOR_DIRECT_S or 25 s)
  *  before falling back to the Snowflake bridge for the rest of the bootstrap limit. Measured on a campus network that throttles
  *  Tor: direct stuck at 69 % after 4 min, Snowflake 19 s cold and 10 s warm. */
 export async function startTorAuto(o: TorStartOptions & { directMs?: number }): Promise<RunningTor> {
-  const pref = (process.env.AL_TOR_BRIDGE ?? "auto").toLowerCase();
-  const limit = o.bootstrapMs ?? Number(process.env.AL_TOR_BOOTSTRAP_S ?? 90) * 1000;
+  const pref = (process.env.QUAYLINE_TOR_BRIDGE ?? "auto").toLowerCase();
+  const limit = o.bootstrapMs ?? Number(process.env.QUAYLINE_TOR_BOOTSTRAP_S ?? 90) * 1000;
   if (pref === "direct" || pref === "snowflake") return startTor({ ...o, transport: pref, bootstrapMs: limit });
   const hasSf = !!snowflakeConfig(o.bin);
   if (!hasSf) return startTor({ ...o, transport: "direct", bootstrapMs: limit });
-  const memo = join(o.dataDir, "al-transport");
+  const memo = join(o.dataDir, "quayline-transport");
   let last: TorTransport = "direct";
   try { if (readFileSync(memo, "utf8").trim() === "snowflake") last = "snowflake"; } catch { /* first start */ }
   const order: TorTransport[] = last === "snowflake" ? ["snowflake", "direct"] : ["direct", "snowflake"];
-  const firstMs = order[0] === "direct" ? (o.directMs ?? Number(process.env.AL_TOR_DIRECT_S ?? 25) * 1000) : Math.round(limit * 0.6);
+  const firstMs = order[0] === "direct" ? (o.directMs ?? Number(process.env.QUAYLINE_TOR_DIRECT_S ?? 25) * 1000) : Math.round(limit * 0.6);
   const t0 = Date.now();
   try {
     const t = await startTor({ ...o, transport: order[0], bootstrapMs: firstMs });

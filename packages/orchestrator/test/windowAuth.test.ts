@@ -39,7 +39,7 @@ describe("window token primitives", () => {
     expect(new Set([a.approval, a.chat, b.approval, b.chat]).size).toBe(4);
   });
   it("written 0600 under a 0700 run dir, read back, removed only if still ours; never written through a planted symlink", () => {
-    const home = mkdtempSync(join(tmpdir(), "al-tok-"));
+    const home = mkdtempSync(join(tmpdir(), "quayline-tok-"));
     const t = newWindowTokens();
     const p = windowTokenPaths(home);
     // a symlink planted where the token file goes must not redirect the write
@@ -74,7 +74,7 @@ describe("window token primitives", () => {
 
 // ------------------------------------------------------------------------------------------------ HTTP
 function rig() {
-  const home = mkdtempSync(join(tmpdir(), "al-win-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-win-"));
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   vault.addContact({ id: "contact:bob-kumar", label: "Bob Kumar", address: BOB_K });
@@ -278,11 +278,11 @@ describe("agent memos never reach the chat planner's context", () => {
 
 describe("the real entry point (main.ts)", () => {
   it("writes 0600 tokens, gates the API with them, never prints them, removes them on exit", async () => {
-    const home = mkdtempSync(join(tmpdir(), "al-main-"));
+    const home = mkdtempSync(join(tmpdir(), "quayline-main-"));
     const main = fileURLToPath(new URL("../src/main.ts", import.meta.url));
     const env = {
-      ...process.env, AL_HOME: home, AL_KEYCHAIN: "file", AL_PORT: "0", AL_ACCOUNT: ME, AL_FORK_URL: "http://127.0.0.1:9", AL_RPC_URL: "http://127.0.0.1:9",
-      AL_LLAMA_URL: "http://127.0.0.1:9", AL_OLLAMA_URL: "http://127.0.0.1:9", AL_KERNEL_SOCK: join(home, "none.sock"), AL_SESSION_SOCK: join(home, "none2.sock"),
+      ...process.env, QUAYLINE_HOME: home, QUAYLINE_KEYCHAIN: "file", QUAYLINE_PORT: "0", QUAYLINE_ACCOUNT: ME, QUAYLINE_FORK_URL: "http://127.0.0.1:9", QUAYLINE_RPC_URL: "http://127.0.0.1:9",
+      QUAYLINE_LLAMA_URL: "http://127.0.0.1:9", QUAYLINE_OLLAMA_URL: "http://127.0.0.1:9", QUAYLINE_KERNEL_SOCK: join(home, "none.sock"), QUAYLINE_SESSION_SOCK: join(home, "none2.sock"),
     };
     const child = spawn(process.execPath, ["--import", "tsx", main], { env, cwd: fileURLToPath(new URL("../../../", import.meta.url)), stdio: ["ignore", "pipe", "pipe"] });
     let output = "";

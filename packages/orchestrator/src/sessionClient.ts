@@ -1,10 +1,10 @@
-// Minimal NDJSON client for the session daemon socket ($AL_HOME/run/session.sock).
+// Minimal NDJSON client for the session daemon socket ($QUAYLINE_HOME/run/session.sock).
 import { createConnection } from "node:net";
 import { join } from "node:path";
 import { alHome } from "../../shared/src/index.ts";
 import type { Address } from "../../shared/src/index.ts";
 
-export function sessionSockPath(): string { return process.env.AL_SESSION_SOCK ?? join(alHome(), "run", "session.sock"); }
+export function sessionSockPath(): string { return process.env.QUAYLINE_SESSION_SOCK ?? join(alHome(), "run", "session.sock"); }
 
 export function sessionCall<T = any>(method: string, params: unknown = {}, path = sessionSockPath(), timeoutMs = 3000): Promise<T> {
   return new Promise((resolve, reject) => {

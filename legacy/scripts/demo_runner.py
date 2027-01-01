@@ -54,7 +54,7 @@ def run_demo():
     ))
 
     import tempfile
-    demo_state = Path(tempfile.mkdtemp(prefix="al-demo-"))
+    demo_state = Path(tempfile.mkdtemp(prefix="quayline-demo-"))
     # Demo uses its own ledger so repeated demos don't consume the user's real daily limit.
     cli = QuaylineCLI(network="anvil", ledger_path=str(demo_state / "ledger.json"))
     audit = AuditTrail()

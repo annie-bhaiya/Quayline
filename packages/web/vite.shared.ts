@@ -8,7 +8,7 @@ export const WINDOW_HEADERS = { "Content-Security-Policy": "frame-ancestors 'non
 
 export function app(name: "chat" | "approval" | "intake", port: number, headers: Record<string, string>, extra: Partial<UserConfig> = {}): UserConfig {
   return {
-    define: { __AL_DEMO__: false },
+    define: { __QUAYLINE_DEMO__: false },
     root: fileURLToPath(new URL(`./src/${name}`, import.meta.url)),
     // own dep-optimizer cache per app: a shared one lets one server's re-optimisation break the other's module hashes
     cacheDir: fileURLToPath(new URL(`../../node_modules/.vite-web-${name}`, import.meta.url)),

@@ -1,7 +1,7 @@
 // Verify the audit log hash chain (packages/orchestrator/src/audit.ts). Read-only; exits 1 on any problem.
 //   ./node_modules/.bin/tsx scripts/verify-audit.ts [dir] [--keyed]
-// dir defaults to $AL_HOME/logs. --keyed also checks every line's HMAC with the per-install key from the OS keychain
-// (service "quayline", account "audit-key"; with AL_KEYCHAIN=file, $AL_HOME/keys/audit-key).
+// dir defaults to $QUAYLINE_HOME/logs. --keyed also checks every line's HMAC with the per-install key from the OS keychain
+// (service "quayline", account "audit-key"; with QUAYLINE_KEYCHAIN=file, $QUAYLINE_HOME/keys/audit-key).
 // Without --keyed only the unkeyed chain is checked: that catches edits, deletions and reordering by anything that did not
 // recompute the chain, but a writer that rewrote every later line consistently passes. Keep the printed head somewhere else
 // (paper, another machine) to detect later truncation of the tail.

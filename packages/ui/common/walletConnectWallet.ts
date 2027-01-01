@@ -77,7 +77,7 @@ const defaultLoadSignClient: LoadSignClient = async (projectId) => {
     projectId,
     telemetryEnabled: false,
     logger: "error",
-    customStoragePrefix: "al-wc",
+    customStoragePrefix: "quayline-wc",
     metadata: { name: "Quayline approvals", description: "Approval window on this computer", url: globalThis.location?.origin ?? "http://127.0.0.1", icons: [] },
   });
   // Reown's origin check off: register() would load verify.walletconnect.org with this page's origin and each request's id
@@ -165,6 +165,6 @@ export function createWalletConnectWallet(projectId: string | undefined, opts: P
   const load = opts.loadSignClient ?? defaultLoadSignClient;
   return createMobileWallet(async (onUri) => signClientAdapter(await load(projectId.trim()), onUri), {
     ...(opts.expectedAccount ? { expectedAccount: opts.expectedAccount } : {}),
-    identity: { uuid: "al-walletconnect", name: WC_NAME, rdns: WC_RDNS, app: "the wallet app on your phone" },
+    identity: { uuid: "quayline-walletconnect", name: WC_NAME, rdns: WC_RDNS, app: "the wallet app on your phone" },
   });
 }

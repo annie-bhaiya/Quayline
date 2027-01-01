@@ -118,7 +118,7 @@ export async function renderAccount(root: HTMLElement, token: () => string | nul
   };
   function drawSwitch() {
     clear(switchBody);
-    if (!v.canSwitch) { switchBody.append(el("p", { class: "hint" }, "This start of the wallet service can't switch accounts. Restart it with AL_USER_ADDRESS set to your account.")); return; }
+    if (!v.canSwitch) { switchBody.append(el("p", { class: "hint" }, "This start of the wallet service can't switch accounts. Restart it with QUAYLINE_USER_ADDRESS set to your account.")); return; }
     if (v.pendingApprovals) {
       switchBody.append(el("div", { class: "note" }, el("strong", null, `${v.pendingApprovals} cheque${v.pendingApprovals > 1 ? "s are" : " is"} waiting in the approval window. `),
         "They were written for the current account. Sign or void them first, then come back."));

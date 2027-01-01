@@ -125,7 +125,7 @@ export async function renderSettings(root: HTMLElement, api: Api): Promise<void>
     return h("label", {}, cb, " ", label);
   };
 
-  // --- model: Local / Cloud (V-025). Cloud only exists if the stack was started with AL_CLOUD_PROVIDER.
+  // --- model: Local / Cloud (V-025). Cloud only exists if the stack was started with QUAYLINE_CLOUD_PROVIDER.
   const modelChoice = () => {
     const cloud = pr.cloud ?? null;
     const isCloud = (pr.settings.remote_model ?? "0") === "1" && !!cloud;
@@ -138,7 +138,7 @@ export async function renderSettings(root: HTMLElement, api: Api): Promise<void>
       });
       return h("label", { style: { display: "block" } }, r, " ", label);
     };
-    note.textContent = cloud ? "" : "Cloud is off: the stack was started without a cloud model (set AL_CLOUD_PROVIDER, see README).";
+    note.textContent = cloud ? "" : "Cloud is off: the stack was started without a cloud model (set QUAYLINE_CLOUD_PROVIDER, see README).";
     return h("div", {},
       h("div", {}, "Model that reads your request:"),
       radio("0", "Local (Qwen on this machine; nothing leaves this machine)", false),
@@ -201,7 +201,7 @@ export async function renderSettings(root: HTMLElement, api: Api): Promise<void>
           // sent through the user's wallet) in the separate approval window.
           const id = r.approval?.approvalId;
           if (!id) { status.textContent = "Revoke failed: the orchestrator returned no approval"; return; }
-          const w = window.open(`${APPROVAL_ORIGIN}/#${id}`, "al-approval", "popup,width=560,height=880");
+          const w = window.open(`${APPROVAL_ORIGIN}/#${id}`, "quayline-approval", "popup,width=560,height=880");
           status.textContent = w ? "Confirm the revoke in the approval window." : `Popup blocked: open ${APPROVAL_ORIGIN}/#${id} to confirm the revoke.`;
           await reload();
         } catch (e) { status.textContent = `Revoke failed: ${(e as Error).message}`; }

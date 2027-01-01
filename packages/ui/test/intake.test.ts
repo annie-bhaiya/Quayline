@@ -85,7 +85,7 @@ describe("approval window: combined confirmation (document-origin payments)", ()
 });
 
 describe("intake API client against the real orchestrator server", () => {
-  const home = mkdtempSync(join(tmpdir(), "al-ui-intake-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-ui-intake-"));
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   const sim = new FakeSim(), chain = new FakeChain(), kernel = new FakeKernel();
   const audit = new AuditLogger(home);

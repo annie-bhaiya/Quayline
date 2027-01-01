@@ -1,8 +1,8 @@
 import { parseFragment, pairWindow, WindowToken } from "../../../ui/common/pairing.ts";
 import { el } from "./dom.ts";
 
-declare const __AL_DEMO__: boolean;
-export const demo = typeof __AL_DEMO__ !== "undefined" && __AL_DEMO__;
+declare const __QUAYLINE_DEMO__: boolean;
+export const demo = typeof __QUAYLINE_DEMO__ !== "undefined" && __QUAYLINE_DEMO__;
 
 /** The fixture token stays in memory and is never shared with real wallet tabs. */
 export function pairAppWindow(): ReturnType<typeof pairWindow> {

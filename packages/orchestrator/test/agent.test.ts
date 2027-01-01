@@ -76,7 +76,7 @@ describe("resolveContactName: handles only, never picks between candidates", () 
 // ------------------------------------------------------------------------------------------------ pipeline path
 const homes: string[] = [];
 function rig(chatIntent?: Intent) {
-  const home = mkdtempSync(join(tmpdir(), "al-agent-")); homes.push(home);
+  const home = mkdtempSync(join(tmpdir(), "quayline-agent-")); homes.push(home);
   const vault = new FakeVault();
   for (const c of BOOK) vault.addContact(c);
   const sim = new FakeSim(); const chain = new FakeChain(); const kernel = new FakeKernel();

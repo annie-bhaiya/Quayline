@@ -1,4 +1,4 @@
-// Helios light-client manager (a16z/helios v0.12.0). Downloads the official release into $AL_HOME/bin,
+// Helios light-client manager (a16z/helios v0.12.0). Downloads the official release into $QUAYLINE_HOME/bin,
 // verifies it runs, and starts it for Sepolia. Helios verifies every execution response against
 // the beacon-chain consensus, so the upstream execution RPC is untrusted for reads.
 import { spawn, execFile, type ChildProcess } from "node:child_process";

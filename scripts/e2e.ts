@@ -1,6 +1,6 @@
 // End-to-end driver: starts the REAL stack (anvil Sepolia fork, kernel, session daemon, orchestrator, llama-server model)
 // and drives the HTTP API exactly like the browser: chat requests with Origin :5173, approvals with Origin :5174, each with its
-// window's token (DECISIONS V-014), which this TEST-ONLY driver reads from AL_HOME exactly like the stack launcher does.
+// window's token (DECISIONS V-014), which this TEST-ONLY driver reads from QUAYLINE_HOME exactly like the stack launcher does.
 // MetaMask is replaced by a stand-in EIP-1193 signer (viem local account on the fork). Nothing in the pipeline is faked.
 //   npx tsx scripts/e2e.ts           (llama-server must already be running on 127.0.0.1:8080)
 import { createServer } from "node:http";
@@ -20,8 +20,8 @@ import { DELEGATION_MANAGER, USDC } from "../packages/session-daemon/src/config.
 import { Vault } from "../packages/vault/src/index.ts";
 import { TOKEN_HEADER, readWindowTokens, requiredScope, type WindowTokens } from "../packages/orchestrator/src/windowAuth.ts";
 
-const CHAT = `http://127.0.0.1:${process.env.AL_CHAT_PORT ?? 5173}`;          // the same env as the stack (scripts/dev-stack.ts)
-const APPROVAL = `http://127.0.0.1:${process.env.AL_APPROVAL_PORT ?? 5174}`;
+const CHAT = `http://127.0.0.1:${process.env.QUAYLINE_CHAT_PORT ?? 5173}`;          // the same env as the stack (scripts/dev-stack.ts)
+const APPROVAL = `http://127.0.0.1:${process.env.QUAYLINE_APPROVAL_PORT ?? 5174}`;
 const PROXY_PORT = 18080;
 const ETH = 10n ** 18n;
 const U = (n: number) => BigInt(Math.round(n * 1e6));
@@ -50,7 +50,7 @@ async function scenario(id: string, title: string, f: () => Promise<void>) {
 
 // ----------------------------------------------------------------------------------------------------- environment
 let S: Stack;
-let T: WindowTokens;   // TEST-ONLY: the human's window secrets (read from AL_HOME after the stack starts)
+let T: WindowTokens;   // TEST-ONLY: the human's window secrets (read from QUAYLINE_HOME after the stack starts)
 let pub: any;
 let chainDef: ReturnType<typeof defineChain>;
 const llmBodies: string[] = [];
@@ -157,8 +157,8 @@ function startLlmProxy(): Promise<() => void> {
 async function main() {
   if (!existsSync(join(import.meta.dirname, "..", "kernel", "build", "policy-kernel"))) throw new Error("kernel not built: run `make build`");
   const closeProxy = await startLlmProxy();
-  process.env.AL_LLAMA_URL = `http://127.0.0.1:${PROXY_PORT}`; // orchestrator talks to the model through the logging proxy
-  S = await startStack({ extraEnv: { AL_LLAMA_URL: process.env.AL_LLAMA_URL } });
+  process.env.QUAYLINE_LLAMA_URL = `http://127.0.0.1:${PROXY_PORT}`; // orchestrator talks to the model through the logging proxy
+  S = await startStack({ extraEnv: { QUAYLINE_LLAMA_URL: process.env.QUAYLINE_LLAMA_URL } });
   T = readWindowTokens(S.home);
   chainDef = defineChain({ id: 11155111, name: "Sepolia fork", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [S.forkUrl] } } });
   pub = createPublicClient({ chain: chainDef, transport: http(S.forkUrl) });
@@ -446,7 +446,7 @@ async function main() {
           const t = readFileSync(p, "latin1"); if (/legal winner thank|sausage worth|worth useful/i.test(t)) hits.push(p);
         } } };
       scan(S.home);
-      check("no file under AL_HOME (logs, audit, run) contains the phrase", hits.length === 0, hits);
+      check("no file under QUAYLINE_HOME (logs, audit, run) contains the phrase", hits.length === 0, hits);
       const vaultHit = vault.memos(100).some((m) => /legal winner/i.test(m.text)) || vault.ledger(100).length < 0;
       check("vault memos do not contain it", !vaultHit);
       const hex = await chat(`use this private key 0x${"ab12".repeat(16)} to send Alice 1 ETH`, "i");

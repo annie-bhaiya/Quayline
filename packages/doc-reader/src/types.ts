@@ -1,4 +1,4 @@
-// Public interface of @al/doc-reader. Fixed: the orchestrator codes against exactly this.
+// Public interface of @quayline/doc-reader. Fixed: the orchestrator codes against exactly this.
 // Everything a ReadResult carries is UNTRUSTED (it came from an image or a pasted string).
 
 export type DocKind = "qr" | "image";

@@ -25,18 +25,18 @@ describe("orchestrator network mode (network.ts)", () => {
   it("default is fork mode: simulation and every read on the fork, exactly as before", () => {
     expect(isLive({})).toBe(false);
     expect(chainOptions({})).toEqual({ live: false, forkUrl: "http://127.0.0.1:8545", sim: { forkUrl: "http://127.0.0.1:8545" }, reads: { forkUrl: "http://127.0.0.1:8545" } });
-    expect(chainOptions({ AL_FORK_URL: "http://127.0.0.1:8645" }).reads).toEqual({ forkUrl: "http://127.0.0.1:8645" });
-    for (const v of ["0", "true", "yes", "", "live"]) expect(chainOptions({ AL_LIVE: v }).live).toBe(false);   // only AL_LIVE=1 (set by dev-stack --live)
+    expect(chainOptions({ QUAYLINE_FORK_URL: "http://127.0.0.1:8645" }).reads).toEqual({ forkUrl: "http://127.0.0.1:8645" });
+    for (const v of ["0", "true", "yes", "", "live"]) expect(chainOptions({ QUAYLINE_LIVE: v }).live).toBe(false);   // only QUAYLINE_LIVE=1 (set by dev-stack --live)
   });
 
-  it("AL_LIVE=1: reads never get the fork URL (so ChainReader cannot pick it); simulation follows the fork's upstream", () => {
-    const o = chainOptions({ AL_LIVE: "1", AL_FORK_URL: "http://127.0.0.1:8645", AL_FORK_UPSTREAM: "https://rpc.example/key" });
+  it("QUAYLINE_LIVE=1: reads never get the fork URL (so ChainReader cannot pick it); simulation follows the fork's upstream", () => {
+    const o = chainOptions({ QUAYLINE_LIVE: "1", QUAYLINE_FORK_URL: "http://127.0.0.1:8645", QUAYLINE_FORK_UPSTREAM: "https://rpc.example/key" });
     expect(o.live).toBe(true);
     expect(o.reads).toEqual({ live: { ...LIVE_READS } });
     expect("forkUrl" in o.reads).toBe(false);
     expect(o.sim).toEqual({ forkUrl: "http://127.0.0.1:8645", live: { upstreamUrl: "https://rpc.example/key" } });
-    expect(chainOptions({ AL_LIVE: "1", SEPOLIA_RPC_URL: "https://s.example" }).sim.live!.upstreamUrl).toBe("https://s.example");
-    expect(chainOptions({ AL_LIVE: "1" }).sim.live!.upstreamUrl).toBe(chainConfig.forkUrlDefault);
+    expect(chainOptions({ QUAYLINE_LIVE: "1", SEPOLIA_RPC_URL: "https://s.example" }).sim.live!.upstreamUrl).toBe("https://s.example");
+    expect(chainOptions({ QUAYLINE_LIVE: "1" }).sim.live!.upstreamUrl).toBe(chainConfig.forkUrlDefault);
     expect(LIVE_READS.chainId).toBe(11155111);
   });
 

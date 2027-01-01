@@ -1,5 +1,5 @@
 // OCR engine benchmark: every image goes through the full readDocument() path (QR, OCR, secret scan, extraction,
-// refusal rules) with AL_OCR_ENGINE set, one fresh child process per engine (so cold start and peak RSS are that
+// refusal rules) with QUAYLINE_OCR_ENGINE set, one fresh child process per engine (so cold start and peak RSS are that
 // engine's own).
 //   npx tsx packages/doc-reader/bench/ocr-bench.ts [--engines tesseract,paddle,vision] [--dir <folder>] [--filter <substr>]
 // Without --dir: the deterministic corpus of bench/corpus.ts (54 images with known truth) and a scored report.
@@ -34,7 +34,7 @@ function arg(name: string): string | undefined {
 // ------------------------------------------------------------------------------------------------ child
 
 async function child(engine: string): Promise<void> {
-  process.env.AL_OCR_ENGINE = engine;
+  process.env.QUAYLINE_OCR_ENGINE = engine;
   const { readDocument, ocrEngineStatus, shutdown } = await import("../src/index.ts");
   const { CFG } = await import("../test/fixtures/data.ts");
   const out: ChildOut = { engine };
@@ -225,7 +225,7 @@ function runChild(engine: string, corpusDir: string | null): Promise<ChildOut> {
   for (const f of ["--dir", "--filter"]) { const v = arg(f); if (v) args.push(f, f === "--dir" ? resolve(v) : v); }
   if (corpusDir) args.push("--corpus-dir", corpusDir);
   return new Promise((res) => {
-    const p = spawn(process.execPath, args, { env: { ...process.env, AL_OCR_ENGINE: engine }, stdio: ["ignore", "pipe", "inherit"] });
+    const p = spawn(process.execPath, args, { env: { ...process.env, QUAYLINE_OCR_ENGINE: engine }, stdio: ["ignore", "pipe", "inherit"] });
     let out = "";
     p.stdout.on("data", (d: Buffer) => { out += d.toString("utf8"); });
     p.on("close", (code) => {

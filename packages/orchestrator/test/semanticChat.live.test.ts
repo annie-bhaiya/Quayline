@@ -1,5 +1,5 @@
 // V-048, live model: the user's sentence and a conditional request through the REAL local model (llama-server :8080, fallback Ollama),
-// local and masked. Runs ONLY with AL_LIVE_LLM=1 (slow: CPU inference). Everything but the model is the test fakes.
+// local and masked. Runs ONLY with QUAYLINE_LIVE_LLM=1 (slow: CPU inference). Everything but the model is the test fakes.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +9,7 @@ import { LlmClient, LlmPlanner } from "../src/llm.ts";
 import { Pipeline } from "../src/pipeline.ts";
 import { ALICE, BOB_K, ME, USDC, FakeChain, FakeKernel, FakeSim, FakeVault } from "./fakes.ts";
 
-const live = process.env.AL_LIVE_LLM === "1";
+const live = process.env.QUAYLINE_LIVE_LLM === "1";
 const TS = 1_800_000_000;   // 2027-01-15
 function rig(o: { masked?: boolean } = {}) {
   const vault = new FakeVault();
@@ -18,7 +18,7 @@ function rig(o: { masked?: boolean } = {}) {
   if (o.masked) vault.setSetting("personal_data_to_local_model", "0");
   const llm = new LlmClient({ log: (l) => console.log(l) });
   const p = new Pipeline({
-    kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-semlive-")), () => new Date(TS * 1000)),
+    kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-semlive-")), () => new Date(TS * 1000)),
     account: () => ME, chainId: 11155111, now: () => TS, planner: new LlmPlanner(llm), reader: { async read() { return []; } },
   });
   return { p, vault };

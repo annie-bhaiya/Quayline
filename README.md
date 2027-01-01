@@ -29,8 +29,12 @@ Open [Assistant](http://127.0.0.1:5173), [Approval](http://127.0.0.1:5174) and [
 
 Use [the interface contracts](contracts/README.md) for integration work. See [privacy boundaries](PRIVACY_LAYER.md) before configuring a remote model. The native stack needs a Unix environment, a built kernel, a fork provider and a configured model. Inspect the Makefile and scripts/dev-stack.ts for the selected mode before launching. Keep the default demo isolated from real funds.
 
+## Local state and service pairing
+
+Use a fresh wallet profile. Quayline uses ~/.quayline by default, the quayline keychain service and the QUAYLINE_ environment prefix. The assistant, document and approval clients use x-quayline-token for paired HTTP requests. Launch the clients and coordinator from the same revision. Never reuse a browser token or import a previously signed policy from another deployment.
+
 ## Development
 
-Run `npm run typecheck` and `npm test` in a POSIX shell. The complete suite includes native, fork and OCR tests. For a local interface pass run `npm run build -w @al/web` and `npx vitest run packages/web/test`.
+Run `npm run typecheck` and `npm test` in a POSIX shell. The complete suite includes native, fork and OCR tests. For a local interface pass run `npm run build -w @quayline/web` and `npx vitest run packages/web/test`.
 
 The [research notebook](docs/research/README.md) lists proposed experiments. Historical test cases and fixture behavior do not establish readiness for real assets. Keep signing keys, recovery phrases, RPC credentials and run traces outside the repository.

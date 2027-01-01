@@ -22,8 +22,8 @@ function stop(code) {
 process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 
-launch("Fixture service", ["--import", "tsx", "packages/web/dev/mock.ts"], { PORT: "5170", AL_FIXTURE_DEMO: "1" });
+launch("Fixture service", ["--import", "tsx", "packages/web/dev/mock.ts"], { PORT: "5170", QUAYLINE_FIXTURE_DEMO: "1" });
 for (const surface of ["chat", "approval", "intake"]) {
   launch(surface, ["node_modules/vite/bin/vite.js", "--config", "packages/web/vite." + surface + ".config.ts", "--mode", "demo"],
-    { AL_PORT: "5170", AL_CHAT_PORT: "5173", AL_APPROVAL_PORT: "5174", AL_INTAKE_PORT: "5176", VITE_AL_ORCH_PORT: "5170", VITE_AL_APPROVAL_PORT: "5174" });
+    { QUAYLINE_PORT: "5170", QUAYLINE_CHAT_PORT: "5173", QUAYLINE_APPROVAL_PORT: "5174", QUAYLINE_INTAKE_PORT: "5176", VITE_QUAYLINE_ORCH_PORT: "5170", VITE_QUAYLINE_APPROVAL_PORT: "5174" });
 }

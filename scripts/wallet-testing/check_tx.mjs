@@ -2,9 +2,9 @@
 // check_tx: compare what the orchestrator PREPARED for an approval with what the wallet MINED.
 //   node check_tx.mjs <approvalId | txHash> [txHash]          (both are 0x + 64 hex; the script finds out which is which)
 // Settings come from $WALLET_TESTING_HOME/current.env (default $HOME/wallet-testing/current.env, written by start-fork.sh /
-// start-live.sh): AL_HOME, RPC, ORCH, APPROVAL_ORIGIN, SCAN_BLOCKS (how far back to look for a tx from the account when no hash is
+// start-live.sh): QUAYLINE_HOME, RPC, ORCH, APPROVAL_ORIGIN, SCAN_BLOCKS (how far back to look for a tx from the account when no hash is
 // known), MIN_BLOCK (fork: never scan below the fork's first block). Environment variables of the same name win.
-// Read-only: GET requests to the orchestrator (approval-window token read from $AL_HOME/run/approval.token, never printed), JSON-RPC reads,
+// Read-only: GET requests to the orchestrator (approval-window token read from $QUAYLINE_HOME/run/approval.token, never printed), JSON-RPC reads,
 // and the audit log files. Writes only $WALLET_TESTING_HOME/prepared.jsonl (a cache of prepared txs, so data survives a stack restart).
 import { readFileSync, existsSync, readdirSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,16 +14,16 @@ const WT = process.env.WALLET_TESTING_HOME || join(homedir(), "wallet-testing");
 const envFile = join(WT, "current.env");
 const fileEnv = existsSync(envFile) ? Object.fromEntries(readFileSync(envFile, "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])) : {};
 const E = (k, d) => process.env[k] ?? fileEnv[k] ?? d;
-const AL_HOME = E("AL_HOME"), RPC = E("RPC", "http://127.0.0.1:8545"), ORCH = E("ORCH", "http://127.0.0.1:5170"), APPROVAL_ORIGIN = E("APPROVAL_ORIGIN", "http://127.0.0.1:5174"), SCAN = Number(E("SCAN_BLOCKS", "300"));
+const QUAYLINE_HOME = E("QUAYLINE_HOME"), RPC = E("RPC", "http://127.0.0.1:8545"), ORCH = E("ORCH", "http://127.0.0.1:5170"), APPROVAL_ORIGIN = E("APPROVAL_ORIGIN", "http://127.0.0.1:5174"), SCAN = Number(E("SCAN_BLOCKS", "300"));
 const H32 = /^0x[0-9a-fA-F]{64}$/;
 const args = process.argv.slice(2).filter((a) => H32.test(a)).map((a) => a.toLowerCase());
-if (!AL_HOME || !args.length) { console.error("usage: check_tx.sh <approvalId | txHash> [txHash]   (start a stack first: start-fork.sh or start-live.sh)"); process.exit(2); }
+if (!QUAYLINE_HOME || !args.length) { console.error("usage: check_tx.sh <approvalId | txHash> [txHash]   (start a stack first: start-fork.sh or start-live.sh)"); process.exit(2); }
 
-const tokenPath = join(AL_HOME, "run", "approval.token");
+const tokenPath = join(QUAYLINE_HOME, "run", "approval.token");
 const token = existsSync(tokenPath) ? readFileSync(tokenPath, "utf8").trim() : null;
 async function api(path) {
   if (!token) return { status: 0, body: null };
-  const r = await fetch(ORCH + path, { headers: { "x-al-token": token, origin: APPROVAL_ORIGIN } }).catch(() => null);
+  const r = await fetch(ORCH + path, { headers: { "x-quayline-token": token, origin: APPROVAL_ORIGIN } }).catch(() => null);
   if (!r) return { status: 0, body: null };
   return { status: r.status, body: r.ok ? await r.json() : null };
 }
@@ -40,7 +40,7 @@ const gwei = (v) => (v === null || v === undefined ? "-" : `${(Number(BigInt(v))
 const low = (s) => (s ?? "").toLowerCase();
 
 function auditLines() {
-  const dir = join(AL_HOME, "logs");
+  const dir = join(QUAYLINE_HOME, "logs");
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => /^audit-.*\.jsonl$/.test(f)).sort().flatMap((f) => readFileSync(join(dir, f), "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean));
 }
@@ -52,7 +52,7 @@ function cache() {
 function remember(view) {
   if (!view?.tx) return;
   if (cache().some((c) => low(c.approvalId) === low(view.approvalId))) return;
-  appendFileSync(join(WT, "prepared.jsonl"), JSON.stringify({ approvalId: view.approvalId, from: view.decoded?.from, tx: view.tx, savedAt: new Date().toISOString(), alHome: AL_HOME }) + "\n", { mode: 0o600 });
+  appendFileSync(join(WT, "prepared.jsonl"), JSON.stringify({ approvalId: view.approvalId, from: view.decoded?.from, tx: view.tx, savedAt: new Date().toISOString(), alHome: QUAYLINE_HOME }) + "\n", { mode: 0o600 });
 }
 
 const audit = auditLines();
@@ -115,7 +115,7 @@ const row = (k, a, b, cmp = true) => {
 };
 console.log(`\napproval ${approvalId ?? "(not found)"}${view?.cached ? "  (prepared tx from prepared.jsonl cache)" : ""}`);
 console.log(`tx       ${txHash ?? "(none known)"}`);
-console.log(`rpc      ${RPC}  chainId ${chainId ? Number(BigInt(chainId)) : "?"}   AL_HOME ${AL_HOME}\n`);
+console.log(`rpc      ${RPC}  chainId ${chainId ? Number(BigInt(chainId)) : "?"}   QUAYLINE_HOME ${QUAYLINE_HOME}\n`);
 console.log(`  ${"".padEnd(22)} ${"PREPARED by our system".padEnd(46)} ${"MINED (wallet's tx)".padEnd(46)}`);
 row("from", low(prep ? view?.decoded?.from : null) || "-", low(minedTx?.from) || "-");
 row("to", low(prep?.to) || "-", low(minedTx?.to) || "-");

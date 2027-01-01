@@ -1,5 +1,5 @@
-// @al/doc-reader: a local, network-less reader. Image bytes (or a pasted payment-request string) in, typed
-// payment fields out. No language model; OCR is a local engine chosen by AL_OCR_ENGINE (src/ocr.ts; paddle by
+// @quayline/doc-reader: a local, network-less reader. Image bytes (or a pasted payment-request string) in, typed
+// payment fields out. No language model; OCR is a local engine chosen by QUAYLINE_OCR_ENGINE (src/ocr.ts; paddle by
 // default). Everything returned is UNTRUSTED; the reader is strict, deterministic, refuses by a fixed code rather
 // than guessing, and never returns or logs document text (its only output is one configuration line on stderr when
 // the selected OCR engine cannot run, or when the default falls back to tesseract).

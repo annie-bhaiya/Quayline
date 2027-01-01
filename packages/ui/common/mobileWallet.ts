@@ -81,7 +81,7 @@ export interface MobileWalletOptions {
   /** Which phone wallet this is (default: MetaMask Mobile). `app`: how messages name the app on the phone. */
   identity?: { uuid: string; name: string; rdns: string; app: string };
 }
-const MM_IDENTITY = { uuid: "al-metamask-mobile", name: MM_MOBILE_NAME, rdns: MM_MOBILE_RDNS, app: "the MetaMask app" };
+const MM_IDENTITY = { uuid: "quayline-metamask-mobile", name: MM_MOBILE_NAME, rdns: MM_MOBILE_RDNS, app: "the MetaMask app" };
 
 export function createMobileWallet(load: LoadMobileClient = defaultLoad, opts: MobileWalletOptions = {}): MobileWallet {
   const id = opts.identity ?? MM_IDENTITY;

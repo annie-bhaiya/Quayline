@@ -11,10 +11,10 @@ export const SESSION_KEY_ACCOUNT = "session-key";
 export const CLOUD_MODEL_ACCOUNT = "cloud_model";
 
 export function alHome(): string {
-  return process.env.AL_HOME ?? join(homedir(), ".quayline");
+  return process.env.QUAYLINE_HOME ?? join(homedir(), ".quayline");
 }
 
-const fileMode = () => process.env.AL_KEYCHAIN === "file";
+const fileMode = () => process.env.QUAYLINE_KEYCHAIN === "file";
 const keyFile = (account: string) => join(alHome(), "keys", account);
 let warned = false;
 
@@ -22,7 +22,7 @@ function warnFallback(): void {
   if (warned) return;
   warned = true;
   console.error(
-    "[quayline] WARNING: AL_KEYCHAIN=file is set. Secrets are stored in 0600 files under " +
+    "[quayline] WARNING: QUAYLINE_KEYCHAIN=file is set. Secrets are stored in 0600 files under " +
       `${join(alHome(), "keys")} INSTEAD OF the OS keychain. Development/test use only.`,
   );
 }
@@ -71,7 +71,7 @@ export function deleteSecret(account: string): void {
 function keychainError(e: unknown): Error {
   return new Error(
     `OS keychain unavailable (${(e as Error).message}). Install/start a Secret Service provider ` +
-      "(gnome-keyring/KWallet) or, for development only, set AL_KEYCHAIN=file.",
+      "(gnome-keyring/KWallet) or, for development only, set QUAYLINE_KEYCHAIN=file.",
   );
 }
 
@@ -84,7 +84,7 @@ export function getOrCreateVaultKey(): string {
   return k;
 }
 
-/** Probe the real OS keychain regardless of AL_KEYCHAIN. */
+/** Probe the real OS keychain regardless of QUAYLINE_KEYCHAIN. */
 export function probeRealKeychain(): { ok: boolean; error?: string } {
   try {
     const e = new Entry(SERVICE, "probe-" + randomBytes(4).toString("hex"));

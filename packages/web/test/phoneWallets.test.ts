@@ -38,7 +38,7 @@ describe("web approval window: phone wallets", () => {
     expect(pickerModel(knownWallets(), selectedWallet(), false, phoneLabel).warnings).toEqual([]);   // "MetaMask Mobile" is ours, not a fake MetaMask   // the only browser wallet stays the default; a phone only when picked
     const phone = knownWallets().find((w) => phoneLabel(w))!;
     selectWallet(phone.info.uuid);
-    expect(selectedWallet()?.info.rdns).toBe("al.metamask-mobile");
+    expect(selectedWallet()?.info.rdns).toBe("quayline.metamask-mobile");
     expect(getEthereum()).toBe(phone.provider);   // runApproval signs with the phone
   });
 

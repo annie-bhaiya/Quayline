@@ -1,4 +1,4 @@
-// Browser-side mirror of contracts/http-api.md (types only; no runtime import of @al/shared).
+// Browser-side mirror of contracts/http-api.md (types only; no runtime import of @quayline/shared).
 import type { Hex, Intent, Prov, Tx, Token, Verdict, VerdictKind, Policy, StandingPermission, AuditLine, Budget } from "../../shared/src/types.ts";
 export type { Hex, Intent, Prov, Tx, Token, Verdict, VerdictKind, Policy, StandingPermission, AuditLine, Budget };
 

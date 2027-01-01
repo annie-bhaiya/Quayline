@@ -34,7 +34,7 @@ const isoAt = (t: number) => new Date(t * 1000).toISOString();
 
 const homes: string[] = [];
 function rig(o: { chatIntent?: Intent } = {}) {
-  const home = mkdtempSync(join(tmpdir(), "al-agentperm-")); homes.push(home);
+  const home = mkdtempSync(join(tmpdir(), "quayline-agentperm-")); homes.push(home);
   const vault = new FakeVault();
   for (const c of [C("contact:alice", "Alice", ALICE), C("contact:bob-kumar", "Bob Kumar", BOB_K)]) vault.addContact(c);
   const clock = { now: T0, chain: null as number | null };
@@ -475,7 +475,7 @@ describe("HTTP: /api/agent/*, and the approval-window routes stay gated", () => 
     return { status: res.status, text, json: (() => { try { return JSON.parse(text); } catch { return null; } })() };
   };
   const enc = encodeURIComponent;
-  const APPROVAL = { origin: "http://127.0.0.1:5174", "x-al-token": T.approval };
+  const APPROVAL = { origin: "http://127.0.0.1:5174", "x-quayline-token": T.approval };
 
   it("propose WITH a schedule -> the human approves it in the approval window (acceptSchedule) -> granted -> list shows the schedule; minimal answers", async () => {
     const t = await call("POST", "/api/agent/intent", { intent: DAILY, schedule: DAILY_S, skill: "propose_permission" });
@@ -503,8 +503,8 @@ describe("HTTP: /api/agent/*, and the approval-window routes stay gated", () => 
     const perm = r.p.agentPermissions()[0]!.handle;
     const forged = { origin: "http://127.0.0.1:5174" };
     expect((await call("POST", `/api/permissions/${enc(perm)}/redeem`, { amount: "1" }, forged)).status).toBe(401);
-    expect((await call("POST", `/api/permissions/${enc(perm)}/redeem`, { amount: "1" }, { ...forged, "x-al-token": T.chat })).status).toBe(401);
-    expect((await call("POST", `/api/permissions/${enc(perm)}/redeem`, { amount: "1" }, { "x-al-token": T.approval })).status).toBe(403);
+    expect((await call("POST", `/api/permissions/${enc(perm)}/redeem`, { amount: "1" }, { ...forged, "x-quayline-token": T.chat })).status).toBe(401);
+    expect((await call("POST", `/api/permissions/${enc(perm)}/redeem`, { amount: "1" }, { "x-quayline-token": T.approval })).status).toBe(403);
     const t = await call("POST", "/api/agent/intent", { intent: G({ amount: "5" }), schedule: { amount: "5", every_days: 7 }, skill: "propose_permission" });
     const pend = t.json.approval.approvalId;
     expect((await call("POST", `/api/approvals/${pend}/approve`, { acceptSchedule: true }, forged)).status).toBe(401);
@@ -518,7 +518,7 @@ describe("HTTP: /api/agent/*, and the approval-window routes stay gated", () => 
     for (const x of texts) { expect(x).not.toContain(T.approval); expect(x).not.toContain(T.chat); expect(x).not.toMatch(RAW_ADDR); }
   });
   it("V-042: GET /api/budgets needs a window token; a contact in a budget cannot be deleted (that would loosen it unsigned)", async () => {
-    const CHAT = { origin: "http://127.0.0.1:5173", "x-al-token": T.chat };
+    const CHAT = { origin: "http://127.0.0.1:5173", "x-quayline-token": T.chat };
     const before = r.vault.pol.budgets;
     r.vault.pol = { ...r.vault.pol, budgets: [{ id: "groceries", category: "groceries", contacts: ["contact:alice"], token: USDC.address, amount: "5000000", periodDays: 30, label: "Groceries" }] };
     expect((await call("GET", "/api/budgets")).status).toBe(401);

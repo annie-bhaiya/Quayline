@@ -1,4 +1,4 @@
-// Runs ONLY with AL_LIVE_LLM=1 (slow: CPU inference). Primary llama-server :8080, fallback Ollama.
+// Runs ONLY with QUAYLINE_LIVE_LLM=1 (slow: CPU inference). Primary llama-server :8080, fallback Ollama.
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LlmClient, LlmPlanner } from "../src/llm.ts";
@@ -6,7 +6,7 @@ import { evaluateSlots } from "../src/slots.ts";
 import type { Intent } from "../../shared/src/index.ts";
 import type { PlannerContext } from "../src/types.ts";
 
-const live = process.env.AL_LIVE_LLM === "1";
+const live = process.env.QUAYLINE_LIVE_LLM === "1";
 const CONTACTS = [
   { id: "contact:alice", name: "Alice Chen", address: "0x1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d" as const },
   { id: "contact:bob-kumar", name: "Bob Kumar", address: "0x2222222222222222222222222222222222222222" as const },
@@ -47,8 +47,8 @@ describe.skipIf(!live)("live planner accuracy (real model)", () => {
     }
     const report = rows.join("\n") + `\nRUNTIME(S) THAT ANSWERED: ${[...runtimes].join(", ")}\nLIVE ACCURACY: ${ok}/${CASES.length}`;
     console.log(report);
-    if (process.env.AL_LIVE_REPORT) writeFileSync(process.env.AL_LIVE_REPORT, report + "\n");
+    if (process.env.QUAYLINE_LIVE_REPORT) writeFileSync(process.env.QUAYLINE_LIVE_REPORT, report + "\n");
     expect(ok).toBeGreaterThanOrEqual(6);
-    if (process.env.AL_LIVE_EXPECT_LLAMA === "1") expect([...runtimes]).toEqual(["llama-server"]);   // no silent Ollama fallback
+    if (process.env.QUAYLINE_LIVE_EXPECT_LLAMA === "1") expect([...runtimes]).toEqual(["llama-server"]);   // no silent Ollama fallback
   }, 900_000);
 });

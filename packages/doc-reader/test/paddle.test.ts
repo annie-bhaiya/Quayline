@@ -1,4 +1,4 @@
-// The "paddle" OCR engine (PP-OCRv5 on onnxruntime-node, the default engine) end to end, with AL_OCR_ENGINE=paddle.
+// The "paddle" OCR engine (PP-OCRv5 on onnxruntime-node, the default engine) end to end, with QUAYLINE_OCR_ENGINE=paddle.
 // The model files are committed, so a missing or altered one FAILS this suite with a clear message (paddleReady.ts);
 // it is skipped, with the reason printed, only on a platform for which onnxruntime-node ships no binary.
 import { createHash } from "node:crypto";
@@ -57,11 +57,11 @@ function onnxMetadata(b: Uint8Array): Map<string, string> {
 }
 
 describe.skipIf(SKIP !== null)("paddle engine", () => {
-  const saved = process.env.AL_OCR_ENGINE;
-  beforeAll(async () => { requirePaddleModels(); await shutdown(); process.env.AL_OCR_ENGINE = "paddle"; });
+  const saved = process.env.QUAYLINE_OCR_ENGINE;
+  beforeAll(async () => { requirePaddleModels(); await shutdown(); process.env.QUAYLINE_OCR_ENGINE = "paddle"; });
   afterAll(async () => {
     await shutdown();
-    if (saved === undefined) delete process.env.AL_OCR_ENGINE; else process.env.AL_OCR_ENGINE = saved;
+    if (saved === undefined) delete process.env.QUAYLINE_OCR_ENGINE; else process.env.QUAYLINE_OCR_ENGINE = saved;
   });
 
   it("model files: hashes match models.json, and the dictionary equals the recogniser's embedded character list", () => {

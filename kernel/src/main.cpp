@@ -22,9 +22,9 @@ void on_sig(int) { g_stop = 1; }
 constexpr size_t kMaxLine = 8u << 20;
 
 std::string default_path() {
-  if (const char* s = getenv("AL_KERNEL_SOCK")) if (*s) return s;
+  if (const char* s = getenv("QUAYLINE_KERNEL_SOCK")) if (*s) return s;
   std::string home;
-  if (const char* h = getenv("AL_HOME")) if (*h) home = h;
+  if (const char* h = getenv("QUAYLINE_HOME")) if (*h) home = h;
   if (home.empty()) {
     const char* u = getenv("HOME");
     home = std::string(u ? u : ".") + "/.quayline";
@@ -61,7 +61,7 @@ bool write_all(int fd, const std::string& s) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  // precedence: --socket <path> > positional argv[1] > $AL_KERNEL_SOCK > $AL_HOME/run/kernel.sock
+  // precedence: --socket <path> > positional argv[1] > $QUAYLINE_KERNEL_SOCK > $QUAYLINE_HOME/run/kernel.sock
   std::string path;
   for (int i = 1; i < argc; ++i) {
     std::string a = argv[i];

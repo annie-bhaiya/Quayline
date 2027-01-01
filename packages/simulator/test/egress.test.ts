@@ -162,7 +162,7 @@ describe("egress router (V-043)", () => {
     } finally { await e.close(); dead.close(); }
   });
 
-  it("kept connected (AL_TOR_CONNECT=app): Tor starts with no payment, other requests stay direct, no idle stop, reconnects if Tor dies", async () => {
+  it("kept connected (QUAYLINE_TOR_CONNECT=app): Tor starts with no payment, other requests stay direct, no idle stop, reconnects if Tor dies", async () => {
     const s = await mockSocks(); const n = { starts: 0, stops: 0 };
     let dieNow: (() => void) | undefined;
     const start = async (): Promise<RunningTor> => {

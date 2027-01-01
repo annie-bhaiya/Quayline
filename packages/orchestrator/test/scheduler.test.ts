@@ -24,7 +24,7 @@ const PERM: StandingPermission = {
 
 const homes: string[] = [];
 function rig(o: { budgets?: Budget[]; perm?: Partial<StandingPermission> } = {}) {
-  const home = mkdtempSync(join(tmpdir(), "al-sched-")); homes.push(home);
+  const home = mkdtempSync(join(tmpdir(), "quayline-sched-")); homes.push(home);
   const vault = new FakeVault();
   vault.addContact({ label: "Alice", address: ALICE });
   vault.pol = { ...vault.pol, ...(o.budgets ? { budgets: o.budgets } : {}), dailyCap: { ...vault.pol.dailyCap, [USDC.address]: U(100000) } };
@@ -239,25 +239,25 @@ describe("HTTP: only the approval window can create or delete a schedule; the ag
     const res = await fetch((await up()) + path, { method, headers: { ...(body !== undefined ? { "content-type": "application/json" } : {}), ...headers }, body: body !== undefined ? JSON.stringify(body) : undefined });
     const text = await res.text(); return { status: res.status, json: (() => { try { return JSON.parse(text); } catch { return null; } })() };
   };
-  const APPROVAL = { origin: "http://127.0.0.1:5174", "x-al-token": T.approval };
+  const APPROVAL = { origin: "http://127.0.0.1:5174", "x-quayline-token": T.approval };
   const body = { permission: PERM.id, amount: "1", everyDays: 1 };
 
   it("create: needs the approval window's Origin AND its token", async () => {
     expect((await call("POST", "/api/schedules", body)).status).toBe(403);                                                          // no Origin
-    expect((await call("POST", "/api/schedules", body, { origin: "http://127.0.0.1:5173", "x-al-token": T.chat })).status).toBe(403);  // chat window
-    expect((await call("POST", "/api/schedules", body, { origin: "http://127.0.0.1:5174", "x-al-token": T.chat })).status).toBe(401);  // forged Origin, wrong token
-    expect((await call("POST", "/api/schedules", body, { "x-al-token": T.approval })).status).toBe(403);                              // token without the Origin
+    expect((await call("POST", "/api/schedules", body, { origin: "http://127.0.0.1:5173", "x-quayline-token": T.chat })).status).toBe(403);  // chat window
+    expect((await call("POST", "/api/schedules", body, { origin: "http://127.0.0.1:5174", "x-quayline-token": T.chat })).status).toBe(401);  // forged Origin, wrong token
+    expect((await call("POST", "/api/schedules", body, { "x-quayline-token": T.approval })).status).toBe(403);                              // token without the Origin
     expect(r.vault.schedules()).toHaveLength(0);
   });
   it("create from the approval window; bad terms are a 400 with the reason; list works from the chat window; delete is approval-only", async () => {
     expect((await call("POST", "/api/schedules", { ...body, amount: "5" }, APPROVAL))).toMatchObject({ status: 400 });             // 7 x 5 > 10
     const ok = await call("POST", "/api/schedules", body, APPROVAL);
     expect(ok).toMatchObject({ status: 200, json: { ok: true } });
-    const list = await call("GET", "/api/schedules", undefined, { origin: "http://127.0.0.1:5173", "x-al-token": T.chat });
+    const list = await call("GET", "/api/schedules", undefined, { origin: "http://127.0.0.1:5173", "x-quayline-token": T.chat });
     expect(list.status).toBe(200); expect(list.json).toMatchObject([{ permission: PERM.id, amount: "1", everySeconds: DAY }]);
     expect(JSON.stringify(list.json)).not.toMatch(/0x[0-9a-fA-F]{40}/);
     const id = encodeURIComponent(ok.json.id);
-    expect((await call("POST", `/api/schedules/${id}/delete`, {}, { origin: "http://127.0.0.1:5173", "x-al-token": T.chat })).status).toBe(403);
+    expect((await call("POST", `/api/schedules/${id}/delete`, {}, { origin: "http://127.0.0.1:5173", "x-quayline-token": T.chat })).status).toBe(403);
     expect((await call("POST", `/api/schedules/${id}/delete`, {}, APPROVAL)).status).toBe(200);
     expect(r.vault.schedules()).toHaveLength(0);
   });

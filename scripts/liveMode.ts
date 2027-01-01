@@ -14,10 +14,10 @@ export function parseLauncherArgs(argv: readonly string[]): LauncherArgs {
 export function liveUserAddress(value: string | undefined): Address {
   const v = (value ?? "").trim();
   if (!v) {
-    throw new Error("live mode needs AL_USER_ADDRESS=<your MetaMask Sepolia account>. Nothing is generated, funded or signed on live "
+    throw new Error("live mode needs QUAYLINE_USER_ADDRESS=<your MetaMask Sepolia account>. Nothing is generated, funded or signed on live "
       + "Sepolia (no dev key exists in this mode); the stack only proposes, simulates and checks what YOUR wallet signs. Refusing to start.");
   }
-  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) throw new Error(`AL_USER_ADDRESS must be a 0x-prefixed 20-byte address (got ${JSON.stringify(v.slice(0, 50))}). Refusing to start.`);
+  if (!/^0x[0-9a-fA-F]{40}$/.test(v)) throw new Error(`QUAYLINE_USER_ADDRESS must be a 0x-prefixed 20-byte address (got ${JSON.stringify(v.slice(0, 50))}). Refusing to start.`);
   return v.toLowerCase() as Address;
 }
 
@@ -31,5 +31,5 @@ export function replayRefusal(o: { devSign: boolean; live: boolean; target: "fak
   return null;
 }
 
-/** AL_LIVE=1 in this process's env (the orchestrator's live switch; a shell that exported it is treated as live). */
-export const liveFromEnv = (env: Record<string, string | undefined> = process.env): boolean => env.AL_LIVE === "1";
+/** QUAYLINE_LIVE=1 in this process's env (the orchestrator's live switch; a shell that exported it is treated as live). */
+export const liveFromEnv = (env: Record<string, string | undefined> = process.env): boolean => env.QUAYLINE_LIVE === "1";

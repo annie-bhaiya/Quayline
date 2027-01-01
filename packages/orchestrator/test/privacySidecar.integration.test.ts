@@ -73,7 +73,7 @@ describe.skipIf(!HAVE_VENV)(`the real privacy sidecar${HAVE_VENV ? "" : ` (skipp
     const cloud: JsonChat = { async chatJson(m) { seen.push(m); const live = m.at(-1)!.content; return I({ to: /- id=(contact:c\d+)/.exec(live)?.[1] ?? null, amount: /send (\[AMT_\d+\])/.exec(live)?.[1] ?? null, token: "USDC" }); } };
     const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE }); vault.setSetting("remote_model", "1");
     const p = new Pipeline({
-      kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-ps-"))),
+      kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-ps-"))),
       account: () => ME, chainId: 11155111, planner: new LlmPlanner({ async chatJson() { throw new Error("no local model in Cloud mode"); } }, cloud),
       reader: { async read() { return []; } }, privacy: withModel,
     });

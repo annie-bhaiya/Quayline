@@ -28,8 +28,8 @@ window.addEventListener("hashchange", () => {   // the chat re-targets this pop-
   void refresh();
 });
 
-// V-055: other phone wallets over WalletConnect only with a project id (the launcher passes AL_WC_PROJECT_ID as VITE_AL_WC_PROJECT_ID)
-const wcProjectId = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_AL_WC_PROJECT_ID ?? "").trim() || undefined;
+// V-055: other phone wallets over WalletConnect only with a project id (the launcher passes QUAYLINE_WC_PROJECT_ID as VITE_QUAYLINE_WC_PROJECT_ID)
+const wcProjectId = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_QUAYLINE_WC_PROJECT_ID ?? "").trim() || undefined;
 void mountWalletPicker(walletEl, { mobile: true, ...(wcProjectId ? { walletConnectProjectId: wcProjectId } : {}), expectedAccount: async () => (await api.policy()).owner });   // EIP-6963: every installed wallet announces; the user picks which one signs (or MetaMask Mobile by QR code, V-053)
 
 const cards = new Map<string, { root: HTMLElement; view: ApprovalView; tick: () => void; walletChanged: () => void }>();

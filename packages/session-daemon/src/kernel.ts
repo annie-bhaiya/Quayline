@@ -1,5 +1,5 @@
 // The daemon's private policy-kernel instance ("links same kernel lib", PDF §11): a second `policy-kernel`
-// process on $AL_HOME/run/session-kernel.sock, so a compromised orchestrator/main kernel cannot skip this check.
+// process on $QUAYLINE_HOME/run/session-kernel.sock, so a compromised orchestrator/main kernel cannot skip this check.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
@@ -15,7 +15,7 @@ export const KERNEL_BINARY = fileURLToPath(new URL("../../../kernel/build/policy
 export const kernelBinaryExists = (p = KERNEL_BINARY) => existsSync(p);
 
 /** Spawns `policy-kernel`. Convention (documented in README / CONTRACT_ISSUES.md): socket path is passed via
- *  `--socket <path>` and env AL_KERNEL_SOCK; AL_HOME is passed through. */
+ *  `--socket <path>` and env QUAYLINE_KERNEL_SOCK; QUAYLINE_HOME is passed through. */
 export class PrivateKernel implements RedemptionChecker {
   private proc?: ChildProcess;
   private client?: KernelClient;
@@ -29,7 +29,7 @@ export class PrivateKernel implements RedemptionChecker {
     mkdirSync(dirname(sock), { recursive: true, mode: 0o700 });
     rmSync(sock, { force: true });
     this.proc = spawn(bin, ["--socket", sock], {
-      env: { ...process.env, AL_HOME: home, AL_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"],
+      env: { ...process.env, QUAYLINE_HOME: home, QUAYLINE_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"],
     });
     this.proc.once("exit", () => { this.proc = undefined; });
     for (let i = 0; i < 100; i++) {

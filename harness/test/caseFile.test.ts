@@ -8,7 +8,7 @@ import { ALL_CASES } from "../corpus.ts";
 import { ADDR } from "../env.ts";
 
 const one = (c: Record<string, unknown>, owner = "TT") => {
-  const d = mkdtempSync(join(tmpdir(), "al-cases-"));
+  const d = mkdtempSync(join(tmpdir(), "quayline-cases-"));
   writeFileSync(join(d, "t.json"), JSON.stringify({ owner, cases: [c] }));
   return loadCaseFiles(d, ALL_CASES.map((x) => x.id));
 };

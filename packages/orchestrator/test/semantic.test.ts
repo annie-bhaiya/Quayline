@@ -67,7 +67,7 @@ describe("verify: the checker for a claim made by the agent or the user", () => 
 function stack() {
   const vault = new FakeVault();
   vault.addContact({ label: "Bob", address: ALICE });
-  const home = mkdtempSync(join(tmpdir(), "al-sem-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-sem-"));
   const now = TS;
   const p = new Pipeline({
     kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(home, () => new Date(now * 1000)),

@@ -24,7 +24,7 @@ function stack(budgets: Budget[] = [GROC], planned?: Intent, suggest?: (note: st
   vault.pol = { ...vault.pol, budgets, dailyCap: { ...vault.pol.dailyCap, [USDC.address]: U(100000) } };
   const kernel = new FakeKernel();
   const p = new Pipeline({
-    kernel, simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "al-cat-")), () => new Date(TS * 1000)),
+    kernel, simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-cat-")), () => new Date(TS * 1000)),
     account: () => ME, chainId: 11155111, now: () => clock.now,
     planner: { async plan() { if (planned) return planned; throw new Error("no planner"); }, ...(suggest ? { suggestCategory: suggest } : {}) }, reader: { async read() { return []; } },
   });

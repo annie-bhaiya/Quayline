@@ -34,9 +34,9 @@ export const METAMASK_RDNS: readonly string[] = ["io.metamask", "io.metamask.fla
 export const isMetaMaskRdns = (rdns: string | null | undefined): boolean => !!rdns && METAMASK_RDNS.includes(rdns);
 /** The id of MetaMask Mobile by QR code (mobileWallet.ts, V-053). Ours, not an announced one: an extension that announces it is ignored,
  *  so nothing installed in the browser can pose as the phone. */
-export const MM_MOBILE_RDNS = "al.metamask-mobile";
+export const MM_MOBILE_RDNS = "quayline.metamask-mobile";
 /** Phone wallets over WalletConnect (walletConnectWallet.ts, V-055). Ours too, for the same reason. */
-export const WC_RDNS = "al.walletconnect";
+export const WC_RDNS = "quayline.walletconnect";
 /** The ids this page gives its own wallets; an announcement that uses one is ignored. */
 const RESERVED_RDNS: ReadonlySet<string> = new Set([MM_MOBILE_RDNS, WC_RDNS]);
 /** A wallet the page reaches on the user's phone (MetaMask Mobile, WalletConnect). */
@@ -99,7 +99,7 @@ let ready = false;
 let readyResolve: () => void = () => {};
 let readyPromise = new Promise<void>((r) => { readyResolve = r; });
 const listeners = new Set<() => void>();
-const SAVE_KEY = "al.wallet.rdns";
+const SAVE_KEY = "quayline.wallet.rdns";
 const read = (): string | null => { try { return globalThis.localStorage?.getItem(SAVE_KEY) ?? null; } catch { return null; } };
 const write = (v: string): void => { try { globalThis.localStorage?.setItem(SAVE_KEY, v); } catch { /* private window: choice lasts until reload */ } };
 const changed = (): void => { for (const f of listeners) { try { f(); } catch { /* a listener's error is its own */ } } };

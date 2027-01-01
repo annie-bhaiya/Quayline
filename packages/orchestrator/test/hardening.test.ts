@@ -18,7 +18,7 @@ const TS = 1_800_000_000;
 const LOOK = ("0x" + ALICE.slice(2, 8) + "f".repeat(28) + ALICE.slice(-6)).toLowerCase() as `0x${string}`;
 
 function rig(defences: Partial<Defences> = {}) {
-  const home = mkdtempSync(join(tmpdir(), "al-hard-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-hard-"));
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   vault.addContact({ id: "contact:bob-kumar", label: "Bob Kumar", address: BOB_K });

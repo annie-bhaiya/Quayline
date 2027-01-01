@@ -18,9 +18,9 @@ const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 let home: string;
 let v: Vault | undefined;
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "al-vault-"));
-  process.env.AL_HOME = home;
-  process.env.AL_KEYCHAIN = "file";
+  home = mkdtempSync(join(tmpdir(), "quayline-vault-"));
+  process.env.QUAYLINE_HOME = home;
+  process.env.QUAYLINE_KEYCHAIN = "file";
 });
 afterEach(() => {
   try { v?.close(); } catch {}

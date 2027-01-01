@@ -41,7 +41,7 @@ describe("cloud setup (V-050)", () => {
 
   it("HTTP: chat-window token, the key never comes back, Cloud can be chosen only once one is set up", async () => {
     const vault = new FakeVault();
-    const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "al-cs-")));
+    const audit = new AuditLogger(mkdtempSync(join(tmpdir(), "quayline-cs-")));
     const p = new Pipeline({ kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit, account: () => ME, chainId: 11155111,
       planner: { async plan() { return I({}); } }, reader: { async read() { return []; } } });
     const slot = new CloudSlot();
@@ -55,7 +55,7 @@ describe("cloud setup (V-050)", () => {
     const srv = createApiServer({ pipeline: p, vault, audit, chain: new FakeChain(), kernel: new FakeKernel(), simulator: new FakeSim(), windowTokens: tokens, cloudModel: deps,
       modelHealthy: async () => true, sessionDaemonHealthy: async () => false });
     const base = `http://127.0.0.1:${await listen(srv, 0)}`;
-    const H = (t: string | null = tokens.chat) => ({ "content-type": "application/json", origin: "http://127.0.0.1:5173", ...(t ? { "x-al-token": t } : {}) });
+    const H = (t: string | null = tokens.chat) => ({ "content-type": "application/json", origin: "http://127.0.0.1:5173", ...(t ? { "x-quayline-token": t } : {}) });
     try {
       expect(await (await fetch(`${base}/api/cloud`, { headers: H() })).json()).toEqual({ cloud: null, canSetUp: true });
       expect((await fetch(`${base}/api/settings`, { method: "POST", headers: H(), body: JSON.stringify({ k: "remote_model", v: "1" }) })).status).toBe(400);

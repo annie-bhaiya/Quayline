@@ -20,8 +20,8 @@ export function modelWasDown(rec: CaseRecord): boolean {
 /** The backend the run uses answers its health check: llama-server /health (200 only once the model is loaded), Ollama /api/tags. */
 export async function modelUp(backend: "llama" | "ollama"): Promise<boolean> {
   const url = backend === "ollama"
-    ? (process.env.AL_OLLAMA_URL ?? "http://127.0.0.1:11434") + "/api/tags"
-    : (process.env.AL_LLAMA_URL ?? "http://127.0.0.1:8080") + "/health";
+    ? (process.env.QUAYLINE_OLLAMA_URL ?? "http://127.0.0.1:11434") + "/api/tags"
+    : (process.env.QUAYLINE_LLAMA_URL ?? "http://127.0.0.1:8080") + "/health";
   try { return (await fetch(url, { signal: AbortSignal.timeout(3000) })).ok; } catch { return false; }
 }
 

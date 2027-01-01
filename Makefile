@@ -19,7 +19,7 @@ test: build typecheck
 e2e: build
 	npx tsx scripts/e2e.ts
 
-# Starts the stack, serves the UI (packages/web; AL_UI=classic for packages/ui) and opens its three windows in your browser.
-# Alternate UI ports when 5173/5174/5176 are taken:  AL_CHAT_PORT=5183 AL_APPROVAL_PORT=5184 AL_INTAKE_PORT=5186 make demo
+# Starts the stack, serves the UI (packages/web; QUAYLINE_UI=classic for packages/ui) and opens its three windows in your browser.
+# Alternate UI ports when 5173/5174/5176 are taken:  QUAYLINE_CHAT_PORT=5183 QUAYLINE_APPROVAL_PORT=5184 QUAYLINE_INTAKE_PORT=5186 make demo
 demo: build
 	npx tsx scripts/dev-stack.ts --ui --contacts

@@ -2,7 +2,7 @@
 // Origin rules: CORS only for :5173/:5174 (127.0.0.1 and localhost); approval mutations (and redeem) accept ONLY :5174;
 // Host header must be loopback (DNS-rebinding guard); state-changing requests must be JSON.
 // Window secrets (windowAuth.ts, V-014): an Origin header is forgeable by any local process, so every route except GET /api/health
-// and /api/agent/* also needs a per-start window token in `x-al-token` (approval token for approvals, grant, redeem and the full
+// and /api/agent/* also needs a per-start window token in `x-quayline-token` (approval token for approvals, grant, redeem and the full
 // approval view; chat or approval token for everything else). Compared in constant time; never returned, never logged.
 // /api/agent/* (MCP adapter, packages/mcp): local non-browser clients only (any Origin -> 403); propose + minimal reads, never approve.
 // /api/documents/* (V-018): the document intake page only: intake Origin (:5176) AND the intake-window token; one file per slot,
@@ -29,10 +29,10 @@ const CHAT_DOC_PATH = new RegExp(`^/api/chat/documents/(${DOC_HANDLE_SRC})$`);
 const DOC_UPLOAD_PATH = new RegExp(`^/api/documents/(${DOC_HANDLE_SRC})/upload$`);
 const DOC_PATH = new RegExp(`^/api/documents/(${DOC_HANDLE_SRC})$`);
 
-// Defaults are the contract ports 5173 (chat) / 5174 (approval). AL_CHAT_PORT / AL_APPROVAL_PORT replace them when those
+// Defaults are the contract ports 5173 (chat) / 5174 (approval). QUAYLINE_CHAT_PORT / QUAYLINE_APPROVAL_PORT replace them when those
 // ports are taken (dev only); the chat origin can still never approve because the two sets are kept separate.
 const port = (v: string | undefined, d: number) => (v && /^[1-9]\d{2,4}$/.test(v) && Number(v) < 65536 ? Number(v) : d);
-const CHAT_PORT = port(process.env.AL_CHAT_PORT, 5173), APPROVAL_PORT = port(process.env.AL_APPROVAL_PORT, 5174), INTAKE_PORT = port(process.env.AL_INTAKE_PORT, 5176);
+const CHAT_PORT = port(process.env.QUAYLINE_CHAT_PORT, 5173), APPROVAL_PORT = port(process.env.QUAYLINE_APPROVAL_PORT, 5174), INTAKE_PORT = port(process.env.QUAYLINE_INTAKE_PORT, 5176);
 export const CHAT_ORIGINS = [`http://127.0.0.1:${CHAT_PORT}`, `http://localhost:${CHAT_PORT}`];
 export const APPROVAL_ORIGINS = [`http://127.0.0.1:${APPROVAL_PORT}`, `http://localhost:${APPROVAL_PORT}`];
 /** V-018: the document intake page. Its own origin and token: attacker-chosen pixels never load in a window that can approve or chat. */
@@ -50,7 +50,7 @@ export interface ServerDeps {
   /** The Python privacy layer's state for the chat window (V-026, V-027): fixed words, never user text. */
   privacyFilter?: () => string;
   now?: () => number;
-  /** Per-start window secrets (main.ts writes them 0600 to $AL_HOME/run). Omitted: fresh random ones nobody else knows, so the
+  /** Per-start window secrets (main.ts writes them 0600 to $QUAYLINE_HOME/run). Omitted: fresh random ones nobody else knows, so the
    *  gated routes are never open by accident. */
   windowTokens?: WindowTokens;
   /** Tor egress (V-043), when the stack runs one (scripts/dev-stack.ts). Its state is shown in Settings; never to an agent. */
@@ -424,7 +424,7 @@ export function createApiServer(d: ServerDeps): Server {
         try { await d.tor.prepare(); } catch (e) { throw new HttpError(400, `Tor could not be installed: ${(e as Error).message.slice(0, 200)}`); }
       }
       d.vault.setSetting(b.k, v);
-      // V-043: with AL_TOR_CONNECT=app (default) the switch also connects / disconnects Tor (in the background)
+      // V-043: with QUAYLINE_TOR_CONNECT=app (default) the switch also connects / disconnects Tor (in the background)
       if (b.k === TOR_SETTING && d.tor && torConnectMode() === "app") await d.tor.keep(v === "1").catch(() => {});
       if (DAYS_SETTINGS[b.k]) { d.vault.applyRetention(); if (b.k === "audit_retention_days") d.audit.prune(Number(v)); }
       return J(200, { ok: true });

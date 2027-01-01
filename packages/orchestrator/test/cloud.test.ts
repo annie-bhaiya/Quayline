@@ -25,7 +25,7 @@ class FakeCloud implements JsonChat {
 const local = (answer: () => Intent): JsonChat => ({ async chatJson() { return answer(); } });
 
 function rig(planner: LlmPlanner, doc: TypedField[] = [], remote = false) {
-  const home = mkdtempSync(join(tmpdir(), "al-cloud-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-cloud-"));
   const vault = new FakeVault();
   vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE });
   vault.setSetting("remote_model", remote ? "1" : "0");
@@ -194,14 +194,14 @@ describe("CloudLlm transport", () => {
 });
 
 describe("cloudConfigFromEnv", () => {
-  it("off unless AL_CLOUD_PROVIDER is set; half configs and http are refused", () => {
+  it("off unless QUAYLINE_CLOUD_PROVIDER is set; half configs and http are refused", () => {
     expect(cloudConfigFromEnv({})).toBeNull();
     expect(cloudConfigFromEnv({ ANTHROPIC_API_KEY: KEY })).toBeNull();
-    expect(cloudConfigFromEnv({ AL_CLOUD_PROVIDER: "claude", ANTHROPIC_API_KEY: KEY })).toMatchObject({ provider: "claude", model: "claude-opus-5-5" });
-    expect(() => cloudConfigFromEnv({ AL_CLOUD_PROVIDER: "claude" })).toThrow(/ANTHROPIC_API_KEY/);
-    expect(() => cloudConfigFromEnv({ AL_CLOUD_PROVIDER: "openai", AL_CLOUD_API_KEY: KEY, AL_CLOUD_MODEL: "m" })).toThrow(/AL_CLOUD_BASE_URL/);
-    expect(() => cloudConfigFromEnv({ AL_CLOUD_PROVIDER: "openai", AL_CLOUD_BASE_URL: "http://evil.test/v1", AL_CLOUD_API_KEY: KEY, AL_CLOUD_MODEL: "m" })).toThrow(/https/);
-    expect(() => cloudConfigFromEnv({ AL_CLOUD_PROVIDER: "gemini" })).toThrow(/claude.*openai/);
+    expect(cloudConfigFromEnv({ QUAYLINE_CLOUD_PROVIDER: "claude", ANTHROPIC_API_KEY: KEY })).toMatchObject({ provider: "claude", model: "claude-opus-5-5" });
+    expect(() => cloudConfigFromEnv({ QUAYLINE_CLOUD_PROVIDER: "claude" })).toThrow(/ANTHROPIC_API_KEY/);
+    expect(() => cloudConfigFromEnv({ QUAYLINE_CLOUD_PROVIDER: "openai", QUAYLINE_CLOUD_API_KEY: KEY, QUAYLINE_CLOUD_MODEL: "m" })).toThrow(/QUAYLINE_CLOUD_BASE_URL/);
+    expect(() => cloudConfigFromEnv({ QUAYLINE_CLOUD_PROVIDER: "openai", QUAYLINE_CLOUD_BASE_URL: "http://evil.test/v1", QUAYLINE_CLOUD_API_KEY: KEY, QUAYLINE_CLOUD_MODEL: "m" })).toThrow(/https/);
+    expect(() => cloudConfigFromEnv({ QUAYLINE_CLOUD_PROVIDER: "gemini" })).toThrow(/claude.*openai/);
   });
 });
 
@@ -223,7 +223,7 @@ const MAIL = "carol.x@example.com", PHONE = "+91 98450 31277";
 const spansOf = (text: string, ...xs: [string, string][]) => xs.map(([type, v]) => ({ type, start: text.indexOf(v), end: text.indexOf(v) + v.length, layer: "L2" }));
 const pass = (text: string): ScanResult => ({ verdict: "PASS", blockedBy: null, kinds: [], spans: spansOf(text, ["email", MAIL], ["phone", PHONE]).filter((s) => s.start >= 0), ms: 1 });
 function rigWith(filter: PrivacyFilter | undefined, cloud: FakeCloud, remote = true) {
-  const home = mkdtempSync(join(tmpdir(), "al-pf-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-pf-"));
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE }); vault.setSetting("remote_model", remote ? "1" : "0");
   return new Pipeline({
     kernel: new FakeKernel(), simulator: new FakeSim(), chain: new FakeChain(), vault, audit: new AuditLogger(home, () => new Date(TS * 1000)),
@@ -270,7 +270,7 @@ describe("Cloud mode + the Python privacy layer (V-026)", () => {
   it("required but not running: nothing is sent; auto but not running: the Redactor's placeholders only", async () => {
     const c1 = new FakeCloud(toAlice);
     const t1 = await rigWith(new FakeFilter("required", pass, false), c1).turn({ text: "send 5 USDC to Alice" });
-    expect(t1.status).toBe("error"); expect(t1.message).toMatch(/AL_PRIVACY_LAYER=required/); expect(c1.seen).toHaveLength(0);
+    expect(t1.status).toBe("error"); expect(t1.message).toMatch(/QUAYLINE_PRIVACY_LAYER=required/); expect(c1.seen).toHaveLength(0);
     const c2 = new FakeCloud(toAlice);
     const t2 = await rigWith(new FakeFilter("auto", pass, false), c2).turn({ text: "send 5 USDC to Alice" });
     expect(t2.status).toBe("pending_approval"); expect(c2.seen).toHaveLength(1);
@@ -286,7 +286,7 @@ describe("Cloud mode + the Python privacy layer (V-026)", () => {
 // ------------------------------------------------------------------------------------------------ V-027: the local model, personal data off
 describe('Local model with "Send personal data to the local model" off (V-027)', () => {
   function rigLocal(personal: "0" | "1" | undefined, localModel: FakeCloud, filter?: PrivacyFilter, doc: TypedField[] = []) {
-    const home = mkdtempSync(join(tmpdir(), "al-lm-"));
+    const home = mkdtempSync(join(tmpdir(), "quayline-lm-"));
     const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice Chen", address: ALICE });
     if (personal !== undefined) vault.setSetting("personal_data_to_local_model", personal);
     const chain = new FakeChain(); chain.ens.set("bob.eth", BOB_K);

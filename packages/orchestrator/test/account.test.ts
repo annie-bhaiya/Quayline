@@ -1,5 +1,5 @@
 // V-049: switch the wallet account from the chat window. The route needs the chat-window token, refuses while cheques wait for
-// the old account, and passes both signatures to the vault (real Vault on a temp AL_HOME, so the signature checks are the real ones).
+// the old account, and passes both signatures to the vault (real Vault on a temp QUAYLINE_HOME, so the signature checks are the real ones).
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,7 @@ import { FakeChain, FakeKernel, FakeSim, FakeVault } from "./fakes.ts";
 
 const I = (p: Partial<Intent>): Intent => ({ action: "transfer", to: null, amount: null, token: null, memo: null, question: null, period_days: null, duration_days: null, ...p });
 let home: string;
-beforeEach(() => { home = mkdtempSync(join(tmpdir(), "al-acct-")); process.env.AL_HOME = home; process.env.AL_KEYCHAIN = "file"; });
+beforeEach(() => { home = mkdtempSync(join(tmpdir(), "quayline-acct-")); process.env.QUAYLINE_HOME = home; process.env.QUAYLINE_KEYCHAIN = "file"; });
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
 async function rig(opts: { generated: boolean; pending?: number }) {
@@ -34,7 +34,7 @@ async function rig(opts: { generated: boolean; pending?: number }) {
     windowTokens: tokens, account: deps, modelHealthy: async () => true, sessionDaemonHealthy: async () => false });
   const base = `http://127.0.0.1:${await listen(srv, 0)}`;
   const post = (path: string, body: unknown, t: string | null = tokens.chat) => fetch(base + path, { method: "POST",
-    headers: { "content-type": "application/json", origin: "http://127.0.0.1:5173", ...(t ? { "x-al-token": t } : {}) }, body: JSON.stringify(body) });
+    headers: { "content-type": "application/json", origin: "http://127.0.0.1:5173", ...(t ? { "x-quayline-token": t } : {}) }, body: JSON.stringify(body) });
   return { vault, old, srv, base, post, tokens, account, close: () => { srv.close(); vault.close(); } };
 }
 
@@ -49,7 +49,7 @@ describe("account switch (V-049)", () => {
       const res = await (await r.post("/api/account", { address: me.address, claimSignature: await me.signMessage({ message: m.claim }) })).json();
       expect(res).toEqual({ ok: true });
       expect(r.account()).toBe(me.address.toLowerCase());
-      const view = await (await fetch(`${r.base}/api/account`, { headers: { "x-al-token": r.tokens.chat } })).json();
+      const view = await (await fetch(`${r.base}/api/account`, { headers: { "x-quayline-token": r.tokens.chat } })).json();
       expect(view).toMatchObject({ account: me.address.toLowerCase(), owner: me.address.toLowerCase(), ownerGenerated: false, canSwitch: true, canFund: false, network: "fork" });
     } finally { r.close(); }
   });
@@ -65,7 +65,7 @@ describe("account switch (V-049)", () => {
       const ownerSignature = await r.old.signMessage({ message: m.ownerChange });
       expect(await (await r.post("/api/account", { address: me.address, claimSignature: claim, ownerSignature })).json()).toEqual({ ok: true });
     } finally { r.close(); }
-    rmSync(home, { recursive: true, force: true }); home = mkdtempSync(join(tmpdir(), "al-acct-")); process.env.AL_HOME = home;
+    rmSync(home, { recursive: true, force: true }); home = mkdtempSync(join(tmpdir(), "quayline-acct-")); process.env.QUAYLINE_HOME = home;
     const b = await rig({ generated: true, pending: 2 });
     try {
       const me = privateKeyToAccount(generatePrivateKey());

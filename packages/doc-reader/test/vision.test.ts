@@ -345,10 +345,10 @@ describe.skipIf(!avail.ok)("vision helper sandbox", () => {
   });
 });
 
-describe.skipIf(!avail.ok)("readDocument with AL_OCR_ENGINE=vision (the OCR selector loading this engine)", () => {
+describe.skipIf(!avail.ok)("readDocument with QUAYLINE_OCR_ENGINE=vision (the OCR selector loading this engine)", () => {
   it("fixtures through the whole pipeline", SLOW, async () => {
-    const before = process.env.AL_OCR_ENGINE;
-    process.env.AL_OCR_ENGINE = "vision";
+    const before = process.env.QUAYLINE_OCR_ENGINE;
+    process.env.QUAYLINE_OCR_ENGINE = "vision";
     const reader = await import("../src/index.ts");
     try {
       expect(await reader.ocrEngineStatus()).toEqual({ engine: "vision", ok: true });
@@ -370,7 +370,7 @@ describe.skipIf(!avail.ok)("readDocument with AL_OCR_ENGINE=vision (the OCR sele
       report(`[doc-reader] readDocument+vision: photo ${photo.ok ? "read correctly" : `refused ${photo.code}`}; degraded clean invoice ${tally(seen)} (${seen.join(" ")})`);
     } finally {
       await reader.shutdown();
-      if (before === undefined) delete process.env.AL_OCR_ENGINE; else process.env.AL_OCR_ENGINE = before;
+      if (before === undefined) delete process.env.QUAYLINE_OCR_ENGINE; else process.env.QUAYLINE_OCR_ENGINE = before;
     }
   });
 });

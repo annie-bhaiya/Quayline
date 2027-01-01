@@ -2,11 +2,11 @@
 // (V-025, V-026). It runs as a sidecar child process of the orchestrator (privacyBridge.ts: JSON lines on stdin/stdout, no port, no
 // network, minimal environment, offline flags). Python FINDS (a verdict and the spans it would mask); the Redactor SUBSTITUTES,
 // restores and runs the final leak check, in its one placeholder format. Local mode never uses it (nothing leaves the device).
-//   AL_PRIVACY_LAYER       auto (default: used if it starts; else the Redactor's placeholders only, and the chat window says so)
+//   QUAYLINE_PRIVACY_LAYER       auto (default: used if it starts; else the Redactor's placeholders only, and the chat window says so)
 //                          | required (Cloud sends nothing without it) | off
-//   AL_PRIVACY_PYTHON      the interpreter (default <repo>/.venv/bin/python, made by scripts/privacy-setup.sh)
-//   AL_PRIVACY_NER         auto (default: the model when its files are present) | off (never load the model)
-//   AL_PRIVACY_TIMEOUT_MS  per request to the sidecar (default 15000; a timeout blocks that request)
+//   QUAYLINE_PRIVACY_PYTHON      the interpreter (default <repo>/.venv/bin/python, made by scripts/privacy-setup.sh)
+//   QUAYLINE_PRIVACY_NER         auto (default: the model when its files are present) | off (never load the model)
+//   QUAYLINE_PRIVACY_TIMEOUT_MS  per request to the sidecar (default 15000; a timeout blocks that request)
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SidecarBridge, type FilterState, type ScanResult } from "./privacyBridge.ts";
@@ -17,13 +17,13 @@ export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..
 export interface PrivacyLayerConfig { mode: "auto" | "required" | "off"; python: string; ner: "auto" | "off"; timeoutMs: number }
 
 export function privacyConfigFromEnv(env: NodeJS.ProcessEnv = process.env): PrivacyLayerConfig {
-  const mode = env.AL_PRIVACY_LAYER?.trim() || "auto";
-  if (mode !== "auto" && mode !== "required" && mode !== "off") throw new Error("AL_PRIVACY_LAYER must be auto, required or off");
-  const ner = env.AL_PRIVACY_NER?.trim() || "auto";
-  if (ner !== "auto" && ner !== "off") throw new Error("AL_PRIVACY_NER must be auto or off");
-  const t = Number(env.AL_PRIVACY_TIMEOUT_MS ?? 15000);
-  if (!Number.isInteger(t) || t < 1000 || t > 120_000) throw new Error("AL_PRIVACY_TIMEOUT_MS must be 1000..120000");
-  const python = env.AL_PRIVACY_PYTHON?.trim() || join(REPO_ROOT, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+  const mode = env.QUAYLINE_PRIVACY_LAYER?.trim() || "auto";
+  if (mode !== "auto" && mode !== "required" && mode !== "off") throw new Error("QUAYLINE_PRIVACY_LAYER must be auto, required or off");
+  const ner = env.QUAYLINE_PRIVACY_NER?.trim() || "auto";
+  if (ner !== "auto" && ner !== "off") throw new Error("QUAYLINE_PRIVACY_NER must be auto or off");
+  const t = Number(env.QUAYLINE_PRIVACY_TIMEOUT_MS ?? 15000);
+  if (!Number.isInteger(t) || t < 1000 || t > 120_000) throw new Error("QUAYLINE_PRIVACY_TIMEOUT_MS must be 1000..120000");
+  const python = env.QUAYLINE_PRIVACY_PYTHON?.trim() || join(REPO_ROOT, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   return { mode, python, ner, timeoutMs: t };
 }
 

@@ -4,7 +4,7 @@ Correlate each local request with its integer ID. Treat a protocol error as an u
 
 ## Wire format
 
-Transport: Unix domain socket `$AL_HOME/run/kernel.sock`, newline-delimited JSON (one object per line).
+Transport: Unix domain socket `$QUAYLINE_HOME/run/kernel.sock`, newline-delimited JSON (one object per line).
 Request `{"id": <int>, "method": "<name>", "params": {...}}` → response `{"id": <int>, "result": {...}}`
 or `{"id": <int>, "error": {"code": "<SLUG>", "message": "..."}}`. The kernel process has no network
 access (it never opens a TCP socket) and is pure: same input → same output. Time is always passed in

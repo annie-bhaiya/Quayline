@@ -16,8 +16,8 @@ if [ "${1:-}" != --force ]; then
   node -e 'process.exit(Number(process.argv[1]) > 0 ? 0 : 1)' "$ETH" || die "A has no Sepolia ETH for gas. Use the faucets in the README first (or --force)."
 fi
 ARGS=(--ui --live)
-curl -sf -m 3 "${AL_LLAMA_URL:-http://127.0.0.1:8080}/health" >/dev/null || { echo "local model not answering: starting without it (--no-model)"; ARGS+=(--no-model); }
-export AL_USER_ADDRESS="$A"
+curl -sf -m 3 "${QUAYLINE_LLAMA_URL:-http://127.0.0.1:8080}/health" >/dev/null || { echo "local model not answering: starting without it (--no-model)"; ARGS+=(--no-model); }
+export QUAYLINE_USER_ADDRESS="$A"
 stop_stack fork; stop_stack live
 launch_stack live "${ARGS[@]}"
 after_start live

@@ -25,10 +25,10 @@ const PORT = 18611;
 const URL_ = `http://127.0.0.1:${PORT}`;
 const FORK_URL = process.env.SEPOLIA_RPC_URL ?? "https://ethereum-sepolia-rpc.publicnode.com";
 const USDC = "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238" as Address;
-const ready = kernelBinaryExists() && existsSync(ANVIL) && process.env.AL_SKIP_FORK !== "1";
+const ready = kernelBinaryExists() && existsSync(ANVIL) && process.env.QUAYLINE_SKIP_FORK !== "1";
 const ERC20 = parseAbi(["function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)"]);
 
-const home = mkdtempSync(join(tmpdir(), "al-swapfork-"));
+const home = mkdtempSync(join(tmpdir(), "quayline-swapfork-"));
 let anvil: ChildProcess | undefined, kproc: ChildProcess | undefined, kernel: KernelClient, pub: PublicClient;
 const rpc = (m: string, p: unknown[]) => pub.request({ method: m as any, params: p as any });
 
@@ -41,7 +41,7 @@ beforeAll(async () => {
   if (!up) throw new Error("anvil did not start");
   const sock = join(home, "run", "kernel.sock");
   mkdirSync(join(home, "run"), { recursive: true, mode: 0o700 });
-  kproc = spawn(KERNEL_BINARY, ["--socket", sock], { env: { ...process.env, AL_HOME: home, AL_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"] });
+  kproc = spawn(KERNEL_BINARY, ["--socket", sock], { env: { ...process.env, QUAYLINE_HOME: home, QUAYLINE_KERNEL_SOCK: sock }, stdio: ["ignore", "ignore", "inherit"] });
   for (let i = 0; i < 100 && !kernel; i++) {
     if (existsSync(sock)) { try { const c = new KernelClient(sock, 5000); await c.ping(); kernel = c; } catch { /* retry */ } }
     if (!kernel) await new Promise((r) => setTimeout(r, 50));

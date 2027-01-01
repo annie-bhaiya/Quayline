@@ -1,7 +1,7 @@
 """The parity fixture for packages/orchestrator/test/seedModel.test.ts and privacy_layer/tests/test_seed_model.py: varied texts,
 the HF tokenizer's ids for them, and the reference score from the numpy forward pass on the exported file.
 
-  AL_SEED_MODEL=seed-model.bin PYTHONPATH=./pylib python3 fixture.py --run runs/X --data data_v4 --out seed-model-parity.json
+  QUAYLINE_SEED_MODEL=seed-model.bin PYTHONPATH=./pylib python3 fixture.py --run runs/X --data data_v4 --out seed-model-parity.json
 """
 import argparse, json, random
 import seed_model as sm

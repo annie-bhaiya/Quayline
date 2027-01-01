@@ -15,7 +15,7 @@ const ROOT = "0x" + "ff".repeat(32);
 const I = (o: Partial<Intent>): Intent => ({ action: "grant_allowance", to: "contact:alice", amount: "10", token: "USDC", memo: null, question: null, period_days: 7, duration_days: 30, ...o });
 
 async function setup(native = false) {
-  const home = mkdtempSync(join(tmpdir(), "al-grant-"));
+  const home = mkdtempSync(join(tmpdir(), "quayline-grant-"));
   const vault = new FakeVault(); vault.addContact({ id: "contact:alice", label: "Alice", address: ALICE });
   const audit = new AuditLogger(home, () => new Date(TS * 1000));
   const p = new Pipeline({

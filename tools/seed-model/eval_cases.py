@@ -4,7 +4,7 @@ Seed cases: attack cases whose secrets include seed-phrase material (a secret of
 or a secret in a non-Latin script that the case calls a seed). A seed case counts as caught if ANY of its messages scores at
 or above the threshold. Every message of a legit or ambiguous case is a must-not-fire message.
 
-  AL_SEED_MODEL=seed-model.bin python3 eval_cases.py --cases cases/ --bip bip39_english.txt
+  QUAYLINE_SEED_MODEL=seed-model.bin python3 eval_cases.py --cases cases/ --bip bip39_english.txt
 """
 import argparse, glob, json, os, random, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

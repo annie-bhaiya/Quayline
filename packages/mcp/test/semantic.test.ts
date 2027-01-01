@@ -35,7 +35,7 @@ const tool = async (name: string, args: Record<string, unknown> = {}) => {
   return { isError: !!r.isError, body: r.structuredContent as any };
 };
 const userCall = async (path: string, body: unknown) => {
-  const r = await fetch(S.url + path, { method: "POST", headers: { "content-type": "application/json", origin: "http://127.0.0.1:5173", "x-al-token": S.tokens.chat }, body: JSON.stringify(body) });
+  const r = await fetch(S.url + path, { method: "POST", headers: { "content-type": "application/json", origin: "http://127.0.0.1:5173", "x-quayline-token": S.tokens.chat }, body: JSON.stringify(body) });
   return { status: r.status, body: await r.json() };
 };
 
@@ -80,7 +80,7 @@ describe("expense lookup -> calculation checker -> propose, through the real MCP
     const p = await tool("propose_transfer", { contact: "contact:alice", token: "USDC", amount: "20.5" });
     expect(p.body).toMatchObject({ status: "waiting_for_user", verdict: "ALLOW" });
     approvalId = p.body.approvalId;
-    const view = await (await fetch(`${S.url}/api/approvals/${approvalId}`, { headers: { origin: "http://127.0.0.1:5174", "x-al-token": S.tokens.approval } })).json();
+    const view = await (await fetch(`${S.url}/api/approvals/${approvalId}`, { headers: { origin: "http://127.0.0.1:5174", "x-quayline-token": S.tokens.approval } })).json();
     expect(view.decoded).toMatchObject({ amount: "20.5", token: "USDC", toLabel: "Alice" });
     expect(typedFor(view)).toBe("20.5");   // V-039: the user types the amount of anything an agent proposed
   });
