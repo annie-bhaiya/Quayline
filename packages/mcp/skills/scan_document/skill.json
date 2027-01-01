@@ -1,0 +1,8 @@
+{
+  "name": "scan_document",
+  "version": 1,
+  "kind": "intake",
+  "description": "Start paying from a QR code or an invoice image. Returns a document handle and an intakeUrl: ask the user to open intakeUrl in their browser and add the image there, never in this chat. Then call get_document_status.",
+  "publicNote": "Nothing. The image goes from the user's browser to this device only; it never passes through this tool or the model.",
+  "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+}

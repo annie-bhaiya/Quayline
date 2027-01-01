@@ -1,0 +1,17 @@
+{
+  "name": "propose_swap",
+  "version": 1,
+  "kind": "propose",
+  "description": "Propose swapping an exact amount of one of the user's tokens for another on Uniswap (Sepolia testnet). This swaps NOTHING: it creates a pending approval that the user reviews in the separate approval window (the quote, the minimum they get, the pool fee, the policy-kernel verdict and the simulation) and must type the amount to approve; only then does their own wallet sign. Both tokens must be in the user's token list (get_limits lists them); the user adds tokens themselves, by contract address, in the app. `token_in` is the token paid, `amount_in` the exact amount paid, exactly as the user said it; there is no exact-output swap, so never compute an input from a wanted output. The output is always paid to the user's own account; the minimum output comes from the pool's quote and the user's slippage limit, never from you. An ERC-20 paid in may need a first approval (an exact allowance to the Uniswap router): the user then sees two approvals one after the other; the second is prepared by the wallet, not by you. Testnet prices are not market prices. Returns only approvalId, status (waiting_for_user), approvalUrl (ask the user to open it), verdict and expiry. A refusal returns a stable code and a short hint (SWAP_NO_POOL: there is no pool for that pair).",
+  "publicNote": "If the user approves and their wallet signs: their account, both tokens, the amounts, the pool and the time become public on Ethereum, permanently. The tool result itself contains no addresses and no quote.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["token_in", "token_out", "amount_in"],
+    "properties": {
+      "token_in": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$", "description": "Symbol of the token paid, from the user's token list (get_limits)." },
+      "token_out": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$", "description": "Symbol of the token received, from the user's token list; different from token_in." },
+      "amount_in": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$", "description": "Exact amount of token_in to pay, a decimal string in whole token units exactly as the user said it, e.g. \"0.01\". Never rounded." }
+    },
+    "additionalProperties": false
+  }
+}

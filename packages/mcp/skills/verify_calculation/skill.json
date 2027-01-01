@@ -1,0 +1,17 @@
+{
+  "name": "verify_calculation",
+  "version": 1,
+  "kind": "read",
+  "description": "Check arithmetic instead of doing it yourself. Language models get arithmetic wrong, so whenever the user gives you a calculation (\"split 123.45 three ways\", \"add 18% tip to 86.40\", \"is 20.5 half of 41?\") or you work out an amount for a payment, write it as an expression and let the wallet evaluate it exactly (rational arithmetic: no floating point, no rounding). Pass `claimed` with the result you or the user believe is right and you get `matches` true or false, and the `difference` when it is false. Always use the returned `result`, never your own figure; if `exact` is false the true result has more decimals than the token allows and cannot be paid as is: tell the user instead of rounding. Expression grammar: add, sub, mul, div, sum, min, max, abs, round_down_to(x,decimals) over plain decimals, e.g. \"mul(add(12.5,7.5),0.15)\" or \"div(123.45,3)\"; comparisons lt, gt, le, ge, eq, ne give \"true\" or \"false\" (combine them with and, or, not), and if(condition,a,b) picks a or b, e.g. \"if(gt(62.5,50),5,10)\". A comparison has no number, so `claimed` cannot be used with one. There are no variables, operators or negative numbers. This only checks; it sends nothing and cannot create a payment.",
+  "publicNote": "Nothing. Read-only; nothing leaves this device.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["expression"],
+    "properties": {
+      "expression": { "type": "string", "minLength": 3, "maxLength": 300, "pattern": "^[a-z0-9_.,() ]+$", "description": "e.g. mul(add(12.5,7.5),0.15) or if(gt(62.5,50),5,10)" },
+      "claimed": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$", "description": "Optional: the result someone claims (a plain decimal). The wallet says whether it is exactly right." },
+      "token": { "type": "string", "enum": ["ETH", "USDC"], "description": "Optional: the token the result is an amount of. Sets how many decimals the result is shown with (ETH 18, USDC 6); without it 18." }
+    },
+    "additionalProperties": false
+  }
+}

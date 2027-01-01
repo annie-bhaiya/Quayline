@@ -1,0 +1,88 @@
+{
+  "name": "propose_permission",
+  "version": 1,
+  "kind": "propose",
+  "description": "Ask the user for an ONGOING permission, optionally WITH automatic payments. Without `schedule` it only allows payments up to `amount` per period to one payee (e.g. \"let Alice receive up to 10 USDC a week for a month\"); nothing is paid automatically. For a recurring payment (\"pay Alice 2 USDC per day for 30 days\") pass `schedule`: {amount per payment, every_days, starts_in_hours (optional, 0 = as soon as granted)}; e.g. amount \"2\", period_days 1, duration_days 30, schedule {amount \"2\", every_days 1}. This grants NOTHING by itself: it creates a pending approval. The user reviews the permission and the payments together in the separate approval window (payee and its full address, cap per period, end date, worst case, each payment, how many, total), ticks \"pay automatically\" and grants it in their wallet (MetaMask ERC-7715), or rejects. If granted, this app (not you) makes the scheduled payments, each checked again by the policy kernel, the session daemon and the onchain limits; you can never pay from a permission yourself. The schedule must fit the permission: amount x payments per period <= the permission's amount, and every_days and period_days must divide one another. Every permission field is required and nothing is defaulted; never guess: `amount` per period, `token` (ETH or USDC, as the user said it), `period_days`, `duration_days`, and exactly one payee: `contact` (a handle from resolve_contact / list_contacts) or `address` (a raw 0x address the user gave), optionally with the `name` the user used for it. Returns only approvalId, status (waiting_for_user), approvalUrl (ask the user to open it), verdict and expiry. Once granted, get_approval_status returns the permission handle; list_permissions shows the schedule's next payment.",
+  "publicNote": "If the user grants it: the permission's terms (token, cap per period, period, expiry, pinned payee, this device's session key) become public on Ethereum with the first payment, and every payment made under it, scheduled or not (sender, payee, amount, time), is public, permanently. The tool result itself contains no addresses.",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "amount",
+      "token",
+      "period_days",
+      "duration_days"
+    ],
+    "properties": {
+      "amount": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$",
+        "description": "Cap PER PERIOD, a decimal string in whole units of the token exactly as the user said it, e.g. \"10\" USDC or \"0.05\" ETH. Never rounded (USDC has 6 decimals, ETH 18)."
+      },
+      "token": {
+        "type": "string",
+        "enum": [
+          "ETH",
+          "USDC"
+        ],
+        "description": "Required. USDC (an ERC-20 allowance) or ETH (a native-token allowance: plain ETH sends to the one pinned payee). There is no default token."
+      },
+      "period_days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 365,
+        "description": "Required. The cap renews every this many days (\"every 7 days\" -> 7)."
+      },
+      "duration_days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 365,
+        "description": "Required. The permission ends after this many days (\"for 30 days\" -> 30)."
+      },
+      "contact": {
+        "type": "string",
+        "pattern": "^contact:[a-z0-9_-]{1,32}$",
+        "description": "Handle of a saved contact as the payee. Use this OR address, not both."
+      },
+      "address": {
+        "type": "string",
+        "pattern": "^0x[0-9a-fA-F]{40}$",
+        "description": "Raw payee address, only if the user gave it. Use this OR contact, not both."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Optional, only with address: the name the user used for that address."
+      },
+      "schedule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "amount",
+          "every_days"
+        ],
+        "description": "Optional: automatic payments from this permission, exactly as the user asked (\"2 USDC per day\" -> amount \"2\", every_days 1). Leave it out if the user did not ask for recurring payments.",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$",
+            "description": "Paid at EACH payment, in whole units of the token, e.g. \"2\". Never rounded."
+          },
+          "every_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Days between payments (\"per day\" -> 1, \"weekly\" -> 7)."
+          },
+          "starts_in_hours": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 720,
+            "description": "Optional: hours from now until the first payment; 0 or absent = as soon as the user grants it. The permission starts with the first payment."
+          }
+        }
+      }
+    },
+    "additionalProperties": false
+  }
+}

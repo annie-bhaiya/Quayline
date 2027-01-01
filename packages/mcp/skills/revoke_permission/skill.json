@@ -1,0 +1,13 @@
+{
+  "name": "revoke_permission",
+  "version": 1,
+  "kind": "propose",
+  "description": "Propose revoking an ongoing permission that was granted through these tools (handle from list_permissions). This revokes NOTHING by itself: it creates a pending approval; the user confirms the revoke in the separate approval window and their wallet sends one transaction (disableDelegation). As soon as the user approves the revoke, no more payments can be made from that permission. Asking again while a revoke is pending returns the same pending approval. Returns only approvalId, status (waiting_for_user), approvalUrl (ask the user to open it), verdict and expiry.",
+  "publicNote": "If the user confirms: a disableDelegation transaction from the user's account becomes public on Ethereum, permanently. The tool result itself contains no addresses.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["permission"],
+    "properties": { "permission": { "type": "string", "pattern": "^perm:[a-z0-9_-]{1,40}$", "description": "Permission handle from list_permissions (perm:...)." } },
+    "additionalProperties": false
+  }
+}

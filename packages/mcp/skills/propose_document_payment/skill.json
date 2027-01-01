@@ -1,0 +1,18 @@
+{
+  "name": "propose_document_payment",
+  "version": 1,
+  "kind": "propose",
+  "description": "Propose paying a ready document (get_document_status says ready). The recipient comes from the document; you cannot change it. Give amount and token only if the document has none (found.amount / found.token false); a different amount or token is refused. Sends nothing: returns what propose_transfer returns, and the user approves in the approval window.",
+  "publicNote": "If the user approves and their wallet signs: the sender address, recipient address, token, amount, time and gas become public on Ethereum, permanently. The document itself never leaves this device. The tool result contains no addresses.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["document"],
+    "properties": {
+      "document": { "type": "string", "pattern": "^doc:[a-z2-7]{26}$", "description": "The handle scan_document returned." },
+      "amount": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$", "description": "Only if the document states no amount: the exact amount the user said, e.g. \"10\"." },
+      "token": { "type": "string", "enum": ["ETH", "USDC"], "description": "Only if the document names no token." },
+      "memo": { "type": "string", "maxLength": 140, "description": "Optional note for the user's own records. Stays on this device." }
+    },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "propose_transfer",
+  "version": 1,
+  "kind": "propose",
+  "description": "Propose sending ETH or USDC on Sepolia. This sends NOTHING: it creates a pending approval that the user reviews in the separate approval window (policy-kernel verdict, simulation, full recipient address) and then approves or rejects; only after that does their own wallet sign. Give exactly one recipient: `contact` (a handle from resolve_contact or list_contacts) or `address` (a raw 0x address the user gave), optionally with the `name` the user used for that address. If `name` is a saved contact, `address` must be that contact's saved address, otherwise the request is refused (RECIPIENT_MISMATCH). Any other raw address is treated as untrusted: the user must type part of it to confirm, and a lower cap applies. `token` is required, and exactly one of `amount` or `percent_of_balance`; never guess them. If the user asks for a share of their balance (\"10% of my ETH\", \"half a percent of my USDC\" written as 0.5%), give `percent_of_balance` exactly as they said it and NO amount: the wallet computes the amount from the real balance on the user's device (you never see the balance) and shows the user how it was worked out. Never compute an amount yourself. Returns only approvalId, status (waiting_for_user), approvalUrl (ask the user to open it), verdict (ALLOW, or CONFIRM = the user must type a confirmation) and expiry. A refusal returns a stable code and a short hint.",
+  "publicNote": "If the user approves and their wallet signs: the sender address, recipient address, token, amount, time and gas become public on Ethereum, permanently. The memo is never put on chain; it stays on this device. The tool result itself contains no addresses.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["token"],
+    "properties": {
+      "amount": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,18})?$", "description": "Decimal string in whole token units, exactly as the user said it, e.g. \"10\" or \"0.05\". Never rounded. If it is the result of a calculation, use the result returned by verify_calculation." },
+      "percent_of_balance": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,2})(\\.[0-9]{1,6})?$", "description": "Instead of amount: the percentage of the user's current balance of `token` to send, exactly as the user said it, e.g. \"10\" for 10% or \"0.01\" for 0.01%. Greater than 0, at most 100." },
+      "token": { "type": "string", "enum": ["ETH", "USDC"], "description": "Required. There is no default token." },
+      "contact": { "type": "string", "pattern": "^contact:[a-z0-9_-]{1,32}$", "description": "Handle of a saved contact. Use this OR address, not both." },
+      "address": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "Raw recipient address, only if the user gave it. Use this OR contact, not both." },
+      "name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Optional, only with address: the name the user used for that address." },
+      "memo": { "type": "string", "maxLength": 140, "description": "Optional note for the user's own records. Stays on this device; never on chain." }
+    },
+    "additionalProperties": false
+  }
+}
