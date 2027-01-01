@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Quayline</title>
+<link rel="icon" href="../../../../brand/quayline.svg">
+</head>
+<body class="wallet-app">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" id="brand-mark" aria-hidden="true"></span><span>Quayline</span></div>
+    <nav id="tabs" aria-label="Wallet navigation"></nav>
+    <div class="sidebar-foot">
+      <button type="button" id="open-approvals" class="sidebar-approval"></button>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="workspace-head">
+      <span id="section-title" class="workspace-title">Assistant</span>
+      <div class="workspace-tools">
+        <div id="health"></div>
+        <div id="theme-control" class="theme-control"></div>
+        <button type="button" id="account" class="acct-chip" aria-label="Account"></button>
+      </div>
+    </header>
+    <div id="notice" aria-live="polite"></div>
+    <div class="layout">
+      <main id="pane"></main>
+      <aside class="wallet-rail" aria-label="Wallet summary and policy">
+        <section id="wallet-summary" aria-labelledby="wallet-summary-title"></section>
+        <section id="ledger" class="ledger" aria-labelledby="ledger-title"></section>
+      </aside>
+    </div>
+  </div>
+</div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
