@@ -1,0 +1,2 @@
+*.sh text eol=lf
+eval/privacy/cases_v2/heldout/*.yaml text eol=lf
