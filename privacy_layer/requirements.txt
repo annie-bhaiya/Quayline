@@ -1,0 +1,20 @@
+# Python packages for privacy_layer/ (the L0-L6 pipeline) and privacy_layer/sidecar.py (the agent host's child process).
+# Install with scripts/privacy-setup.sh (creates <repo>/.venv with Python 3.12). Versions resolved and tested on macOS arm64,
+# Python 3.12.13, 2026-11-15; the 58 layer tests and the sidecar tests pass with exactly these.
+#
+# Runtime (imported by privacy_layer/*.py)
+onnxruntime==1.32.0        # L3: the openai/privacy-filter ONNX model, CPU only
+transformers==5.23.0       # L3: AutoTokenizer only (loaded from the local model directory, offline)
+tokenizers==0.23.3         # transformers' fast tokenizer backend
+huggingface_hub==2.4.0     # used only by scripts/privacy-setup.sh --model (download); the sidecar runs with HF_HUB_OFFLINE=1
+numpy==2.5.4               # L3 Viterbi decoding
+pyahocorasick==2.3.1       # L1 (import ahocorasick)
+rapidfuzz==3.14.6          # L0 typo distance, L1 fuzzy names
+pycryptodome==4.5.0        # ethutil: keccak for EIP-55 (import Crypto)
+mnemonic==0.21             # L0 / seed_guard: BIP-39 word lists and checksum
+phonenumbers==9.0.43       # L2 phone numbers
+PyYAML==6.0.3              # L1 Vault.from_yaml, L4 world file (import yaml)
+#
+# Tests only (privacy_layer/tests)
+base58==2.1.1              # tests/web3gen.py
+pytest==9.2.0
