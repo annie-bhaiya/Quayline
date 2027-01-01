@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Add a document — Quayline</title><link rel="icon" href="../../../brand/quayline.svg">
+<style>
+ body{max-width:760px;margin:0 auto;padding:16px}
+ h1{font-size:18px}
+ dl{display:grid;grid-template-columns:200px 1fr;gap:4px 12px;margin:8px 0}dt{color:var(--mut)}dd{margin:0}
+ .zone{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;margin:10px 0}
+ .zone.over{border-color:var(--acc)}
+ .zone input[type=file]{display:none}
+ .pick{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+ .thumb{max-width:100%;max-height:320px;display:block;margin:0 auto 8px;border-radius:6px}
+ textarea{width:100%}
+ .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+</style></head>
+<body>
+<h1>Add a document <span class="muted">for your assistant's scan <span id="slot" class="mono"></span></span></h1>
+<p class="muted">This page belongs to your local wallet. The image you add here goes to this computer only; your assistant (and its model provider) only learn that a document was read and which kinds of details it has, never the image or the values.</p>
+<div id="app"></div>
+<script type="module" src="./main.ts"></script></body></html>

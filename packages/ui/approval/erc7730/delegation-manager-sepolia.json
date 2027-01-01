@@ -1,0 +1,34 @@
+{
+  "$schema": "https://eips.ethereum.org/assets/eip-7730/erc7730-v1.schema.json",
+  "context": {
+    "$id": "MetaMask DelegationManager on Sepolia",
+    "contract": {
+      "deployments": [{ "chainId": 11155111, "address": "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3" }]
+    }
+  },
+  "metadata": {
+    "owner": "MetaMask",
+    "info": { "legalName": "Consensys Software Inc.", "url": "https://metamask.io" }
+  },
+  "display": {
+    "formats": {
+      "redeemDelegations(bytes[] _permissionContexts,bytes32[] _modes,bytes[] _executionCallDatas)": {
+        "intent": "Redeem a standing permission (spend within its pre-approved limits)",
+        "fields": [
+          { "path": "_permissionContexts", "label": "Permission contexts", "format": "raw" },
+          { "path": "_modes", "label": "Execution modes", "format": "raw" },
+          { "path": "_executionCallDatas", "label": "Executions", "format": "raw" }
+        ]
+      },
+      "disableDelegation((address delegate,address delegator,bytes32 authority,(address enforcer,bytes terms,bytes args)[] caveats,uint256 salt,bytes signature) _delegation)": {
+        "intent": "Revoke a standing permission",
+        "fields": [
+          { "path": "_delegation.delegate", "label": "Delegate being revoked", "format": "addressName" },
+          { "path": "_delegation.delegator", "label": "Granted by (your account)", "format": "addressName" },
+          { "path": "_delegation.salt", "label": "Salt", "format": "raw" }
+        ],
+        "required": ["_delegation"]
+      }
+    }
+  }
+}
