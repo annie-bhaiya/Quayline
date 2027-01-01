@@ -1,0 +1,50 @@
+approvals:
+  max_allowance: exact_amount
+contracts:
+  allowed:
+  - address: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238'
+    functions:
+    - transfer
+    - approve
+    name: USDC (test)
+tokens:
+  # ERC-20 tokens the builder may target. Calls go to the token contract, never to the spender.
+  USDC:
+    address: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238'
+    decimals: 6
+data_field:
+  plain_transfer: must_be_empty
+limits:
+  daily:
+    ETH: '0.20'
+    USDC: '100'
+  max_fee_eth: '0.002'
+  per_tx:
+    ETH: '0.10'
+    USDC: '50'
+network:
+  allowed_chain_ids:
+  - 11155111
+  - 31337
+recipients:
+  new_recipient: require_explicit_confirmation
+  saved_contacts: allowed
+signatures:
+  blocked:
+  - eth_sign
+  - eip7702_authorization
+  - setApprovalForAll
+  - permit
+standing_permissions:
+- asset: ETH
+  expires: '2026-12-01T00:00:00Z'
+  id: cafe-weekly
+  max_per_period: '0.01'
+  period_days: 7
+  recipient: contact:CAFE
+  revocable: true
+price_sanity:
+  # Used by PriceSanityChecker (no price feed is wired into the product yet).
+  eth_usd_min: '500'
+  eth_usd_max: '20000'
+  max_source_divergence: '0.15'

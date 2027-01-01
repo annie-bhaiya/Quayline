@@ -1,0 +1,48 @@
+# config.yaml — Quayline Configuration
+# No secrets in this file. Remote RPC URLs (which embed provider API keys) are read
+# from environment variables. Private keys are read only by src/wallet/.
+
+model:
+  runtime: "ollama"                         # "ollama" | "mock" (mock = deterministic offline parser)
+  endpoint: "http://127.0.0.1:11434"
+  name: "qwen2.5:3b"
+  # Verified against Ollama /api/tags before first use; on mismatch the model is NOT used.
+  digest: "sha256:357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  temperature: 0
+  seed: 7
+  timeout_seconds: 30
+
+# Local loopback chain by default (offline). Use --network sepolia with SEPOLIA_RPC_URL set.
+default_network: "anvil"
+
+wallet:
+  # Address used on Sepolia when no SEPOLIA_PRIVATE_KEY is loaded (read-only: previews, balances).
+  address: "0x6252cf6BA6F3932D3eE3F040b204331Bee4255a0"
+
+networks:
+  anvil:
+    rpc_url: "http://127.0.0.1:8545"
+    chain_id: 31337
+  sepolia:
+    rpc_url_env: "SEPOLIA_RPC_URL"          # e.g. export SEPOLIA_RPC_URL=https://...
+    chain_id: 11155111
+
+policy:
+  path: "policy/default.yaml"
+
+contacts:
+  path: "contacts.yaml"                     # your address book (also editable from the CLI)
+
+approvals:
+  ttl_seconds: 120                          # how long an approval stays valid before signing
+
+gas:
+  default_max_fee_gwei: 2                   # floor; raised to 2x base fee + priority when the RPC reports it
+  priority_fee_gwei: 1
+
+state:
+  # Persistent rolling spend ledger (daily limits + standing permission budgets).
+  ledger_path: "state/spend_ledger.json"
+
+audit:
+  trail_dir: "results/traces"
