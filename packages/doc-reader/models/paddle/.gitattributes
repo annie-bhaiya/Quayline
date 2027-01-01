@@ -1,0 +1,4 @@
+# Byte-exact: the paddle engine checks every file here against its sha256 in models.json when it loads, so git must
+# never convert line endings (core.autocrlf would change ppocrv5_latin_dict.txt and fail its check).
+* -text
+*.onnx binary

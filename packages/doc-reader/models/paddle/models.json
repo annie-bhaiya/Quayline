@@ -1,0 +1,32 @@
+{
+  "about": "PP-OCRv5 mobile text detection + Latin-script mobile recognition, ONNX, for the 'paddle' OCR engine (src/engines/paddle.ts). Not shipped by any npm package: the three files are committed with this repository. The engine re-checks every sha256 when it loads and refuses on mismatch; it never downloads anything. `npx tsx packages/doc-reader/bench/fetch-models.ts` re-downloads each url (refusing a file whose sha256 differs); with `--check` it only verifies the files on disk. The Latin recogniser was kept over the English one because it reads the '0x' prefix: on bench/ocr-bench.ts the English model read 0 of the 27 readable corpus images (it outputs 'Ox' for the payee address's '0x'), the Latin one 23.",
+  "upstream": {
+    "models": "PaddleOCR PP-OCRv5 by PaddlePaddle, Apache-2.0, https://github.com/PaddlePaddle/PaddleOCR",
+    "onnx": "ONNX exports published by RapidOCR (RapidAI), Apache-2.0, ModelScope repo RapidAI/RapidOCR tag v3.10.0 (https://www.modelscope.cn/models/RapidAI/RapidOCR)",
+    "hashes": "det and rec sha256 equal those in https://github.com/RapidAI/RapidOCR/blob/v3.10.0/python/rapidocr/default_models.yaml (commit bd941dae09da793e76c6ba15c7aaf40f8424232a); RapidOCR lists no hash for the dictionary, so its sha256 is the one measured here, and test/paddle.test.ts checks it equals the character list embedded in the recogniser"
+  },
+  "det": {
+    "file": "ch_PP-OCRv5_det_mobile.onnx",
+    "version": "PP-OCRv5_mobile_det (RapidOCR v3.10.0 ONNX export)",
+    "licence": "Apache-2.0",
+    "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
+    "bytes": 4819576,
+    "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"
+  },
+  "rec": {
+    "file": "latin_PP-OCRv5_rec_mobile.onnx",
+    "version": "latin_PP-OCRv5_mobile_rec (RapidOCR v3.10.0 ONNX export)",
+    "licence": "Apache-2.0",
+    "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile.onnx",
+    "bytes": 7904513,
+    "sha256": "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a"
+  },
+  "dict": {
+    "file": "ppocrv5_latin_dict.txt",
+    "version": "PaddleOCR ppocrv5_latin_dict.txt (502 characters; class 0 is the CTC blank, class 503 the space)",
+    "licence": "Apache-2.0",
+    "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/paddle/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile/ppocrv5_latin_dict.txt",
+    "bytes": 1634,
+    "sha256": "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff"
+  }
+}
