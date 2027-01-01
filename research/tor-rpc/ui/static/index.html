@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tor for Wallet RPC</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Tor for Wallet RPC</h1>
+    <p>AI wallet privacy experiment, Person 1: Network and RPC</p>
+  </div>
+  <div class="live" id="live">checking Tor…</div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="problem" class="on">1. The problem</button>
+  <button data-tab="how">2. How it works</button>
+  <button data-tab="demos">3. Live demos</button>
+  <button data-tab="results">4. Results</button>
+  <button data-tab="next">5. Status and next steps</button>
+</nav>
+
+<main>
+<!-- 1 -->
+<section id="problem" class="tab on">
+  <div class="grid2">
+    <div class="card">
+      <h2>Every balance check is also a confession</h2>
+      <p>The wallet does not store the blockchain. To show a balance, test a payment or send one, it asks an <b>RPC provider</b> (Infura, PublicNode, …). Each request carries two things together:</p>
+      <ol class="big">
+        <li><b>Who is asking</b>: the user's IP address, so their city, ISP and often the person.</li>
+        <li><b>What they ask about</b>: their wallet addresses, the contracts they use, the payment they send.</li>
+      </ol>
+      <p>Together that links a real person and place to their crypto accounts. Consensys (Infura) has said it records IP and wallet address when MetaMask users send transactions.</p>
+    </div>
+    <div class="card">
+      <h2>What each observer can see</h2>
+<p>Compare what the wallet, RPC provider and relay can observe.</p>
+<p>Compare network metadata and content separately. A relay alone does not hide the method or the amount from its destination.</p>
+      <p>Our privacy layer (L0–L6) protects what goes to the <b>LLM</b>. Tor protects what goes to the <b>blockchain network</b>.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What Tor changes</h2>
+    <table class="tbl">
+      <thead><tr><th>What the RPC provider learns</th><th>Normal</th><th>Through Tor</th></tr></thead>
+      <tbody>
+        <tr><td>User's IP address and location</td><td>yes</td><td class="good">no, only a Tor exit's IP</td></tr>
+        <tr><td>Which RPC the user talks to (seen by the ISP)</td><td>yes</td><td class="good">no, only that Tor is used</td></tr>
+        <tr><td>Wallet addresses being looked up</td><td>yes</td><td>yes</td></tr>
+        <tr><td>The transaction being sent</td><td>yes</td><td>yes (it becomes public anyway)</td></tr>
+      </tbody>
+    </table>
+    <div class="row gap">
+      <button class="btn" id="whoBtn">Show it live: what IP does a server see?</button>
+      <span class="hint">Asks check.torproject.org directly, then through Tor.</span>
+    </div>
+    <div id="whoOut" class="out2"></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="how" class="tab">
+  <div class="card">
+    <h2>The design: one door out, and it only opens into Tor</h2>
+    <svg class="diagram" viewBox="0 0 1000 262" role="img" aria-label="Wallet, Helios and Anvil send requests to a local Tor gateway, which sends them through three Tor relays to the RPC provider">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker></defs>
+      <rect x="10" y="20" width="430" height="230" rx="10" class="zone"/>
+      <text x="24" y="44" class="zlabel">User's laptop</text>
+      <g class="node"><rect x="30" y="62" width="130" height="44" rx="6"/><text x="95" y="89">Wallet</text></g>
+      <g class="node"><rect x="30" y="122" width="130" height="44" rx="6"/><text x="95" y="142">Helios</text><text x="95" y="158" class="sub">checks answers</text></g>
+      <g class="node"><rect x="30" y="182" width="130" height="44" rx="6"/><text x="95" y="202">Anvil</text><text x="95" y="218" class="sub">test-runs payments</text></g>
+      <g class="node key"><rect x="240" y="108" width="180" height="72" rx="6"/><text x="330" y="136">Tor gateway</text><text x="330" y="154" class="sub">127.0.0.1:8546</text><text x="330" y="170" class="sub">the only door out</text></g>
+      <path d="M160 84 H200 V130 H238" class="ln" marker-end="url(#ar)"/>
+      <path d="M160 144 H238" class="ln" marker-end="url(#ar)"/>
+      <path d="M160 204 H200 V158 H238" class="ln" marker-end="url(#ar)"/>
+      <path d="M420 144 H468" class="ln thick" marker-end="url(#ar)"/>
+      <g class="node tor"><rect x="470" y="122" width="96" height="44" rx="6"/><text x="518" y="149">Guard</text></g>
+      <g class="node tor"><rect x="600" y="122" width="96" height="44" rx="6"/><text x="648" y="149">Middle</text></g>
+      <g class="node tor"><rect x="730" y="122" width="96" height="44" rx="6"/><text x="778" y="149">Exit</text></g>
+      <path d="M566 144 H598" class="ln" marker-end="url(#ar)"/><path d="M696 144 H728" class="ln" marker-end="url(#ar)"/><path d="M826 144 H858" class="ln" marker-end="url(#ar)"/>
+      <g class="node"><rect x="860" y="122" width="125" height="44" rx="6"/><text x="922" y="142">RPC provider</text><text x="922" y="158" class="sub">PublicNode</text></g>
+      <text x="518" y="196" class="see">knows your IP</text><text x="518" y="212" class="see">not the destination</text>
+      <text x="648" y="196" class="see">knows neither</text>
+      <text x="778" y="196" class="see">knows the destination</text><text x="778" y="212" class="see">not your IP</text>
+      <text x="922" y="196" class="see">sees the request</text><text x="922" y="212" class="see">and an exit IP</text>
+      <text x="648" y="104" class="zlabel c">Tor network</text>
+    </svg>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>One balance check, step by step</h2>
+      <ol class="steps">
+        <li>The wallet sends <code>eth_getBalance</code> to <code>127.0.0.1:8546</code>, our gateway. It never talks to the internet itself.</li>
+        <li>The gateway opens a connection to Tor's local SOCKS port, with a tag (<code>exec</code>) so this kind of traffic gets its own Tor circuit.</li>
+        <li>It passes the <b>name</b> <code>ethereum-sepolia-rpc.publicnode.com</code>, not an IP. The name is looked up at the Tor exit, so the ISP never sees which RPC we use.</li>
+        <li>Tor carries it through guard, middle and exit. Each relay only knows its neighbours.</li>
+        <li>HTTPS runs end to end inside the tunnel: the exit cannot read or change the request.</li>
+        <li>PublicNode answers. It sees the address asked about, and a Tor exit's IP, not ours.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Fail-closed: it never quietly falls back</h2>
+      <p>The dangerous failure is silent: Tor stops, or a tool ignores the proxy, and traffic goes out directly with the real IP. The gateway rules this out:</p>
+      <ul class="rules">
+        <li><b>No direct path exists in the code.</b> Every outgoing socket is a connection to the local Tor port.</li>
+        <li><b>Checks it really is Tor</b> before starting (asks check.torproject.org through it). Not Tor, no start.</li>
+        <li><b>Errors, never retries without Tor.</b> If Tor goes down the wallet gets a clear error.</li>
+        <li><b>Logs method names only</b>, never the addresses inside requests.</li>
+      </ul>
+      <h3>Why a gateway instead of each tool's proxy setting</h3>
+      <p>We read Helios's and Anvil's build files: neither includes SOCKS (Tor) proxy support, and Helios does its own DNS lookups. Tor's HTTP port only accepts one kind of request, which Helios's beacon server URL does not use. Pointing every tool at the gateway avoids all of that.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Helios: the fact-checker</h2>
+      <p>A light client. It verifies every RPC answer with cryptographic proofs (<code>eth_getProof</code>) against the beacon chain, so a provider cannot lie about a balance or a contract. It fixes <b>trust</b>, not privacy: it still asks about the same addresses. Through the gateway, those questions go over Tor.</p>
+    </div>
+    <div class="card">
+      <h2>Anvil: the simulator</h2>
+      <p>Runs a private copy of Sepolia on the laptop. Our policy kernel test-runs every payment on it before the user approves (architecture step 6). The catch: it fetches every account and contract the payment touches from the RPC, so even a test run reveals the payment. Through the gateway, that also goes over Tor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="demos" class="tab">
+  <div class="card">
+    <div class="head"><h2>Demo A: the DNS leak, and how we avoid it</h2><button class="btn" id="dnsBtn">Run</button></div>
+    <p>The same request is sent through a logging proxy twice. With <code>socks5://</code> the program looks the server's name up itself first, which tells the ISP which RPC we use. With <code>socks5h://</code> it hands the name to the proxy. The gateway always does the second.</p>
+    <div id="dnsOut" class="out2"></div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Demo B: the gateway fails safe</h2><button class="btn" id="fcBtn">Run all tests</button></div>
+    <p>Starts the real gateway in four bad situations and traces every network connection it opens. Takes about 20 seconds.</p>
+    <div id="fcOut"></div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Demo C: the same request, direct and through Tor</h2>
+      <div class="row"><select id="cmpMethod"><option>eth_blockNumber</option><option>eth_getBalance</option></select><button class="btn" id="cmpBtn">Send</button></div></div>
+    <p>Sends one request directly, through the gateway (Tor), and through Helios if it is running. Needs <code>./lab.sh tor</code> and <code>./lab.sh gateway</code>.</p>
+    <div id="cmpOut"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="results" class="tab">
+  <div class="card">
+    <h2>Speed and reliability</h2>
+    <p class="hint">Bar = median time per call, thin line = 95th percentile (the slow tail). “Reused” keeps one connection open like a wallet does; “new” opens a fresh one each time.</p>
+    <div id="legend" class="legend"></div>
+    <div id="chart" class="chart"></div>
+    <div class="tip" id="tip"></div>
+    <details><summary>Table</summary><div id="benchTable"></div></details>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Which free Sepolia servers work?</h2>
+      <div class="row"><button class="btn ghost" id="svDirect">Check now (direct)</button><button class="btn ghost" id="svTor">Check now (through Tor)</button></div></div>
+    <div id="surveyOut"></div>
+  </div>
+  <div class="card" id="toolsCard">
+    <h2>Helios and Anvil through Tor</h2>
+    <div id="toolsOut"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="next" class="tab">
+  <div class="grid2">
+    <div class="card">
+      <h2>Person 1 (Network and RPC)</h2>
+      <table class="tbl status" id="p1"></table>
+    </div>
+    <div class="card">
+      <h2>Person 2 (MetaMask and privacy analysis), next</h2>
+      <ol class="steps">
+        <li>List MetaMask's background requests: Infura RPC, phishing detection, prices, token lists, security alerts, transaction simulation.</li>
+        <li>Point MetaMask's Sepolia RPC at our gateway (<code>http://127.0.0.1:8546</code>) and capture traffic with mitmproxy and Wireshark: which requests now go through Tor, and which still go direct?</li>
+        <li>Test whether OpenRouter and Cloudflare-fronted services accept Tor.</li>
+        <li>Make the dummy Sepolia payment through the gateway and record errors, blocks and rate limits.</li>
+        <li>Merge both halves into the who-sees-what table.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Run it</h2>
+<pre class="cmd">cd research/tor-rpc
+./getTools.sh          # Tor, Anvil, Helios (checksums verified)
+./lab.sh tor           # start Tor, expect "IsTor": true
+./lab.sh probe         # do the free servers and Infura accept Tor?
+./lab.sh gateway       # start the gateway
+./lab.sh bench         # direct vs Tor, about 15 min
+./lab.sh helios        # Helios through Tor
+./lab.sh anvil         # Anvil simulation through Tor
+./lab.sh failclosed    # stop Tor under the gateway
+python3 ui/server.py   # this page</pre>
+  </div>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

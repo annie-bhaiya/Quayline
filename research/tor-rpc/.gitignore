@@ -1,0 +1,14 @@
+# downloaded binaries (./getTools.sh) and runtime state
+tools/
+run/torData/
+run/heliosData/
+run/*.pid
+run/tor.log
+__pycache__/
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+!results/*.out
+!results/*.log

@@ -1,0 +1,8 @@
+# append to /etc/tor/torrc, then: sudo systemctl restart tor
+# SOCKS port for curl / python / node (use socks5h:// so DNS goes through tor too)
+SocksPort 127.0.0.1:9050 IsolateSOCKSAuth
+# HTTP CONNECT port for tools that only understand HTTPS_PROXY (Helios / Anvil, to be tested)
+HTTPTunnelPort 127.0.0.1:9080
+# never let tor fall back to resolving or connecting outside the circuit
+SafeSocks 1
+TestSocks 1

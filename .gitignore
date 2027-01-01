@@ -11,7 +11,7 @@ state/
 keystore/
 # Per-run audit traces (local logs of your own requests)
 results/traces/
-node_modules/
+node_modules
 dist/
 kernel/build/
 *.sqlite
@@ -23,5 +23,7 @@ eval/.runs/
 
 # Local research and UI captures
 /screenshots/
-/research/
+/research/tor-rpc/run/
+/research/tor-rpc/results/
+*.log
 /packages/web/.impeccable/review/
