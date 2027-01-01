@@ -1,0 +1,26 @@
+@import "../../web/src/styles/type.css";
+:root {
+  --bg:#f3f7f6; --panel:#fff; --line:#d6e3e0; --fg:#102e38; --mut:#51696f; --acc:#006854;
+  --allow:#285627; --confirm:#754611; --clarify:#59348a; --deny:#982938;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 var(--font); }
+button { font:inherit; padding:9px 15px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+button.primary { background:#075e51; border-color:transparent; color:#fff; font-weight:700; border-radius:999px; }
+button.danger { background:var(--deny); border-color:var(--deny); color:#fff; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+button:hover:not(:disabled) { border-color:var(--acc); }
+a { color:var(--acc); }
+details > summary { cursor:pointer; }
+input, textarea, select { font:inherit; padding:6px 8px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; margin:10px 0; }
+.muted { color:var(--mut); }
+.badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; background:var(--mut); }
+.badge.ALLOW,.badge.ENS_VERIFIED,.badge.ADDRESS_BOOK { background:var(--allow); }
+.badge.CONFIRM,.badge.USER_TYPED { background:var(--confirm); }
+.badge.CLARIFY { background:var(--clarify); }
+.badge.DENY,.badge.UNTRUSTED { background:var(--deny); }
+.banner { padding:8px 12px; border-radius:6px; margin:6px 0; border:1px solid var(--confirm); background:rgba(232,130,12,.12); }
+.banner.err { border-color:var(--deny); background:rgba(214,48,58,.14); }
+.banner.ok { border-color:var(--allow); background:rgba(26,154,74,.14); }
