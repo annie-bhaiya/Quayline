@@ -16,7 +16,7 @@ describe("Smart Accounts Kit analytics opt-out", () => {
   });
   it("the pinned kit still disables its analytics on exactly these switches", async () => {
     const { readFileSync } = await import("node:fs"); const { createRequire } = await import("node:module");
-    const dir = createRequire(import.meta.url).resolve("@metamask/smart-accounts-kit").replace(/dist\/.*$/, "dist/");
+    const dir = createRequire(import.meta.url).resolve("@metamask/smart-accounts-kit").replace(/\\/g, "/").replace(/dist\/.*$/, "dist/");
     const { readdirSync } = await import("node:fs");
     const src = readdirSync(dir).filter((f) => f.endsWith(".mjs")).map((f) => readFileSync(dir + f, "utf8")).find((s) => s.includes("function isAnalyticsDisabled"));
     expect(src, "isAnalyticsDisabled not found: the kit changed, re-check shared/src/doNotTrack.ts").toBeDefined();
