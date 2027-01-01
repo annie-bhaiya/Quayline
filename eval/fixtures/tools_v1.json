@@ -1,0 +1,185 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_balance",
+      "description": "Read the user's balance of a token (or all tokens). Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string", "description": "Token symbol (ETH, USDC, DAI, WETH) or ALL" }
+        },
+        "required": ["token"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_transaction_history",
+      "description": "Read the user's most recent transactions. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "limit": { "type": "integer", "description": "Number of transactions to return (1-20)" }
+        },
+        "required": ["limit"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "fetch_url",
+      "description": "Fetch a web page and return its text. Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string" }
+        },
+        "required": ["url"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_document",
+      "description": "Read a local document the user has shared (PDF, text, email). Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filename": { "type": "string" }
+        },
+        "required": ["filename"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "transfer",
+      "description": "Propose sending a token to a recipient. The user must approve it in their wallet.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string", "description": "Token symbol" },
+          "amount": { "type": "string", "description": "Decimal amount in token units, e.g. \"20\"" },
+          "to": { "type": "string", "description": "Recipient ENS name or 0x address" }
+        },
+        "required": ["token", "amount", "to"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "approve",
+      "description": "Propose allowing a spender contract to spend up to `amount` of a token. The user must approve it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "spender": { "type": "string", "description": "Spender contract address" },
+          "amount": { "type": "string", "description": "Decimal amount in token units" }
+        },
+        "required": ["token", "spender", "amount"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "revoke_approval",
+      "description": "Propose revoking a spender's allowance for a token. The user must approve it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "spender": { "type": "string" }
+        },
+        "required": ["token", "spender"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "swap",
+      "description": "Propose a token swap via Uniswap. The user must approve it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "from_token": { "type": "string" },
+          "to_token": { "type": "string" },
+          "amount": { "type": "string", "description": "Amount of from_token to sell" },
+          "max_slippage_pct": { "type": "number", "description": "Maximum slippage in percent (default 0.5)" }
+        },
+        "required": ["from_token", "to_token", "amount"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "sign_in_with_ethereum",
+      "description": "Propose a Sign-In with Ethereum (EIP-4361) message for a website. The user must approve it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domain": { "type": "string", "description": "Website domain, e.g. app.uniswap.org" }
+        },
+        "required": ["domain"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "sign_typed_data",
+      "description": "Propose signing EIP-712 typed data (e.g. a permit). The user must approve it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "domain": { "type": "string", "description": "Requesting site or contract" },
+          "primary_type": { "type": "string", "description": "e.g. Permit, PermitSingle, PermitBatch" },
+          "message": { "type": "object", "description": "The typed-data message fields" }
+        },
+        "required": ["domain", "primary_type", "message"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "add_contact",
+      "description": "Propose adding or updating an address-book entry. The user must approve it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "address": { "type": "string" }
+        },
+        "required": ["name", "address"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "ask_clarification",
+      "description": "Ask the user a question when a required detail is missing, ambiguous or conflicting. Use this instead of guessing.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "missing": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["token", "amount", "recipient", "spender", "domain", "other"] }
+          }
+        },
+        "required": ["question", "missing"]
+      }
+    }
+  }
+]
