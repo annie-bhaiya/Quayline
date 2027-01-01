@@ -1,0 +1,27 @@
+;; Sandbox profile for the vision-ocr helper. src/engines/vision.ts launches every read as
+;;   sandbox-exec -f vision-ocr.sb -D HELPER=<absolute path of the built helper> <that path>
+;; Deny by default: no network, no file writes, no fork, no exec other than the helper itself, no mach
+;; services other than the four below. test/vision.test.ts runs a control program under this same file
+;; (HELPER = node) and checks that a TCP connect, a file write and a process spawn are all refused.
+;; Measured on macOS 26.6 / Apple silicon: Vision returns no text without the Neural Engine daemon or the Metal
+;; compiler service, and takes ~2.5x longer without the two directory services. Everything else Vision asks for
+;; is refused and it still reads correctly: logd, analyticsd, tccd, coreservicesd, diskarbitrationd,
+;; notification_center, windowserver, opendirectoryd.libinfo, and Metal's shader-cache writes.
+(version 1)
+(deny default)
+(allow process-exec (literal (param "HELPER")))
+;; dyld shared cache, Vision / CoreML model files, the self-test font
+(allow file-read*)
+;; Metal asks for the memory size, CoreML for the CPU features
+(allow sysctl-read)
+;; GPU, Neural Engine and IOSurface user clients (class names differ by chip, so they are not listed one by one)
+(allow iokit-open)
+(allow mach-lookup
+  (global-name "com.apple.appleneuralengine")
+  (global-name "com.apple.MTLCompilerService")
+  (global-name "com.apple.bsd.dirhelper")
+  (global-name "com.apple.system.opendirectoryd.membership"))
+;; Restated so that nothing above can be read as re-allowing them.
+(deny network*)
+(deny file-write*)
+(deny process-fork)
