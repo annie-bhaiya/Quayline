@@ -1,0 +1,157 @@
+.win-head { position: sticky; top: 0; z-index: 5; }
+.win-head strong { display: block; font-size: var(--size-body); }
+.win-sub { display: block; font-size: var(--size-xs); color: var(--ink-3); }
+.win-host { color: var(--ink-3); font-size: var(--size-xs); }
+
+.win-main { max-width: 660px; margin: 0 auto; padding: 24px 16px 56px; display: flex; flex-direction: column; gap: 20px; }
+#list { display: flex; flex-direction: column; gap: 14px; }
+
+/* wallet strip */
+.wallet { padding: 10px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-card); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--size-compact); color: var(--ink-2); }
+.wallet select { height: 34px; }
+
+/* the queue */
+.queue-title .display { font-size: var(--size-figure); }
+.queue-title p { margin-top: 6px; }
+.queue { display: flex; flex-direction: column; gap: 12px; }
+.queue.done[hidden] { display: none; }
+.queue.done::before { content: attr(data-label); font-size: var(--size-label); font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 10px; }
+
+/* one approval: a folded header that always says what and how much; the cheque opens under it */
+.ap { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--r-lg); overflow: hidden; scroll-margin-top: 76px; transition: box-shadow .15s, border-color .15s; }
+.ap.open { border-color: var(--rule-2); }
+.ap-head { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: fit-content(38%) minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+  padding: 13px 18px; background: var(--paper-2); }
+.ap.open .ap-head { border-bottom: 1px solid var(--rule); }
+.ap-head:hover { background: var(--paper); }
+.ap-head:focus-visible { outline: 2px solid var(--query); outline-offset: -2px; }
+.ap-kind { font-weight: 700; font-size: var(--size-small); line-height: 1.3; color: var(--ink-3); }
+.ap-sum { font-weight: 800; font-size: var(--size-body); display: flex; min-width: 0; white-space: nowrap; }
+.ap-who { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ap-amt { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.ap-timer { font: 600 12.5px var(--mono); color: var(--ink-2); white-space: nowrap; display: inline-flex; }
+.ap-timer > span { display: inline-flex; align-items: center; gap: 5px; }
+.ap-timer svg.i { width: 14px; height: 14px; }
+.ap-timer.low { color: var(--stop); }
+.ap-chev { display: grid; place-items: center; color: var(--ink-3); transition: transform .15s; }
+.ap.open .ap-chev { transform: rotate(180deg); }
+.ap-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.ap-body[hidden], .ap-foot[hidden] { display: none; }
+.ap-foot { padding: 16px 18px 18px; border-top: 1px solid var(--rule); background: var(--paper); display: flex; flex-direction: column; gap: 10px; }
+.ap-foot label.sig-label { font-size: var(--size-compact); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.sig-n { width: 20px; height: 20px; border-radius: 50%; background: var(--brand-fill); color: var(--on-brand); font-size: var(--size-xs); font-weight: 800; display: inline-grid; place-items: center; flex-shrink: 0; }
+.ap-actions { display: flex; gap: 10px; margin-top: 4px; }
+.ap-actions .sign { flex: 1; }
+.ap-status:empty { display: none; }
+.ap-progress { display: flex; align-items: center; gap: 10px; font-size: var(--size-compact); color: var(--ink-2); }
+.ap.expired .ap-sum { color: var(--ink-3); text-decoration: line-through; }
+
+/* attention: everything that needs a look, in one callout */
+.attn { border-radius: var(--r); padding: 12px 14px; font-size: var(--size-compact); line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+.attn.check { background: var(--check-tint); color: var(--check); }
+.attn.stop { background: var(--stop-tint); color: var(--stop-mark-ink); }
+.attn-title { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.attn-title svg.i { width: 17px; height: 17px; }
+.attn ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.attn p { margin: 0; }
+
+.ap-origin { font-size: var(--size-compact); color: var(--ink-2); }
+.ap-origin q { font-weight: 700; color: var(--ink); }
+
+/* at a glance: three short facts in a row (wrapping on narrow screens) */
+.ap-glance { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ap-glance > div { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 9px 12px; min-width: 0; }
+.ap-glance dt { font-size: var(--size-xs); color: var(--ink-3); font-weight: 600; }
+.ap-glance dd { margin: 2px 0 0; font-size: var(--size-compact); overflow-wrap: anywhere; }
+
+/* all details */
+.ap-more > summary { min-height: 44px; min-width: 44px; font-size: var(--size-compact); }
+.autopay > summary, .risk-override > summary { min-height: 44px; }
+.ap-more-body { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
+.ap-sub { display: flex; flex-direction: column; gap: 8px; }
+.ap-sub h4 { margin: 0; font-size: var(--size-small); font-weight: 700; color: var(--ink-2); }
+
+/* signed or voided: a receipt line in place of the cheque */
+.ap-receipt { display: flex; align-items: center; gap: 12px; padding: 12px 18px; font-size: var(--size-compact); }
+.ap-receipt[hidden] { display: none; }
+.ap-receipt > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.ap-receipt-mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.ap.signed .ap-receipt-mark { background: var(--ok-tint); color: var(--ok); }
+.ap.voided .ap-receipt-mark { background: var(--lilac-2); color: var(--ink-2); }
+.ap.signed .ap-head, .ap.voided .ap-head { cursor: default; }
+.ap.signed .ap-chev, .ap.voided .ap-chev { display: none; }
+.ap.signed .ap-timer { color: var(--ok); }
+.ap.signed, .ap.voided { box-shadow: none; }
+.ap.voided .ap-sum { color: var(--ink-3); }
+
+/* standing order */
+.periods { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 5px; margin-top: 14px; }
+.periods div { border: 1px dashed var(--rule-2); border-radius: var(--r-mark); padding: 6px 4px; text-align: center; font-size: var(--size-xs); color: var(--ink-3); }
+.periods b { display: block; font: 700 12.5px var(--mono); color: var(--ink); }
+.worst { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: var(--size-compact); }
+.worst strong { font-weight: 800; }
+.optin { border: 1.5px solid var(--ink); border-radius: var(--r-sm); padding: 14px; background: var(--paper); display: flex; flex-direction: column; gap: 10px; }
+
+/* empty and automatic payments */
+.empty { text-align: center; padding: 56px 20px 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.empty-mark { width: 52px; height: 52px; border-radius: 50%; background: var(--ok-tint); color: var(--ok); display: grid; place-items: center; margin-bottom: 6px; }
+.empty-mark svg.i { width: 26px; height: 26px; }
+.empty .display { font-size: var(--size-figure); }
+.empty p { color: var(--ink-3); max-width: 44ch; }
+.autopay { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-card); padding: 14px 18px; }
+.autopay > summary { font-size: var(--size-body); color: var(--ink); }
+.autopay-body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.sched { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--r-sm); padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sched .grow > div:first-child { font-weight: 700; }
+
+@media (max-width: 520px) {
+  .ap-head { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ap-kind { grid-column: 1 / -1; }
+  .cheque .payee { font-size: var(--size-page); }
+}
+/* the red rail is drawn over the edge, so a risky row's content lines up with the others */
+.ap.risk { position: relative; }
+.ap.risk::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: var(--stop); z-index: 1; pointer-events: none; }
+.ap-kind { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ap-flag { font-size: var(--size-xs); font-weight: 800; color: var(--stop); background: var(--stop-tint); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+
+.ap-sum { flex-wrap: wrap; }
+.ap-amt { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.comparison-legend { margin-top: 9px; }
+.lookalike-address .addr .g:is(.key, .boxed) { background: transparent; color: inherit; outline: none; }
+.ap:has(.risk-override[open]) .lookalike-address .addr .g:is(.key, .boxed) { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 420px) {
+  .ap-body, .ap-foot { padding-inline: 12px; }
+  .ap-head { gap: 8px; padding-inline: 12px; }
+  .ap-actions { flex-wrap: wrap; }
+  .ap-actions > button { white-space: normal; min-height: 40px; height: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap.open .ap-body { transform-origin: top; animation: layer-unfold .3s var(--ease); }
+  .ap-receipt-mark { animation: layer-stamp .42s var(--ease); }
+  .autopay[open] .autopay-body { transform-origin: top; animation: layer-unfold .28s var(--ease); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap.signed .ap-receipt-mark path {
+    stroke-dasharray: 32;
+    animation: sign-stroke .36s .06s var(--ease) backwards;
+  }
+  .ap-progress:has(.spin) {
+    position: relative; padding-bottom: 6px;
+  }
+  .ap-progress:has(.spin)::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--signal-pink), transparent) 0 0 / 35% 100% no-repeat;
+    animation: signature-pending 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes sign-stroke { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes signature-pending { to { background-position: 100% 0; } }
+
+
+.wallet { background: var(--query-tint); border-color: transparent; padding: 16px; }
+.win-head strong { font-size: 1.2rem; }
+.win-sub { font-family: var(--font); letter-spacing: normal; }
+.queue-title .display { font-size: clamp(2rem, 5vw, 2.75rem); }
