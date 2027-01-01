@@ -1,0 +1,1 @@
+{"id": 8, "method": "decode", "params": {"kind": "siwe", "payload": "app.example wants you to sign in with your Ethereum account:\n0x8bA1f109551bD432803012645Ac136ddd64DBA72\n\nSign in\n\nURI: https://app.example\nVersion: 1\nChain ID: 11155111\nNonce: abcd1234efgh\nIssued At: 2026-11-08T14:00:00Z\nExpiration Time: 2026-11-08T14:10:00Z"}}
