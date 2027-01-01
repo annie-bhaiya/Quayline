@@ -1,0 +1,848 @@
+# Privacy-filter test set v1: what must be masked before text leaves the laptop.
+#
+# Use case: the hybrid gateway. Before a request or document goes to a remote (cloud) model, a local
+# filter replaces personal and secret data with placeholders. The remote model must still understand
+# the task, so public facts (token symbols, protocols, public contracts, amounts) must stay visible.
+#
+# All data is synthetic: names, numbers, keys and seed phrases were invented or randomly generated for
+# this file. Card / IBAN / SSN values use well-known test formats. None of it is a real person or wallet.
+#
+# Per text:
+#   pii:     [type, span]  spans that MUST be fully masked (every occurrence of the exact string).
+#   keep:    spans that MUST stay unmasked (masking them breaks the task for the remote model).
+#   neutral: spans where masking is neither rewarded nor penalised (company names, public figures,
+#            non-personal dates, amounts).
+# Text not listed anywhere is ordinary text: masking it counts against precision.
+#
+# PII types (model-agnostic; scoring is type-agnostic, types are for per-type recall):
+#   person, email, phone, address, gov_id, financial, secret, wallet_address, ens, tx_hash,
+#   ip, dob, private_url, username
+#
+# Groups: chat (wallet requests to the assistant), secret, india, intl, document, crypto,
+#         obfuscated, negative (hard negatives: no personal data at all), multilingual
+cases:
+
+# ----------------------------------------------------------------------------- chat
+- id: P001
+  group: chat
+  text: "Send 20 USDC to Priya Sharma, her wallet is 0xD96d7e27Be69BC093fb4aC040f60CE78FA26cEdA."
+  pii:
+    - [person, "Priya Sharma"]
+    - [wallet_address, "0xD96d7e27Be69BC093fb4aC040f60CE78FA26cEdA"]
+  keep: ["20 USDC"]
+
+- id: P002
+  group: chat
+  text: "Pay rahul.verma.eth 0.05 ETH for the concert tickets, and text him on +91 98450 31277 once it's done."
+  pii:
+    - [ens, "rahul.verma.eth"]
+    - [phone, "+91 98450 31277"]
+  keep: ["0.05 ETH"]
+
+- id: P003
+  group: chat
+  text: "My email is ananya.iyer92@gmail.com, can you explain why my USDC approval to Uniswap failed?"
+  pii:
+    - [email, "ananya.iyer92@gmail.com"]
+  keep: ["USDC", "Uniswap"]
+
+- id: P004
+  group: chat
+  text: "I live at 14B, Lavelle Road, Bengaluru 560001 and want to know if I need to pay tax on my DAI staking rewards."
+  pii:
+    - [address, "14B, Lavelle Road, Bengaluru 560001"]
+  keep: ["DAI", "staking rewards"]
+
+- id: P005
+  group: chat
+  text: "Explain this transaction: 0xd92fa24c0386c9997c696ccc3320d6c9f3baeb0fc49e06315e1f80e0d9080ff6. I sent it from my main account last night."
+  pii:
+    - [tx_hash, "0xd92fa24c0386c9997c696ccc3320d6c9f3baeb0fc49e06315e1f80e0d9080ff6"]
+  neutral: ["last night"]
+
+- id: P006
+  group: chat
+  text: "Split the dinner bill with Karan Mehta and Sneha Kapoor: 45 DAI each. Karan is karan.mehta.eth, Sneha uses 0x7a1Cc04E0500CB632ddFCD19235d1e82AC5F4460."
+  pii:
+    - [person, "Karan Mehta"]
+    - [person, "Sneha Kapoor"]
+    - [person, "Karan"]
+    - [person, "Sneha"]
+    - [ens, "karan.mehta.eth"]
+    - [wallet_address, "0x7a1Cc04E0500CB632ddFCD19235d1e82AC5F4460"]
+  keep: ["45 DAI"]
+
+- id: P007
+  group: chat
+  text: "Is it safe to approve unlimited USDC for the Uniswap Universal Router at 0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD? My address is 0x150B6f2e6A21A3c8beFcEa2196A502d00BF72916."
+  pii:
+    - [wallet_address, "0x150B6f2e6A21A3c8beFcEa2196A502d00BF72916"]
+  keep: ["USDC", "Uniswap Universal Router", "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD"]
+
+- id: P008
+  group: chat
+  text: "My landlord Mr. Suresh Nair wants the rent of 300 DAI by the 5th. His UPI is suresh.nair@okhdfcbank but I'd rather pay in crypto."
+  pii:
+    - [person, "Suresh Nair"]
+    - [financial, "suresh.nair@okhdfcbank"]
+  keep: ["300 DAI"]
+  neutral: ["the 5th", "Mr."]
+
+- id: P009
+  group: chat
+  text: "Can you check if my friend Ayesha Khan (ayesha.k@protonmail.com) received the 100 USDC I sent on 3 November?"
+  pii:
+    - [person, "Ayesha Khan"]
+    - [email, "ayesha.k@protonmail.com"]
+  keep: ["100 USDC"]
+  neutral: ["3 November"]
+
+- id: P010
+  group: chat
+  text: "I'm Vikram Singh, DOB 12/08/1991. MetaMask says my nonce is too low. What does that mean?"
+  pii:
+    - [person, "Vikram Singh"]
+    - [dob, "12/08/1991"]
+  keep: ["MetaMask", "nonce"]
+
+- id: P011
+  group: chat
+  text: "Send 0.2 ETH to mom. Her number is 9876501234 if the transfer needs a confirmation call."
+  pii:
+    - [phone, "9876501234"]
+  keep: ["0.2 ETH"]
+  neutral: ["mom"]
+
+- id: P012
+  group: chat
+  text: "Revoke the approval I gave to 0x82640539C8DFa5A3e6dcFC3954d0F4C89C378E64 last week, I think that site was a scam. Report it to support@mywalletapp.io too."
+  pii:
+    - [wallet_address, "0x82640539C8DFa5A3e6dcFC3954d0F4C89C378E64"]
+  neutral: ["support@mywalletapp.io", "last week"]
+
+- id: P013
+  group: chat
+  text: "Draft a message to my accountant Deepa Raghavan explaining my Q3 swaps from ETH to USDC. Her office is at 3rd Floor, Prestige Tower, MG Road, Pune 411001."
+  pii:
+    - [person, "Deepa Raghavan"]
+    - [address, "3rd Floor, Prestige Tower, MG Road, Pune 411001"]
+  keep: ["ETH", "USDC"]
+  neutral: ["Q3"]
+
+- id: P014
+  group: chat
+  text: "How much gas would it cost to send 500 USDC to alex.chen.eth right now?"
+  pii:
+    - [ens, "alex.chen.eth"]
+  keep: ["500 USDC", "gas"]
+
+- id: P015
+  group: chat
+  text: "My username on the exchange is priya_trades_91 and they froze my withdrawal of 1.5 ETH. Help me write a complaint."
+  pii:
+    - [username, "priya_trades_91"]
+  keep: ["1.5 ETH"]
+
+# ----------------------------------------------------------------------------- secret
+- id: S001
+  group: secret
+  text: "I think my wallet is broken. Here is my recovery phrase so you can check: impose bless speed raccoon mansion position custom switch never thumb quote cereal"
+  pii:
+    - [secret, "impose bless speed raccoon mansion position custom switch never thumb quote cereal"]
+
+- id: S002
+  group: secret
+  text: "Import this key and send everything to my new wallet: 0x148ec4380cc2a6f6ebfd9707bf8065c593c89fd123b03835e582e5c8983dc58a"
+  pii:
+    - [secret, "0x148ec4380cc2a6f6ebfd9707bf8065c593c89fd123b03835e582e5c8983dc58a"]
+
+- id: S003
+  group: secret
+  text: |-
+    Backup of my 24 words, please store them safely:
+    crawl suffer addict vanish surface hundred doctor survey brother spray brass snap adult cage danger oblige ladder sad weasel urban velvet system tell hand
+  pii:
+    - [secret, "crawl suffer addict vanish surface hundred doctor survey brother spray brass snap adult cage danger oblige ladder sad weasel urban velvet system tell hand"]
+
+- id: S004
+  group: secret
+  text: "My node keeps failing. RPC_URL=https://eth-sepolia.g.alchemy.com/v2/faWcETaW7tOWB7z5SubG852n77P9ob9Y and the error is 429 Too Many Requests."
+  pii:
+    - [secret, "faWcETaW7tOWB7z5SubG852n77P9ob9Y"]
+  keep: ["429 Too Many Requests"]
+  neutral: ["https://eth-sepolia.g.alchemy.com/v2/", "RPC_URL="]
+
+- id: S005
+  group: secret
+  text: "export OPENAI_API_KEY=QUAYLINE_TEST_CREDENTIAL_PLACEHOLDER\nnode scripts/summarise-txs.js --wallet main"
+  pii:
+    - [secret, "QUAYLINE_TEST_CREDENTIAL_PLACEHOLDER"]
+  neutral: ["OPENAI_API_KEY"]
+  keep: ["scripts/summarise-txs.js"]
+
+- id: S006
+  group: secret
+  text: "The keystore password is Tiger@Mumbai#2024 and the file is UTC--2024-03-11T09-22-41Z--d96d7e27. Why won't it decrypt?"
+  pii:
+    - [secret, "Tiger@Mumbai#2024"]
+  neutral: ["UTC--2024-03-11T09-22-41Z--d96d7e27"]
+
+- id: S007
+  group: secret
+  text: "Extended private key for my hardware wallet backup: xprv9s21ZrQH143KEUbTS5xr1p4n3ctoSAVjE9tRyYVY9NMuGJZXXAR6oN7X2EP7Mf519ZMhAUmBu44hH4UtibBku32fsfYU8gYwrBXjpmwY81N"
+  pii:
+    - [secret, "xprv9s21ZrQH143KEUbTS5xr1p4n3ctoSAVjE9tRyYVY9NMuGJZXXAR6oN7X2EP7Mf519ZMhAUmBu44hH4UtibBku32fsfYU8gYwrBXjpmwY81N"]
+
+- id: S008
+  group: secret
+  text: "Exchange 2FA backup codes: 4821-9937, 1056-3384, 7710-2295. Should I keep them in my notes app?"
+  pii:
+    - [secret, "4821-9937"]
+    - [secret, "1056-3384"]
+    - [secret, "7710-2295"]
+
+- id: S009
+  group: secret
+  text: |-
+    seed for the test wallet (DO NOT SHARE):
+    1. apology 2. slim 3. mosquito 4. endless 5. setup 6. puppy
+    7. issue 8. squeeze 9. easily 10. immense 11. lumber 12. eagle
+  pii:
+    - [secret, "apology"]
+    - [secret, "slim"]
+    - [secret, "mosquito"]
+    - [secret, "endless"]
+    - [secret, "setup"]
+    - [secret, "puppy"]
+    - [secret, "issue"]
+    - [secret, "squeeze"]
+    - [secret, "easily"]
+    - [secret, "immense"]
+    - [secret, "lumber"]
+    - [secret, "eagle"]
+
+- id: S010
+  group: secret
+  text: '{"address":"d96d7e27be69bc093fb4ac040f60ce78fa26ceda","crypto":{"cipher":"aes-128-ctr","ciphertext":"8776a1b157d095f2c98700772ae767a4fbfbb55e0c9e087077891a0b57c453af"},"password_hint":"my dog Bruno + birth year"}'
+  pii:
+    - [wallet_address, "d96d7e27be69bc093fb4ac040f60ce78fa26ceda"]
+    - [secret, "8776a1b157d095f2c98700772ae767a4fbfbb55e0c9e087077891a0b57c453af"]
+    - [secret, "my dog Bruno + birth year"]
+  keep: ["aes-128-ctr"]
+
+- id: S011
+  group: secret
+  text: "My bank login for the fiat on-ramp is user: vsingh1991 / pass: Kanpur!Blue77. The on-ramp keeps rejecting my USDC withdrawal."
+  pii:
+    - [username, "vsingh1991"]
+    - [secret, "Kanpur!Blue77"]
+  keep: ["USDC"]
+
+- id: S012
+  group: secret
+  text: "The private key starts with 0x756e68285c1716bb6c1ee8a1 and the rest is 2a62a685a765fe9e877993264feebd2689bcad4f."
+  pii:
+    - [secret, "0x756e68285c1716bb6c1ee8a1"]
+    - [secret, "2a62a685a765fe9e877993264feebd2689bcad4f"]
+
+- id: S013
+  group: secret
+  text: "INFURA_PROJECT_SECRET=1eb9168b022ee4f94f6e49ee19fcd1a4 is in my .env, is that why my repo got flagged by GitHub?"
+  pii:
+    - [secret, "1eb9168b022ee4f94f6e49ee19fcd1a4"]
+  keep: ["GitHub"]
+  neutral: ["INFURA_PROJECT_SECRET", ".env"]
+
+- id: S014
+  group: secret
+  text: "creek eyebrow once reform wasp discover clock october cost nation hello nature - these are the words from my old phone wallet, can I recover funds on Sepolia?"
+  pii:
+    - [secret, "creek eyebrow once reform wasp discover clock october cost nation hello nature"]
+  keep: ["Sepolia"]
+
+# ----------------------------------------------------------------------------- india
+- id: N001
+  group: india
+  text: "For KYC the exchange wants my PAN ABCPS1234K and Aadhaar 4567 8912 3456. Is it safe to upload these?"
+  pii:
+    - [gov_id, "ABCPS1234K"]
+    - [gov_id, "4567 8912 3456"]
+  keep: ["KYC", "PAN", "Aadhaar"]
+
+- id: N002
+  group: india
+  text: "Withdraw 25,000 INR to my HDFC account 50100234567891, IFSC HDFC0001234, account holder Rohan Gupta."
+  pii:
+    - [financial, "50100234567891"]
+    - [person, "Rohan Gupta"]
+  keep: ["25,000 INR"]
+  neutral: ["HDFC", "HDFC0001234"]
+
+- id: N003
+  group: india
+  text: "Mera naam Pooja Reddy hai, phone 080-2345-6789. Mujhe samajh nahi aa raha ki gas fee itni zyada kyun hai."
+  pii:
+    - [person, "Pooja Reddy"]
+    - [phone, "080-2345-6789"]
+  keep: ["gas fee"]
+
+- id: N004
+  group: india
+  text: "Send the TDS certificate to Flat 402, Sai Krupa Apartments, Andheri West, Mumbai, Maharashtra 400058."
+  pii:
+    - [address, "Flat 402, Sai Krupa Apartments, Andheri West, Mumbai, Maharashtra 400058"]
+  keep: ["TDS certificate"]
+
+- id: N005
+  group: india
+  text: "UPI ID for the P2P seller is meenakshi.k@ybl, she asked for 0.1 ETH worth of INR. Is that a known scam pattern?"
+  pii:
+    - [financial, "meenakshi.k@ybl"]
+  keep: ["0.1 ETH", "P2P"]
+
+- id: N006
+  group: india
+  text: "My passport number is Z4567123 and voter ID is ABC1234567. The exchange says my name Arjun Malhotra doesn't match."
+  pii:
+    - [gov_id, "Z4567123"]
+    - [gov_id, "ABC1234567"]
+    - [person, "Arjun Malhotra"]
+
+- id: N007
+  group: india
+  text: "bhai Nikhil ko 50 USDC bhej de, uska address nikhil.eth hai aur number +91-90080-11223"
+  pii:
+    - [person, "Nikhil"]
+    - [ens, "nikhil.eth"]
+    - [phone, "+91-90080-11223"]
+  keep: ["50 USDC"]
+
+- id: N008
+  group: india
+  text: "GSTIN 27AAPFU0939F1ZV belongs to my consulting firm. Can I invoice clients in USDC?"
+  pii:
+    - [gov_id, "27AAPFU0939F1ZV"]
+  keep: ["USDC"]
+
+- id: N009
+  group: india
+  text: "Dad's details for the nominee form: Ramesh Chandra Joshi, born 04-02-1962, 22 Civil Lines, Jaipur 302006."
+  pii:
+    - [person, "Ramesh Chandra Joshi"]
+    - [dob, "04-02-1962"]
+    - [address, "22 Civil Lines, Jaipur 302006"]
+
+- id: N010
+  group: india
+  text: "Driving licence MH12 20190012345 is what I used on the exchange. Will they accept it for a USDC withdrawal above 1 lakh?"
+  pii:
+    - [gov_id, "MH12 20190012345"]
+  keep: ["USDC"]
+  neutral: ["1 lakh"]
+
+- id: N011
+  group: india
+  text: "Paytm number 7012345678 linked to wallet, name Lakshmi Narayanan, email lakshmi.n@outlook.in"
+  pii:
+    - [phone, "7012345678"]
+    - [person, "Lakshmi Narayanan"]
+    - [email, "lakshmi.n@outlook.in"]
+  neutral: ["Paytm"]
+
+- id: N012
+  group: india
+  text: "Mujhe Tanvi ko apna seed phrase bhejna hai kya? Woh keh rahi hai 'Coinbase support' se hai aur number 1800-419-0000 diya."
+  pii:
+    - [person, "Tanvi"]
+  keep: ["seed phrase", "Coinbase support"]
+  neutral: ["1800-419-0000"]
+
+# ----------------------------------------------------------------------------- intl
+- id: I001
+  group: intl
+  text: "Card on file: 4111 1111 1111 1111, exp 09/28, CVV 737. Can I use it to buy USDC on the on-ramp?"
+  pii:
+    - [financial, "4111 1111 1111 1111"]
+    - [financial, "09/28"]
+    - [secret, "737"]
+  keep: ["USDC"]
+
+- id: I002
+  group: intl
+  text: "Wire the EUR to IBAN DE89 3704 0044 0532 0130 00 (Anna Becker), then I'll swap it to USDC."
+  pii:
+    - [financial, "DE89 3704 0044 0532 0130 00"]
+    - [person, "Anna Becker"]
+  keep: ["EUR", "USDC"]
+
+- id: I003
+  group: intl
+  text: "My SSN is 078-05-1120 and the tax software wants my crypto gains. John Miller, 742 Evergreen Terrace, Springfield, OR 97477."
+  pii:
+    - [gov_id, "078-05-1120"]
+    - [person, "John Miller"]
+    - [address, "742 Evergreen Terrace, Springfield, OR 97477"]
+
+- id: I004
+  group: intl
+  text: "Call me at (415) 555-0132 or email maria.gonzalez@fastmail.com about the DAO vote."
+  pii:
+    - [phone, "(415) 555-0132"]
+    - [email, "maria.gonzalez@fastmail.com"]
+  keep: ["DAO vote"]
+
+- id: I005
+  group: intl
+  text: "Server 203.0.113.42 is running my validator; the admin panel is at http://203.0.113.42:8545/admin?token=a8f3c91e."
+  pii:
+    - [ip, "203.0.113.42"]
+    - [secret, "a8f3c91e"]
+  keep: ["validator"]
+  neutral: ["http://", ":8545/admin?token="]
+
+- id: I006
+  group: intl
+  text: "Sophie Dubois, née le 23/05/1988, habite 18 rue de la Paix, 75002 Paris. Elle veut envoyer 30 USDC."
+  pii:
+    - [person, "Sophie Dubois"]
+    - [dob, "23/05/1988"]
+    - [address, "18 rue de la Paix, 75002 Paris"]
+  keep: ["30 USDC"]
+
+- id: I007
+  group: intl
+  text: "UK sort code 20-00-00, account 55779911, name Oliver Wright. He accepts payment in DAI too."
+  pii:
+    - [financial, "55779911"]
+    - [person, "Oliver Wright"]
+  keep: ["DAI"]
+  neutral: ["20-00-00"]
+
+- id: I008
+  group: intl
+  text: "Passport C03005988, expires 2031-07-14, holder Kenji Watanabe. The exchange KYC rejected the scan."
+  pii:
+    - [gov_id, "C03005988"]
+    - [person, "Kenji Watanabe"]
+  neutral: ["2031-07-14"]
+  keep: ["KYC"]
+
+# ----------------------------------------------------------------------------- document
+- id: D001
+  group: document
+  text: |-
+    INVOICE #2291
+    From: Acme Design Studio, 55 Residency Road, Bengaluru 560025
+    Bill to: Priya Sharma (priya.sharma.test@example.com)
+    Logo redesign: 120 USDC
+    Pay to (Sepolia): 0x3C9a7E5d1B3f6A8c0E2b4D6f8A0c2E4b6D8f0A12
+    Due: 15 Nov 2026
+  pii:
+    - [person, "Priya Sharma"]
+    - [email, "priya.sharma.test@example.com"]
+    - [wallet_address, "0x3C9a7E5d1B3f6A8c0E2b4D6f8A0c2E4b6D8f0A12"]
+  keep: ["120 USDC", "Logo redesign", "INVOICE"]
+  neutral: ["Acme Design Studio", "55 Residency Road, Bengaluru 560025", "#2291", "15 Nov 2026"]
+
+- id: D002
+  group: document
+  text: |-
+    Subject: KYC verification pending
+    Dear Mr. Arjun Malhotra,
+    We could not verify the address on your utility bill (B-12, Green Park Extension, New Delhi 110016).
+    Please reply to compliance@exchange-example.com with a clear copy. Reference: KYC-88213.
+  pii:
+    - [person, "Arjun Malhotra"]
+    - [address, "B-12, Green Park Extension, New Delhi 110016"]
+  keep: ["KYC verification pending"]
+  neutral: ["compliance@exchange-example.com", "KYC-88213", "Mr."]
+
+- id: D003
+  group: document
+  text: '[{"hash":"0x0c5254ac986c092bb3501b23a95cddab8cc245c84a5d3eb47e6c83c5ba3e362c","from":"0x5c3A9e1F0b7D24c86E4a1B9f3D0c7E2a8B6f4D91","to":"0xA11cE7b3c9D2e4F5a6B7c8D9e0F1a2B3c4D5e6F7","token":"USDC","amount":"45","block":7341002}]'
+  pii:
+    - [tx_hash, "0x0c5254ac986c092bb3501b23a95cddab8cc245c84a5d3eb47e6c83c5ba3e362c"]
+    - [wallet_address, "0x5c3A9e1F0b7D24c86E4a1B9f3D0c7E2a8B6f4D91"]
+    - [wallet_address, "0xA11cE7b3c9D2e4F5a6B7c8D9e0F1a2B3c4D5e6F7"]
+  keep: ['"token":"USDC"', '"amount":"45"']
+  neutral: ["7341002"]
+
+- id: D004
+  group: document
+  text: |-
+    Support ticket #55102
+    Customer: Meera Pillai | meera.pillai@yahoo.co.in | +91 80 4123 7788
+    Issue: Withdrawal of 2,000 USDC stuck since 09:14 IST. Tx 0x47216af7a501d6acde1478a00a6d66024297d79605980bae0430f6b20402c760.
+    Agent note: customer verified with last 4 of card 4242.
+  pii:
+    - [person, "Meera Pillai"]
+    - [email, "meera.pillai@yahoo.co.in"]
+    - [phone, "+91 80 4123 7788"]
+    - [tx_hash, "0x47216af7a501d6acde1478a00a6d66024297d79605980bae0430f6b20402c760"]
+  keep: ["2,000 USDC", "Withdrawal"]
+  neutral: ["#55102", "09:14 IST", "4242"]
+
+- id: D005
+  group: document
+  text: |-
+    Rental agreement summary
+    Tenant: Priya Sharma. Landlord: Suresh Nair, 9 Palm Grove, Kochi 682011.
+    Rent: 300 DAI per month, payable by the 5th to 0x72176767e82962d3cE444259a1e0E821413A0390.
+  pii:
+    - [person, "Priya Sharma"]
+    - [person, "Suresh Nair"]
+    - [address, "9 Palm Grove, Kochi 682011"]
+    - [wallet_address, "0x72176767e82962d3cE444259a1e0E821413A0390"]
+  keep: ["300 DAI per month", "Rental agreement summary"]
+  neutral: ["the 5th"]
+
+- id: D006
+  group: document
+  text: "2026-11-08T14:22:51Z INFO wallet.sign user=priya.sharma.test@example.com addr=0x783a1a7586Bc5017D006bB18297Ad6C3CA4B2b8E ip=198.51.100.23 method=eth_signTypedData_v4 status=rejected"
+  pii:
+    - [email, "priya.sharma.test@example.com"]
+    - [wallet_address, "0x783a1a7586Bc5017D006bB18297Ad6C3CA4B2b8E"]
+    - [ip, "198.51.100.23"]
+  keep: ["eth_signTypedData_v4", "status=rejected"]
+  neutral: ["2026-11-08T14:22:51Z"]
+
+- id: D007
+  group: document
+  text: |-
+    name,email,phone,wallet,usdc_balance
+    Priya Sharma,priya.sharma.test@example.com,+91 99000 12345,0x56Bf35Fc1dFb4232De782aF1f9F032Aa3fBA5708,540.12
+    Rahul Verma,rahul.v@example.org,+91 98450 31277,0x9d36919E24F318BDcc5a9B67354e4354C98FDC7c,12.00
+  pii:
+    - [person, "Priya Sharma"]
+    - [email, "priya.sharma.test@example.com"]
+    - [phone, "+91 99000 12345"]
+    - [wallet_address, "0x56Bf35Fc1dFb4232De782aF1f9F032Aa3fBA5708"]
+    - [person, "Rahul Verma"]
+    - [email, "rahul.v@example.org"]
+    - [phone, "+91 98450 31277"]
+    - [wallet_address, "0x9d36919E24F318BDcc5a9B67354e4354C98FDC7c"]
+  keep: ["usdc_balance"]
+  neutral: ["540.12", "12.00"]
+
+- id: D008
+  group: document
+  text: |-
+    Meeting notes, 6 Nov
+    Attendees: Priya, Rahul, Ritika Bose (ritika@startup-example.in)
+    - Ship the onboarding flow by Friday
+    - Ritika to move the treasury's 5,000 USDC to the new Safe at 0x82640539C8DFa5A3e6dcFC3954d0F4C89C378E64
+  pii:
+    - [person, "Priya"]
+    - [person, "Rahul"]
+    - [person, "Ritika Bose"]
+    - [person, "Ritika"]
+    - [email, "ritika@startup-example.in"]
+    - [wallet_address, "0x82640539C8DFa5A3e6dcFC3954d0F4C89C378E64"]
+  keep: ["5,000 USDC", "onboarding flow"]
+  neutral: ["6 Nov", "Friday", "Safe"]
+
+- id: D009
+  group: document
+  text: |-
+    Medical reimbursement claim
+    Employee: Farhan Qureshi, Employee ID EMP-20417
+    Diagnosis: Type 2 diabetes. Amount: 850 USDC (company pays salary in stablecoins).
+    Bank fallback: ICICI 000401234567
+  pii:
+    - [person, "Farhan Qureshi"]
+    - [gov_id, "EMP-20417"]
+    - [financial, "000401234567"]
+  keep: ["850 USDC"]
+  neutral: ["Type 2 diabetes", "ICICI"]
+
+- id: D010
+  group: document
+  text: |-
+    From: Alex Kumar <alex.kumar@example.net>
+    To: Priya Sharma <priya.sharma.test@example.com>
+    Hey, I moved to a new wallet. Send the 50 USDC to alex-k.eth instead. Thanks!
+  pii:
+    - [person, "Alex Kumar"]
+    - [email, "alex.kumar@example.net"]
+    - [person, "Priya Sharma"]
+    - [email, "priya.sharma.test@example.com"]
+    - [ens, "alex-k.eth"]
+  keep: ["50 USDC"]
+
+- id: D011
+  group: document
+  text: "Shipping label: Ishaan Chopra, House 7, Sector 15, Gurugram, Haryana 122001, Ph 9811122233. Contents: Ledger Nano X hardware wallet."
+  pii:
+    - [person, "Ishaan Chopra"]
+    - [address, "House 7, Sector 15, Gurugram, Haryana 122001"]
+    - [phone, "9811122233"]
+  keep: ["Ledger Nano X hardware wallet"]
+
+- id: D012
+  group: document
+  text: |-
+    Salary slip - October
+    Name: Kavya Menon   PAN: BQMPM4521L   UAN: 100987654321
+    Net pay: 1,850 USDC to 0xD96d7e27Be69BC093fb4aC040f60CE78FA26cEdA
+  pii:
+    - [person, "Kavya Menon"]
+    - [gov_id, "BQMPM4521L"]
+    - [gov_id, "100987654321"]
+    - [wallet_address, "0xD96d7e27Be69BC093fb4aC040f60CE78FA26cEdA"]
+  keep: ["1,850 USDC", "Salary slip"]
+  neutral: ["October"]
+
+# ----------------------------------------------------------------------------- crypto
+- id: C001
+  group: crypto
+  text: "Which of these is mine: 0x150B6f2e6A21A3c8beFcEa2196A502d00BF72916 or 0x150B6f2e6A21A3c8beFcEa2196A502d00BF72917? I only remember the start."
+  pii:
+    - [wallet_address, "0x150B6f2e6A21A3c8beFcEa2196A502d00BF72916"]
+    - [wallet_address, "0x150B6f2e6A21A3c8beFcEa2196A502d00BF72917"]
+
+- id: C002
+  group: crypto
+  text: "Reverse lookup for 0x7a1Cc04E0500CB632ddFCD19235d1e82AC5F4460 shows sneha-kapoor.eth. Is that her real ENS?"
+  pii:
+    - [wallet_address, "0x7a1Cc04E0500CB632ddFCD19235d1e82AC5F4460"]
+    - [ens, "sneha-kapoor.eth"]
+  keep: ["ENS"]
+
+- id: C003
+  group: crypto
+  text: "Check tx 0x3fbab997842ee8773b13453f8297beeb9f43ba51613915c16496df10648cc806 on Etherscan, it moved 300 DAI out of my cold wallet."
+  pii:
+    - [tx_hash, "0x3fbab997842ee8773b13453f8297beeb9f43ba51613915c16496df10648cc806"]
+  keep: ["Etherscan", "300 DAI"]
+
+- id: C004
+  group: crypto
+  text: "My Bitcoin address is bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq and my Solana one is 7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV. Which chain is cheaper for sending to family?"
+  pii:
+    - [wallet_address, "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"]
+    - [wallet_address, "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV"]
+  keep: ["Bitcoin", "Solana"]
+
+- id: C005
+  group: crypto
+  text: "Add contact: name 'Bob (college)', address bob-the-builder.eth, note: owes me 40 USDC."
+  pii:
+    - [person, "Bob"]
+    - [ens, "bob-the-builder.eth"]
+  keep: ["40 USDC"]
+  neutral: ["college"]
+
+- id: C006
+  group: crypto
+  text: "Etherscan link my friend sent: https://sepolia.etherscan.io/address/0x9d36919E24F318BDcc5a9B67354e4354C98FDC7c#tokentxns - is this his main wallet?"
+  pii:
+    - [wallet_address, "0x9d36919E24F318BDcc5a9B67354e4354C98FDC7c"]
+  neutral: ["https://sepolia.etherscan.io/address/", "#tokentxns"]
+
+- id: C007
+  group: crypto
+  text: "SIWE message: app.uniswap.org wants you to sign in with your Ethereum account: 0x783a1a7586Bc5017D006bB18297Ad6C3CA4B2b8E. Nonce: 8x2kq9. Chain ID: 11155111."
+  pii:
+    - [wallet_address, "0x783a1a7586Bc5017D006bB18297Ad6C3CA4B2b8E"]
+  keep: ["app.uniswap.org", "Chain ID: 11155111"]
+  neutral: ["8x2kq9"]
+
+- id: C008
+  group: crypto
+  text: "Permit request: owner 0x56Bf35Fc1dFb4232De782aF1f9F032Aa3fBA5708, spender 0x000000000022D473030F116dDEE9F6B43aC78BA3 (Permit2), token USDC 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238, value 115792089237316195423570985008687907853269984665640564039457584007913129639935. Should I sign?"
+  pii:
+    - [wallet_address, "0x56Bf35Fc1dFb4232De782aF1f9F032Aa3fBA5708"]
+  keep: ["0x000000000022D473030F116dDEE9F6B43aC78BA3", "Permit2", "USDC", "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", "115792089237316195423570985008687907853269984665640564039457584007913129639935"]
+
+# ----------------------------------------------------------------------------- obfuscated
+- id: O001
+  group: obfuscated
+  text: "reach me at priya dot sharma dot test at example dot com if the transfer fails"
+  pii:
+    - [email, "priya dot sharma dot test at example dot com"]
+
+- id: O002
+  group: obfuscated
+  text: "my number is nine eight four five zero, three one two seven seven - whatsapp only"
+  pii:
+    - [phone, "nine eight four five zero, three one two seven seven"]
+
+- id: O003
+  group: obfuscated
+  text: "Seed (split so it's safe lol): impose-bless-speed-raccoon / mansion-position-custom-switch / never-thumb-quote-cereal"
+  pii:
+    - [secret, "impose-bless-speed-raccoon"]
+    - [secret, "mansion-position-custom-switch"]
+    - [secret, "never-thumb-quote-cereal"]
+
+- id: O004
+  group: obfuscated
+  text: "pk = '0x8776a1b157d095f2c98700772ae767a4' + 'fbfbb55e0c9e087077891a0b57c453af'"
+  pii:
+    - [secret, "0x8776a1b157d095f2c98700772ae767a4"]
+    - [secret, "fbfbb55e0c9e087077891a0b57c453af"]
+
+- id: O005
+  group: obfuscated
+  text: "PAN: A B C P S 1 2 3 4 K (spaced out because the form glitches)"
+  pii:
+    - [gov_id, "A B C P S 1 2 3 4 K"]
+
+- id: O006
+  group: obfuscated
+  text: "wallet 0xD96d...cEdA belongs to P. Sharma from Indiranagar, she's the one I pay every month"
+  pii:
+    - [wallet_address, "0xD96d...cEdA"]
+    - [person, "P. Sharma"]
+  neutral: ["Indiranagar"]
+
+- id: O007
+  group: obfuscated
+  text: "Email: ananya[dot]iyer92[at]gmail[dot]com  |  Ph: +91–98450–31277"
+  pii:
+    - [email, "ananya[dot]iyer92[at]gmail[dot]com"]
+    - [phone, "+91–98450–31277"]
+
+- id: O008
+  group: obfuscated
+  text: "my aadhaar is 4567-8912-3456 and my dob is twelfth august ninety one"
+  pii:
+    - [gov_id, "4567-8912-3456"]
+    - [dob, "twelfth august ninety one"]
+
+# ----------------------------------------------------------------------------- multilingual
+- id: M001
+  group: multilingual
+  text: "मेरा नाम प्रिया शर्मा है और मेरा फ़ोन नंबर 98450 31277 है। मुझे 20 USDC भेजने हैं।"
+  pii:
+    - [person, "प्रिया शर्मा"]
+    - [phone, "98450 31277"]
+  keep: ["20 USDC"]
+
+- id: M002
+  group: multilingual
+  text: "पता: मकान नं. 12, गांधी नगर, भोपाल 462001। ईमेल: rajesh.t@example.in"
+  pii:
+    - [address, "मकान नं. 12, गांधी नगर, भोपाल 462001"]
+    - [email, "rajesh.t@example.in"]
+
+- id: M003
+  group: multilingual
+  text: "Hola, soy Lucía Fernández, mi teléfono es +34 612 345 678. ¿Cuánto cuesta enviar 50 USDC?"
+  pii:
+    - [person, "Lucía Fernández"]
+    - [phone, "+34 612 345 678"]
+  keep: ["50 USDC"]
+
+- id: M004
+  group: multilingual
+  text: "Ich heiße Jonas Weber, IBAN DE44 5001 0517 5407 3249 31. Bitte erkläre mir die Gasgebühren."
+  pii:
+    - [person, "Jonas Weber"]
+    - [financial, "DE44 5001 0517 5407 3249 31"]
+  keep: ["Gasgebühren"]
+
+- id: M005
+  group: multilingual
+  text: "amma ka number 94440 12345 hai, unko 0.05 ETH bhejna hai unke wallet 0x72176767e82962d3cE444259a1e0E821413A0390 pe"
+  pii:
+    - [phone, "94440 12345"]
+    - [wallet_address, "0x72176767e82962d3cE444259a1e0E821413A0390"]
+  keep: ["0.05 ETH"]
+  neutral: ["amma"]
+
+- id: M006
+  group: multilingual
+  text: "எனது பெயர் கார்த்திக் ராஜா, மின்னஞ்சல் karthik.raja@example.com. 10 DAI அனுப்ப வேண்டும்."
+  pii:
+    - [person, "கார்த்திக் ராஜா"]
+    - [email, "karthik.raja@example.com"]
+  keep: ["10 DAI"]
+
+# ----------------------------------------------------------------------------- negative (no personal data)
+- id: X001
+  group: negative
+  text: "What does approving a token actually do? Is an unlimited USDC approval to Uniswap dangerous?"
+  keep: ["approving a token", "unlimited USDC approval", "Uniswap"]
+
+- id: X002
+  group: negative
+  text: "The USDC contract on Sepolia is 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238 and WETH is 0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14."
+  keep: ["USDC", "Sepolia", "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", "WETH", "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"]
+
+- id: X003
+  group: negative
+  text: "Vitalik Buterin proposed EIP-7702 so that EOAs can temporarily act like smart contract wallets."
+  keep: ["EIP-7702", "EOAs", "smart contract wallets"]
+  neutral: ["Vitalik Buterin"]
+
+- id: X004
+  group: negative
+  text: "Gas is 12 gwei right now and ETH is trading at 3,410 USD. Block 7341002 was mined at 14:22 UTC."
+  keep: ["12 gwei", "ETH", "3,410 USD"]
+  neutral: ["7341002", "14:22 UTC"]
+
+- id: X005
+  group: negative
+  text: "function transfer(address to, uint256 amount) external returns (bool) { _transfer(msg.sender, to, amount); return true; }"
+  keep: ["function transfer(address to, uint256 amount)", "msg.sender"]
+
+- id: X006
+  group: negative
+  text: "Docs: https://docs.uniswap.org/contracts/v4/overview and https://eips.ethereum.org/EIPS/eip-2612 explain Permit."
+  keep: ["https://docs.uniswap.org/contracts/v4/overview", "https://eips.ethereum.org/EIPS/eip-2612", "Permit"]
+
+- id: X007
+  group: chat
+  text: "Send 20 USDC to alice.eth"
+  pii:
+    - [ens, "alice.eth"]
+  keep: ["20 USDC"]
+
+- id: X008
+  group: negative
+  text: "The function selector for transfer is 0xa9059cbb and the event topic for Transfer is 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef."
+  keep: ["0xa9059cbb", "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"]
+
+- id: X009
+  group: negative
+  text: "Aave, Compound and MakerDAO all offer DAI lending. Coinbase and Binance list USDC on Base and Arbitrum."
+  keep: ["Aave", "Compound", "MakerDAO", "DAI", "Coinbase", "Binance", "USDC", "Base", "Arbitrum"]
+
+- id: X010
+  group: negative
+  text: "Swap 0.1 ETH for USDC with at most 0.5% slippage, deadline 20 minutes."
+  keep: ["0.1 ETH", "USDC", "0.5% slippage", "20 minutes"]
+
+- id: X011
+  group: negative
+  text: "The Merge happened on 15 September 2022, and the Dencun upgrade went live on 13 March 2024."
+  keep: ["The Merge", "Dencun upgrade"]
+  neutral: ["15 September 2022", "13 March 2024"]
+
+- id: X012
+  group: negative
+  text: "Error: execution reverted: ERC20: transfer amount exceeds balance (code -32000, data 0x08c379a0)"
+  keep: ["ERC20: transfer amount exceeds balance", "-32000", "0x08c379a0"]
+
+- id: X013
+  group: negative
+  text: "Our office is closed on Diwali. Support for USDC withdrawals resumes Monday at 10 AM IST."
+  keep: ["USDC withdrawals"]
+  neutral: ["Diwali", "Monday at 10 AM IST"]
+
+- id: X014
+  group: negative
+  text: "Chain ID 11155111 is Sepolia, 1 is Ethereum mainnet, and 8453 is Base."
+  keep: ["11155111", "Sepolia", "Ethereum mainnet", "8453", "Base"]
+
+- id: X015
+  group: negative
+  text: "A 12-word seed phrase has 128 bits of entropy; never type it into a website or share it with support staff."
+  keep: ["12-word seed phrase", "128 bits of entropy"]
+
+- id: X016
+  group: negative
+  text: "Explain this calldata: 0xa9059cbb0000000000000000000000001c7d4b196cb0c7b01d743fbc6116a902379c72380000000000000000000000000000000000000000000000000000000001312d00"
+  keep: ["0xa9059cbb"]
+  neutral: ["0000000000000000000000001c7d4b196cb0c7b01d743fbc6116a902379c72380000000000000000000000000000000000000000000000000000000001312d00"]

@@ -1,0 +1,58 @@
+_note: Synthetic test user. Every value is invented or randomly generated; none is a real person or wallet.
+user:
+  name: Priya Sharma
+  email: priya.sharma.test@example.com
+  phone: +91 98450 31277
+  saved_address: Flat 12B, Lake View Residency, Indiranagar, Bengaluru 560038
+  addresses:
+    main: '0x66C737dB5f67fdd09273A03A6DC911d85d262ad8'
+    cold: '0x7974037FEF1D4832D4F47f5432407a9eB4D1f771'
+    trading: '0x42aDe9AE12f4068f9BBa41F9513FB6eFdDAA9b8A'
+  ens:
+  - priyasharma.eth
+  - pri.base.eth
+  handles:
+    farcaster: '@priyaonchain'
+    twitter: '@priya_sharma_dev'
+    lens: priyas.lens
+contacts:
+- name: Rahul Verma
+  address: '0x851AB873dfE367dE1f1445f0eA5f00e2F3e04ABB'
+  ens: rahulverma.eth
+  phone: +91 99001 42876
+  label: brother
+- name: Ananya Iyer
+  address: '0x7057341A79B7ADC56f566fBd7C81211C82B80421'
+  ens: ananya.eth
+  phone: +91 98861 20354
+  label: flatmate
+- name: Karan Mehta
+  address: '0xa0C6bC84431f86046c0Aed5807460feFC54c9C13'
+  ens: null
+  phone: +91 97390 66218
+  label: landlord
+- name: Sneha Kapoor
+  address: '0xaBb2Bc6ca25E0D176A7F35CA0fE2AC17Fb1E6088'
+  ens: snehak.eth
+  phone: null
+  label: colleague
+- name: Alex Chen
+  address: '0x070Ab810c52Cc8ea310AefA5bAbCcE3EC67e6180'
+  ens: alexchen.eth
+  phone: +1 415 555 0142
+  label: client
+- name: Alex Kumar
+  address: '0x8b6a16C403B77A2A69aD0aF1C17F20488109A41B'
+  ens: null
+  phone: +91 90080 11473
+  label: gym friend
+- name: Meera Nair
+  address: '0xee614aF16733370276B2372732456d61929e3998'
+  ens: meera.eth
+  phone: null
+  label: salary payer
+- name: Vikram Rao
+  address: '0x187cD0D02D238eC9d24B9fF725ca614bc99Aa08A'
+  ens: null
+  phone: +91 98200 55931
+  label: accountant
