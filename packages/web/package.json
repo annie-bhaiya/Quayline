@@ -1,0 +1,9 @@
+{
+  "name": "@al/web", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": {
+    "dev:chat": "vite --config vite.chat.config.ts",
+    "dev:approval": "vite --config vite.approval.config.ts",
+    "dev:intake": "vite --config vite.intake.config.ts",
+    "build": "vite build --config vite.chat.config.ts && vite build --config vite.approval.config.ts && vite build --config vite.intake.config.ts"
+  }
+}

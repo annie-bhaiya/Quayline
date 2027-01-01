@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.pytest_cache/
+# Local runtime state: spend ledger (contains your payment history)
+state/
+# Local secrets — never commit
+.env
+*.key
+keystore/
+# Per-run audit traces (local logs of your own requests)
+results/traces/
+node_modules/
+dist/
+kernel/build/
+*.sqlite
+logs/
+.env.local
+# Privacy layer (Python): the downloaded privacy-filter model and evaluation run outputs
+/models/
+eval/.runs/
+
+# Local research and UI captures
+/screenshots/
+/research/
+/packages/web/.impeccable/review/

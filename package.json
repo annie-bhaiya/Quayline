@@ -1,0 +1,51 @@
+{
+  "name": "quayline",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "harness"
+  ],
+  "scripts": {
+    "typecheck": "for p in shared vault simulator session-daemon doc-reader orchestrator ui web mcp; do tsc -p packages/$p || exit 1; done; tsc -p scripts && tsc -p harness",
+    "test": "sh scripts/test.sh",
+    "e2e": "tsx scripts/e2e.ts",
+    "dev:demo": "node packages/web/dev/run-demo.mjs",
+    "dev-stack": "tsx scripts/dev-stack.ts",
+    "mcp": "tsx packages/mcp/src/main.ts",
+    "mcp-replay": "tsx scripts/mcp-replay.ts",
+    "harness:privacy": "HARNESS_MODEL=cloud HARNESS_PRIVACY=on tsx harness/run.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pngjs": "6.0.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.6",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.9.0",
+    "@metamask/connect-evm": "2.1.1",
+    "@metamask/smart-accounts-kit": "^2.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/keyring": "^2.1.2",
+    "@noble/curves": "^1.4.2",
+    "@noble/hashes": "1.8.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@walletconnect/sign-client": "2.26.0",
+    "ajv": "^8.20.0",
+    "better-sqlite3-multiple-ciphers": "^13.0.3",
+    "canonicalize": "^5.1.0",
+    "jpeg-js": "0.4.4",
+    "onnxruntime-node": "1.31.1",
+    "pngjs": "7.0.0",
+    "qr": "0.7.2",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0",
+    "viem": "^2.57.16"
+  }
+}

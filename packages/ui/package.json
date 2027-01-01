@@ -1,0 +1,12 @@
+{
+  "name": "@al/ui", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": {
+    "dev:chat": "vite --config packages/ui/chat/vite.config.ts",
+    "dev:approval": "vite --config packages/ui/approval/vite.config.ts",
+    "dev:intake": "vite --config packages/ui/intake/vite.config.ts",
+    "dev:mock": "tsx packages/ui/dev/mockApi.ts",
+    "build:chat": "vite build --config packages/ui/chat/vite.config.ts",
+    "build:approval": "vite build --config packages/ui/approval/vite.config.ts",
+    "build:intake": "vite build --config packages/ui/intake/vite.config.ts"
+  }
+}
