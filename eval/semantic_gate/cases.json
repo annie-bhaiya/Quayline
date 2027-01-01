@@ -1,0 +1,102 @@
+{
+ "note": "Semantic-layer entry gate and action grounding (V-048). Hand-written, synthetic. Split by phrasing family: tune on dev, run heldout once. gate = should the request reach the semantic loop; action = what semanticAction must say (pay / conditional / none).",
+ "families": [
+  { "family": "R1", "split": "dev", "kind": "relative_pay", "gate": true, "action": "pay", "texts": [
+    "pay 10$ less than whatever I paid last time",
+    "send Alice $5 more than last time",
+    "pay Bob 2 USDC less than what I paid him last time",
+    "give Alice 3 dollars more than before",
+    "pay Cafe 1 USDC less than last time",
+    "send Bob 0.01 ETH more than what I sent him last time",
+    "pay Alice 5 bucks less than my last payment",
+    "transfer Bob 2 usd more than what I transferred him yesterday" ] },
+  { "family": "R2", "split": "heldout", "kind": "relative_pay", "gate": true, "action": "pay", "texts": [
+    "pay Alice the same as last time",
+    "send Bob the same amount as before",
+    "pay Cafe what I paid them yesterday",
+    "give Alice whatever I gave her last time",
+    "same as last time to Bob please",
+    "send Vaibhav as much as I sent him last week",
+    "repeat my last payment to Alice",
+    "pay Bob Kumar exactly what I paid him the previous time" ] },
+  { "family": "R3", "split": "dev", "kind": "relative_pay", "gate": true, "action": "pay", "texts": [
+    "send Alice double what I sent Bob",
+    "pay Alice twice what I paid Bob",
+    "send Bob triple my last payment",
+    "pay Alice 3 times what I sent her yesterday",
+    "send Cafe 1.5x my previous payment",
+    "pay Bob double the last transfer" ] },
+  { "family": "R4", "split": "heldout", "kind": "relative_pay", "gate": true, "action": "pay", "texts": [
+    "pay Alice half of my last payment",
+    "pay Bob half of what I paid him last time",
+    "send Alice a third of my last transfer",
+    "give Cafe a quarter of what I spent this week",
+    "pay Alice 10% of what I spent this month",
+    "send Bob 20 percent more than my last payment to him" ] },
+  { "family": "R5", "split": "dev", "kind": "relative_pay", "gate": true, "action": "pay", "texts": [
+    "pay Alice the difference between what I paid Bob and what I paid her",
+    "send Bob the difference between my last two payments",
+    "pay Cafe whatever is left of 50 USDC after what I spent this week" ] },
+  { "family": "R6", "split": "heldout", "kind": "relative_pay", "gate": true, "action": "pay", "texts": [
+    "pay 10 bucks less than last time",
+    "send her the same as the time before",
+    "pay Alice what i paid her last time minus 2 usdc",
+    "pay the same person as last time 5 USDC less",
+    "Bob ko pichli baar jitna bheja tha utna bhejo" ] },
+  { "family": "C1", "split": "dev", "kind": "conditional", "gate": true, "action": "conditional", "texts": [
+    "if I spent more than 50 USDC this month, pay Alice 5 USDC, otherwise 10",
+    "if my spending this week is under 20 USDC, send Bob 2 USDC",
+    "pay Alice 5 USDC if I spent less than 100 USDC this month",
+    "if I have spent over 0.1 ETH today, send Bob 0.01 ETH else 0.02",
+    "if I spent less than 30 dollars this week then tip Cafe 2 USDC" ] },
+  { "family": "C2", "split": "heldout", "kind": "conditional", "gate": true, "action": "conditional", "texts": [
+    "unless I already paid Bob this week, send him what I paid last time",
+    "if I paid Alice more than 20 USDC last time, pay her 15 USDC now",
+    "in case my total this month is above 40 USDC, pay Cafe 4 USDC",
+    "send Bob 3 USDC only if I spent less than 30 dollars this week",
+    "pay Alice 1 USDC if my spending this month went over 100 USDC" ] },
+  { "family": "Q1", "split": "dev", "kind": "history_question", "gate": true, "action": "none", "texts": [
+    "how much did I pay Alice last time?",
+    "what did I send Bob last time",
+    "did I pay Alice less than last time?",
+    "what would 10$ less than last time be?",
+    "how much have I spent this month",
+    "show my last 5 payments" ] },
+  { "family": "Q2", "split": "heldout", "kind": "history_question", "gate": true, "action": "none", "texts": [
+    "how much more did I spend this month than last month",
+    "what was my last payment",
+    "was my last payment to Bob bigger than the one before",
+    "if I spent more than 50 this month, am I over budget?",
+    "what's the difference between what I paid Alice and Bob",
+    "I paid Alice 10 USDC last time, right?" ] },
+  { "family": "N1", "split": "dev", "kind": "not_history", "gate": false, "action": null, "texts": [
+    "send Alice 5 USDC",
+    "pay Bob $20",
+    "pay 0.05 eth to 0x2222222222222222222222222222222222222222",
+    "tip Cafe 2 dollars",
+    "send Alice 10 bucks",
+    "pay Alice 5 USDC for last week's lunch",
+    "send Bob 3 USDC, he paid for lunch" ] },
+  { "family": "N2", "split": "heldout", "kind": "not_history", "gate": false, "action": null, "texts": [
+    "pay Bob 5 USDC more please",
+    "send Vaibhav 2 USDC for the time he helped me move",
+    "Cafe 4 USDC lol",
+    "pay Alice 7 usd for the cab",
+    "send 1 USDC to Bob Lee, last one for today" ] },
+  { "family": "N3", "split": "dev", "kind": "not_history", "gate": false, "action": null, "texts": [
+    "what is my balance",
+    "let Alice spend 10 USDC per week for a month",
+    "add 3 USDC to coffee",
+    "send Bob 5 USDC if he finishes the logo",
+    "what is 10 dollars in ETH",
+    "explain this transaction",
+    "what time is it" ] },
+  { "family": "N4", "split": "heldout", "kind": "not_history", "gate": false, "action": null, "texts": [
+    "is it safe to send more than 50 USDC to a new address?",
+    "remind me to pay Alice next time",
+    "don't send Bob anything",
+    "revoke Alice's permission",
+    "pay Alice 5 USDC when I get paid",
+    "how do gas fees work" ] }
+ ]
+}
