@@ -35,6 +35,8 @@ Use a fresh wallet profile. Quayline uses ~/.quayline by default, the quayline k
 
 ## Development
 
+Run `npm run verify:local` on Windows or Unix for the two frontend builds, coordinator and UI type checks, and selected offline tests. This command does not require a wallet, model or RPC provider.
+
 Run `npm run typecheck` and `npm test` in a POSIX shell. The complete suite includes native, fork and OCR tests. For a local interface pass run `npm run build -w @quayline/web` and `npx vitest run packages/web/test`.
 
 The [research notebook](docs/research/README.md) lists proposed experiments. Historical test cases and fixture behavior do not establish readiness for real assets. Keep signing keys, recovery phrases, RPC credentials and run traces outside the repository.

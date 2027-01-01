@@ -7,6 +7,7 @@
     "harness"
   ],
   "scripts": {
+    "verify:local": "node scripts/verify-local.mjs",
     "typecheck": "for p in shared vault simulator session-daemon doc-reader orchestrator ui web mcp; do tsc -p packages/$p || exit 1; done; tsc -p scripts && tsc -p harness",
     "test": "sh scripts/test.sh",
     "e2e": "tsx scripts/e2e.ts",
