@@ -1,0 +1,8 @@
+{
+ "file": "seed-model.bin",
+ "sha256": "7deea16f3eb4633064fb81103742d92158ad09a99f31cd8bdb1525dbc285aa2e",
+ "base": "google/bert_uncased_L-4_H-128_A-2",
+ "threshold": 0.95,
+ "trained": "tools/seed-model, dataset v9, run l4_v11",
+ "date": "2026-11-30"
+}
