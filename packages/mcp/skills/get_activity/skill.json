@@ -1,0 +1,12 @@
+{
+  "name": "get_activity",
+  "version": 1,
+  "kind": "read",
+  "description": "Recent entries of the local audit log, newest first, reduced to time, task (T1 explain, T2 transfer, T3 permission, T4 sign-in, CLARIFY, BLOCKED), event (proposed, approved, signed, denied), verdict kind and kernel rule, approval id and tx hash. No addresses, amounts, names or memos.",
+  "publicNote": "Nothing. Read-only; nothing is sent on chain.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "limit": { "type": "integer", "minimum": 1, "maximum": 20, "description": "How many entries (default 10)." } },
+    "additionalProperties": false
+  }
+}

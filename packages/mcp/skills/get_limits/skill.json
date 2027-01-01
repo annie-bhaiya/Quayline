@@ -1,0 +1,8 @@
+{
+  "name": "get_limits",
+  "version": 1,
+  "kind": "read",
+  "description": "The user's spending policy as enforced by the local policy kernel: allowed chains, allowed tokens, per-transaction cap, daily cap, the lower cap for new or untrusted recipients, what was spent today and what is left today (human units), and how long an approval stays open. Only the user can change these, in the app itself (raising a cap needs their wallet signature).",
+  "publicNote": "Nothing. Read-only; nothing is sent on chain.",
+  "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+}

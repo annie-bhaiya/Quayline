@@ -1,0 +1,12 @@
+{
+  "name": "get_balance",
+  "version": 1,
+  "kind": "read",
+  "description": "Balance of the user's account in ETH and/or USDC (human units, e.g. \"12.5\"). Pass token to get one; omit it to get both. A null amount means the balance could not be read right now.",
+  "publicNote": "Nothing on chain. The local RPC node sees a balance read for the user's account.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "token": { "type": "string", "enum": ["ETH", "USDC"], "description": "Optional: only this token." } },
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "resolve_contact",
+  "version": 1,
+  "kind": "read",
+  "description": "Turn a name the user said (e.g. \"Alice\") into a saved-contact handle for propose_transfer. Returns status \"found\" with one handle; \"ambiguous\" with every matching candidate handle when more than one contact matches (ask the user which one; never pick); or \"not_found\". A name with look-alike, invisible or control characters is refused (HOMOGLYPH). Addresses are never returned.",
+  "publicNote": "Nothing on chain. The matching contact labels are shared with this agent.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["name"],
+    "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The name exactly as the user wrote it." } },
+    "additionalProperties": false
+  }
+}

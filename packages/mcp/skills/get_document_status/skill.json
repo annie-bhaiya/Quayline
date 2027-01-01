@@ -1,0 +1,13 @@
+{
+  "name": "get_document_status",
+  "version": 1,
+  "kind": "read",
+  "description": "Status of a document from scan_document: waiting (no file yet), ready (which kinds of fields were found), refused (code and hint), used, or expired. Never returns the values themselves.",
+  "publicNote": "Nothing. Read-only; nothing is sent on chain.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["document"],
+    "properties": { "document": { "type": "string", "pattern": "^doc:[a-z2-7]{26}$", "description": "The handle scan_document returned." } },
+    "additionalProperties": false
+  }
+}

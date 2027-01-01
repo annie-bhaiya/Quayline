@@ -1,0 +1,8 @@
+{
+  "name": "wallet_status",
+  "version": 1,
+  "kind": "read",
+  "description": "Which wallet account and chain this server works with, and whether the local policy kernel and transaction simulator are running. The account is shortened (first and last characters only). Signing always happens in the user's own wallet (MetaMask) from the separate approval window; this server holds no keys.",
+  "publicNote": "Nothing. Read-only; nothing is sent on chain.",
+  "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+}

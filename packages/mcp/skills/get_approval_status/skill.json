@@ -1,0 +1,13 @@
+{
+  "name": "get_approval_status",
+  "version": 1,
+  "kind": "read",
+  "description": "Status of an approval this server proposed: pending (waiting for the user in the approval window), approved (the user approved; waiting for their wallet to sign and broadcast, or to grant the permission), mined (the mined transaction was checked against what the user approved; txHash included), granted (an ongoing permission from propose_permission was granted in the wallet; its permission handle is included), rejected, or expired. Only approvals created through these tools are visible.",
+  "publicNote": "Nothing. Read-only; nothing is sent on chain.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["approvalId"],
+    "properties": { "approvalId": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$", "description": "approvalId returned by propose_transfer, propose_permission or revoke_permission." } },
+    "additionalProperties": false
+  }
+}

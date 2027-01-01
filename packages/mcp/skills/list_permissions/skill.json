@@ -1,0 +1,12 @@
+{
+  "name": "list_permissions",
+  "version": 1,
+  "kind": "read",
+  "description": "The ongoing permissions proposed through these tools (propose_permission) that the user granted: for each, its handle (perm:...), the payee as a contact handle and label (never an address; null if the payee is not a saved contact), the token, the cap per period, the period in days, used and remaining in the current period, when the current period ends, when the permission expires, its status (active, expired, revoked, or revoking = the user approved a revoke), and its schedule (the automatic payments the user approved with it: amount, every how many days, next and last payment time, active or stopped; null if none). This app makes those payments; you cannot pay from a permission. Permissions the user created in the app itself are not listed.",
+  "publicNote": "Nothing. Read-only; nothing is sent on chain.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "list_contacts",
+  "version": 1,
+  "kind": "read",
+  "description": "The user's saved contacts as handles and labels only (for example {handle: \"contact:alice\", label: \"Alice\", trusted: true}); addresses are never returned. Pass a handle as `contact` to propose_transfer. trusted=false means an imported or unconfirmed contact, which is handled like an untrusted address.",
+  "publicNote": "Nothing on chain. The contact labels are shared with this agent.",
+  "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+}

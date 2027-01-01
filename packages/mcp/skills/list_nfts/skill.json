@@ -1,0 +1,8 @@
+{
+  "name": "list_nfts",
+  "version": 1,
+  "kind": "read",
+  "description": "The NFTs (ERC-721 / ERC-1155) the wallet holds according to the public Blockscout explorer: collection (short contract address), standard, token id, amount and when it was received, plus `mostRecent` (the latest one received that is still held). Names and images are not included: they are free text anyone can set. Ownership is the explorer's claim, not checked on chain. Read-only.",
+  "publicNote": "Blockscout (eth-sepolia.blockscout.com) learns which address is looked up, and the user's IP address unless the user turned on Tor for history in Settings. Nothing is sent on chain.",
+  "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+}

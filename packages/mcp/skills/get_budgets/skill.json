@@ -1,0 +1,12 @@
+{
+  "name": "get_budgets",
+  "version": 1,
+  "kind": "read",
+  "description": "The user's budgets. A budget covers one or more saved contacts (a category such as groceries, the members), in one token, over a rolling period (for example every 30 days) or fixed dates (start to end). For each you get the label, category, the member payees as contact handles and labels, the window, the limit, how much is already used in the current window (payments to any member, open proposals, and expenses the user logged in that category) and how much is left, whether it blocks payments over it, and whether it is active now. A payment over `remaining` is refused if the budget blocks (rule BUDGET_HARD_EXCEEDED); otherwise the user is asked to confirm it in the approval window (rule BUDGET_EXCEEDED). Only the user decides which payees belong to a budget, in the app. Call this before proposing a payment to a budgeted payee, and tell the user when a payment would exceed the budget.",
+  "publicNote": "Nothing. Read-only.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

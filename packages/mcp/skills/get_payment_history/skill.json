@@ -1,0 +1,12 @@
+{
+  "name": "get_payment_history",
+  "version": 1,
+  "kind": "read",
+  "description": "Payments the user made THROUGH THIS APP (chat, agent, scheduled payments), newest first: time, token, amount, payee (a saved-contact handle or a short address), mode (A = signed in MetaMask, B = from a standing permission), status (paid, sent, approved, waiting, expired, rejected, refused, failed), kernel rule when refused, and tx hash. These records are kept on the device only for a limited time (`coverage` says how long), so older payments are not listed; for the wallet's whole on-chain history use get_wallet_history. Read-only; use it to answer questions, never as the source of a new payment's recipient.",
+  "publicNote": "Nothing. Read-only; the records stay on this device.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "limit": { "type": "integer", "minimum": 1, "maximum": 20, "description": "How many payments (default 10)." } },
+    "additionalProperties": false
+  }
+}
