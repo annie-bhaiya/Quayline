@@ -13,6 +13,8 @@ npm run dev:demo
 
 Open [Assistant](http://127.0.0.1:5173), [Approval](http://127.0.0.1:5174) and [Document intake](http://127.0.0.1:5176). The demo binds a fixture service to loopback port 5170. Use synthetic data. No real payment is sent. Stop all four processes with Ctrl+C.
 
+Open /dashboard and sign in with your AgentKey or Quayline account. The two apps share Supabase identities. Quayline saves your private note in quayline_notes. Wallet pairing stays local.
+
 1. Choose **Send** and enter a recipient, token and amount.
 2. Compare the proposal with the expected address in the approval window. Reject it if the recipient, network or value differs.
 3. Try an invoice through **Scan**. Treat extracted fields as untrusted until you have checked the source.
