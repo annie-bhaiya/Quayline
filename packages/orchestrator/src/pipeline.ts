@@ -2155,7 +2155,9 @@ export class Pipeline {
         if (bind) {
           const next = await this.d.chain.getNonce(rec.resolved.from).catch(() => null);
           { const g = goneWhy(); if (g) return fail(g); }
-          if (next !== null && next > BigInt(rec.tx.nonce)) {
+          if (next === null) return fail("Nonce unavailable. Retry when the network is reachable.");
+          if (next < BigInt(rec.tx.nonce)) return fail("The network reports an earlier transaction slot. Refresh before signing.");
+          if (next > BigInt(rec.tx.nonce)) {
             retire();
             this.denyAudit(rec, "NONCE_USED", "an earlier transaction already used this approval's nonce");
             return fail("NONCE_USED: a payment sent after this one was prepared used its transaction slot (nonce). Ask again for a fresh approval.");
@@ -2172,16 +2174,20 @@ export class Pipeline {
           }
           // Something that changed since the approval was shown (an expense noted, another payment) now needs the user's typed
           // confirmation (e.g. BUDGET_EXCEEDED), but this approval was shown without one: never release it silently.
-          if (v2.kind === "CONFIRM" && c.type === "none") {
+          // A typed amount for an invoice cannot satisfy a new recipient warning.
+          if (v2.kind === "CONFIRM" && (c.type === "none" || v2.rule !== rec.view.verdict.rule)) {
             retire();
             this.denyAudit(rec, v2.rule, v2.reason);
             return fail(`${v2.rule}: ${v2.reason}. This payment now needs your confirmation; ask again for a fresh approval.`);
           }
         }
+        // Keep the record pending until the last asynchronous read completes.
+        // Otherwise expiry during the read can reserve a payment never handed off.
+        const block = rec.approvedBlock ?? await this.d.chain.blockNumber?.().catch(() => undefined);
         { const g = goneWhy(); if (g) return fail(g); }
         rec.state = "approved";
         rec.approvedAt ??= this.now();
-        if (rec.approvedBlock === undefined && this.d.chain.blockNumber) rec.approvedBlock = await this.d.chain.blockNumber().catch(() => undefined);
+        rec.approvedBlock ??= block;
         rec.handedOver = (rec.handedOver ?? 0) + 1;
       } finally { release(); }
     }
