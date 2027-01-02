@@ -90,10 +90,10 @@ export class WindowToken {
 }
 
 /** Browser wiring: sessionStorage + BroadcastChannel; takes `#k=` out of the address bar. Returns the token holder and the focus id. */
-export function pairWindow(w: Window = window): { token: WindowToken; focus?: string } {
+export function pairWindow(w: Window = window, channelName = PAIRING_CHANNEL): { token: WindowToken; focus?: string } {
   let storage: KV | null = null;
   try { storage = w.sessionStorage; } catch { /* storage blocked: memory only */ }
-  const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(PAIRING_CHANNEL) : null;
+  const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(channelName) : null;
   const token = new WindowToken({ storage, channel });
   const f = parseFragment(w.location.hash);
   if (f.token) {

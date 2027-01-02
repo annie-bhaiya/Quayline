@@ -1,17 +1,22 @@
 import '../styles/base.css';
 import './shore.css';
-import {parseFragment,WindowToken} from '../../../ui/common/pairing.ts';
+import {parseFragment} from '../../../ui/common/pairing.ts';
 
 const host = document.getElementById('cloud')!;
 const pairing = parseFragment(location.hash);
 if (pairing.token) {
-  new WindowToken({storage:sessionStorage}).set(pairing.token);
+  sessionStorage.setItem('quayline.pendingChat',pairing.token);
   history.replaceState(null,'','/dashboard');
 }
 if (/^\/dashboard(?:\/|$)/.test(location.pathname) || location.hash.includes('access_token=')) {
   if(location.pathname==='/')history.replaceState(null,'','/dashboard'+location.hash);
   document.title='Dashboard | Quayline';
-  void import('./account.ts').then(({account})=>account(host,()=>{
+  void import('./account.ts').then(({account})=>account(host,id=>{
+    const pending=sessionStorage.getItem('quayline.pendingChat');
+    sessionStorage.removeItem('quayline.pendingChat');
+    if(sessionStorage.getItem('quayline.chatUser')!==id)sessionStorage.removeItem('quayline.windowToken');
+    sessionStorage.setItem('quayline.chatUser',id);
+    if(pending)sessionStorage.setItem('quayline.windowToken',pending);
     document.body.classList.add('wallet-app');
     document.body.append(document.querySelector('template')!.content.cloneNode(true));
     void import('./main.ts');

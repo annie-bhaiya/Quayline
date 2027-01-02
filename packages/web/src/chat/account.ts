@@ -35,7 +35,13 @@ export function account(host:HTMLElement, ready:(id:string)=>void) {
   let generation=0;
   const {data}=db.auth.onAuthStateChange((_event,session)=>{
     const revision=++generation;
-    if(current && current!==session?.user.id){location.replace('/dashboard');return;}
+    if(current && current!==session?.user.id){
+      sessionStorage.removeItem('quayline.windowToken');
+      sessionStorage.removeItem('quayline.chatUser');
+      sessionStorage.removeItem('quayline.pendingChat');
+      location.replace('/dashboard');
+      return;
+    }
     if(!session){msg.textContent='';return;}
     if(current)return;
     setTimeout(async()=>{

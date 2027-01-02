@@ -6,7 +6,10 @@ export const demo = typeof __QUAYLINE_DEMO__ !== "undefined" && __QUAYLINE_DEMO_
 
 /** The fixture token stays in memory and is never shared with real wallet tabs. */
 export function pairAppWindow(): ReturnType<typeof pairWindow> {
-  if (!demo) return pairWindow();
+  if (!demo) {
+    const user = document.getElementById('cloud') && sessionStorage.getItem('quayline.chatUser');
+    return user ? pairWindow(window, 'quayline-chat-' + user) : pairWindow();
+  }
   const token = new WindowToken();
   token.set("demo".repeat(10) + "000");
   return { token, focus: parseFragment(location.hash).focus };
