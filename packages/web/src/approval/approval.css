@@ -155,3 +155,12 @@
 .win-head strong { font-size: 1.2rem; }
 .win-sub { font-family: var(--font); letter-spacing: normal; }
 .queue-title .display { font-size: clamp(2rem, 5vw, 2.75rem); }
+
+.ap .typed-digits { text-decoration: underline 2px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
+.ap .typed-digits mark { text-decoration: inherit; text-underline-offset: 3px; }
+.ap .attn.stop { border-inline-start: 4px solid var(--stop); }
+.ap .attn { overflow-wrap: anywhere; }
+.ap .ap-timer.low { background: var(--stop-tint); padding: 4px 7px; border-radius: 6px; }
+.ap .ap-glance > div { border-inline-start: 2px solid var(--rule-2); padding-inline-start: 12px; }
+.ap .ap-glance dt { color: var(--ink-3); font-weight: 650; }
+@media(max-width:480px){ .ap .ap-glance { grid-template-columns: 1fr; } }

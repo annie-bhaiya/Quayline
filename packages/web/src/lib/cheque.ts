@@ -22,11 +22,15 @@ export function addressGrid(addr: string, opts: { key?: [number, number]; diff?:
       if (s >= ks && e <= ke) span.classList.add(ks % 4 === 0 && kl % 4 === 0 ? "key" : "boxed");
       else if (s < ke && e > ks) span.classList.add("boxed");
     }
-    let run = "", runDiff = false;
-    const flush = () => { if (run) span.append(runDiff ? el("mark", null, run) : run); run = ""; };
+    let run = "", runDiff = false, runKey = false;
+    const flush = () => { if (!run) return;
+      const chunk = runDiff ? el("mark", null, run) : run;
+      span.append(runKey ? el("span", { class: "typed-digits" }, chunk) : chunk);
+      run = ""; };
     for (let i = s; i < e; i++) {
       const d = !!opts.diff?.(i);
-      if (d !== runDiff) { flush(); runDiff = d; }
+      const selected = !!opts.key && i >= opts.key[0] && i < opts.key[0] + opts.key[1];
+      if (d !== runDiff || selected !== runKey) { flush(); runDiff = d; runKey = selected; }
       run += hex[i];
     }
     flush();

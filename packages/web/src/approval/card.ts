@@ -139,14 +139,14 @@ function chequeFor(v: ApprovalView, key: [number, number] | undefined): HTMLElem
     const a = d.toChecksum.slice(2).toLowerCase(), b = d.similarTo.address.slice(2).toLowerCase();
     const diff = (i: number) => a[i] !== b[i];
     return cheque({
-      payee: "Unknown address", who: { tone: "stop", text: "Never paid, not in your address book" }, tone: "stop",
+      payee: "Unknown address", who: { tone: "stop", text: "Different from the saved address" }, tone: "stop",
       stamp: stamp("stop", "Not", d.similarTo.label), amount: d.amount, token: d.token, meta: [metaLeft, net],
       bottom: [
         el("div", { class: "bottom-label stop" }, "This request"),
         el("div", { class: "lookalike-address" }, addressGrid(d.toChecksum, { key, diff, label: `Address in this request ${d.toChecksum}` })),
         el("div", { class: "bottom-label", style: { marginTop: "10px" } }, `${d.similarTo.label} in your address book`),
         addressGrid(d.similarTo.address, { diff, dim: true, label: `${d.similarTo.label}: ${d.similarTo.address}` }),
-        el("p", { class: "comparison-legend small muted" }, "Differences are highlighted in pink."),
+        el("p", { class: "comparison-legend small muted" }, "Pink marks differences. Underlined characters are the ones to enter."),
       ],
     });
   }
@@ -203,21 +203,27 @@ export function buildCard(v: ApprovalView, h: CardHandlers): Card {
   const contract = d.contract ?? v.tx?.to;
   const data = d.data ?? v.tx?.data;
   const cs = contract && data ? renderCalldata(d.chainId, contract, data) : null;
-  if (cs?.recipient && d.toChecksum && cs.recipient.toLowerCase() !== d.toChecksum.toLowerCase()) {
+  const mismatch = !!(cs?.recipient && d.toChecksum && cs.recipient.toLowerCase() !== d.toChecksum.toLowerCase());
+  if (mismatch && cs) {
     body.append(attention("stop", "Mismatch. Don't sign.", [`The contract call pays ${cs.recipient}, but this cheque shows ${d.toChecksum}.`])!);
   }
   if (lookalike) {
     const df = addressDiff(d.toChecksum!, d.similarTo!.address);
-    body.append(attention("stop", `This is not ${d.similarTo!.label}`, [el("span", null,
-      `The start and end match ${d.similarTo!.label}'s address, the middle doesn't${df ? ` (${df.differing} of 40 characters differ)` : ""}. Scam addresses are made exactly like this. If you meant ${d.similarTo!.label}, void this and ask again using the name.`)])!);
-  } else {
+    const name=d.similarTo!.label;
+    body.append(attention("stop", "Different address for " + name, [
+      df ? df.differing + " of 40 characters differ. The first difference is at position " + (df.first + 1) + " after 0x." : "Check the complete address.",
+      "If you meant to pay " + name + ", void this request and select the saved contact.",
+    ])!);
+  }
+  // A document can also be a lookalike or a duplicate. Preserve every warning.
+  {
     const untrusted = d.toProv === "UNTRUSTED";
     const items: Kid[] = [
       untrusted ? `The address came from ${v.document ? "a document" : "untrusted content (a document, a web page or the model)"}, not from your address book. Check every character against the source.` : null,
       ...v.warnings.map(sentence),
       ...(v.document ? documentWarnings(v.document.kind, v.document.warnings) : []),
       v.document?.duplicate ? el("span", null, el("strong", null, "Possible duplicate. "), v.document.duplicate) : null,
-      contract && data && !cs && !v.swap ? "The contract call isn't recognised, so only its raw data can be shown (in the details)." : null,
+      contract && data && data !== "0x" && !cs && !v.swap ? "The contract call isn't recognised, so only its raw data can be shown (in the details)." : null,
     ];
     const a = attention(untrusted || v.document?.duplicate ? "stop" : "check", "Check before you sign", items);
     if (a) body.append(a);
@@ -225,7 +231,7 @@ export function buildCard(v: ApprovalView, h: CardHandlers): Card {
 
   body.append(chequeFor(v, key));
   // a stop-level warning marks the card even while it is folded
-  if (body.querySelector(".attn.stop")) { root.classList.add("risk"); headBtn.querySelector(".ap-kind")!.append(el("span", { class: "ap-flag" }, lookalike ? "Lookalike" : "Check address")); }
+  if (body.querySelector(".attn.stop")) { root.classList.add("risk"); headBtn.querySelector(".ap-kind")!.append(el("span", { class: "ap-flag" }, mismatch ? "Recipient mismatch" : lookalike ? "Lookalike" : "Check address")); }
   if (v.document) body.append(documentLine(v.document));
   if (v.kind === "siwe" && d.siweMessage) body.append(el("div", { class: "stack" }, el("h3", null, "The exact message you sign"), el("pre", null, d.siweMessage)));
   if (v.kind === "grant" && v.agentGrant) body.append(el("div", { class: "note info" }, el("strong", null, "Asked for by a connected agent. "), v.agentGrant.summary));
@@ -285,7 +291,7 @@ export function buildCard(v: ApprovalView, h: CardHandlers): Card {
   const sigEls: HTMLElement[] = [];   // the signature fields: hidden with the sign button when this wallet may not sign it
   if (v.confirm.type !== "none") {
     const what = addrType === "amount" ? `Write the amount${d.token ? ` in ${d.token}` : ""} in figures`
-      : addrType === "segment" ? `Type characters ${key![0] + 1} to ${key![0] + key![1]} of the address (boxed above)`
+      : addrType === "segment" ? `Type characters ${key![0] + 1} to ${key![0] + key![1]} after 0x (underlined above)`
         : "Type the last 4 characters of the address (filled in above)";
     if (combined) {
       sigEls.push(el("label", { class: "sig-label", for: amountIn.id }, el("span", { class: "sig-n" }, "1"), `Write the amount${d.token ? ` in ${d.token}` : ""} in figures`),
@@ -362,7 +368,7 @@ export function buildCard(v: ApprovalView, h: CardHandlers): Card {
     modeBNote.className = gate.tone === "stop" ? "note stop" : "note";
     modeBRetry.hidden = !gate.retry;
     signBtn.textContent = signLabel(v.kind, name());
-    signBtn.disabled = !gate.canSign || left <= 0 || busy || !!done || !matches || (schedBox !== null && !schedBox.checked);
+    signBtn.disabled = mismatch || !gate.canSign || left <= 0 || busy || !!done || !matches || (schedBox !== null && !schedBox.checked);
     voidBtn.disabled = busy || !!done;
     if (left <= 0 && !done && !busy) say("stop", "Expired. This can't be signed any more. Ask again to make a new one.");
     if (done && !done.ok) say("stop", done.text);
@@ -373,6 +379,8 @@ export function buildCard(v: ApprovalView, h: CardHandlers): Card {
   // Enter signs when everything matches
   for (const i of [typed, amountIn]) i.addEventListener("keydown", (e) => { if (e.key === "Enter" && !signBtn.disabled) signBtn.click(); });
   signBtn.addEventListener("click", async () => {
+    tick();
+    if (signBtn.disabled) return;
     busy = true; tick();
     say(null, `Opening ${name()}…`, true);
     const r = await h.approve(v, v.confirm.type === "none" ? undefined : typed.value,
