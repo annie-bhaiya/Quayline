@@ -1,3 +1,4 @@
+import { normalizeDecimal } from "../../shared/src/confirmationAmount.ts";
 import { createHash } from "node:crypto";
 import { getAddress, parseUnits, formatUnits } from "viem";
 import { isAddressLiteral, type Address, type Hex } from "../../shared/src/index.ts";
@@ -29,8 +30,8 @@ export function slug(s: string, max = 32): string {
 }
 
 export function decEq(a: string, b: string): boolean {
-  const norm = (x: string) => { const [i, f = ""] = x.trim().split("."); return (BigInt(i || "0") * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18))).toString(); };
-  try { return norm(a) === norm(b); } catch { return false; }
+  const typed = normalizeDecimal(a);
+  return typed !== null && typed === normalizeDecimal(b);
 }
 
 /** Full contact id `contact:<slug>` (same convention as the vault's makeContactId; ASCII, slug <= 32 chars, optional suffix). */

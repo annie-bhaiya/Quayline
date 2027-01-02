@@ -2108,7 +2108,7 @@ export class Pipeline {
       if (rec.state === "expired") return fail("approval expired");
     }
     const c = rec.view.confirm;
-    const amountOk = (t: string | undefined) => !!t && decEq(t.trim().replace(/,/g, ""), rec.view.decoded.amount ?? "x");
+    const amountOk = (t: string | undefined) => !!t && decEq(t, rec.view.decoded.amount ?? "");
     if ((c.type === "amount+last4" || c.type === "amount+segment") && !amountOk(opts.typedAmount)) return fail("typed amount does not match");
     if (rec.resolved.action === "nft_transfer" || isNftConfirm(c.type)) {   // V-046: the token id (and address characters), nft/confirm.ts
       const e = rec.resolved.action === "nft_transfer" && isNftConfirm(c.type) ? nftConfirmError(rec.view, typed, opts.typedAmount) : "confirmation type does not fit this approval; refusing";

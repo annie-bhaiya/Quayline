@@ -1,3 +1,5 @@
+import { normalizeDecimal } from "../../shared/src/confirmationAmount.ts";
+export { normalizeDecimal };
 import { formatUnits, parseUnits } from "viem";
 import type { ApprovalDecoded, ConfirmType, VerdictEvent, VerdictKind } from "./types.ts";
 
@@ -13,16 +15,6 @@ export function parseHuman(amount: string, decimals: number): bigint {
   const frac = s.split(".")[1] ?? "";
   if (frac.length > decimals) throw new Error(`too many decimals (max ${decimals})`);
   return parseUnits(s, decimals);
-}
-
-/** Canonical decimal string: "05.50" -> "5.5", "5.0" -> "5". Returns null when not a plain decimal. */
-export function normalizeDecimal(s: string): string | null {
-  const t = s.trim();
-  if (!/^\d+(\.\d*)?$|^\.\d+$/.test(t)) return null;
-  let [i = "0", f = ""] = t.split(".");
-  i = i.replace(/^0+(?=\d)/, "") || "0";
-  f = f.replace(/0+$/, "");
-  return f ? `${i}.${f}` : i;
 }
 
 /** Approve-button gate: does what the user typed satisfy the confirm requirement for this decoded tx? `typedAmount` is the second
